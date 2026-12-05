@@ -1096,6 +1096,10 @@
     var noteEl = infoBox.querySelector('.wm-info-note');
     var listBtns = Array.prototype.slice.call(document.querySelectorAll('.wm-list-btn'));
     var shapeEls = {};
+    var pinEls = {};
+    svg.querySelectorAll('[data-wm-pin]').forEach(function (p) {
+      pinEls[p.getAttribute('data-wm-pin')] = p;
+    });
 
     Object.keys(WORLD_MAP_DATA).forEach(function (iso) {
       var el = svg.querySelector('[id="' + iso + '"]');
@@ -1127,6 +1131,9 @@
         shapeEls[k].classList.toggle('is-selected', isSel);
         shapeEls[k].querySelectorAll('path').forEach(function (p) { p.classList.toggle('is-selected', isSel); });
       });
+      Object.keys(pinEls).forEach(function (k) {
+        pinEls[k].classList.toggle('is-selected', k === iso);
+      });
       listBtns.forEach(function (b) {
         b.classList.toggle('is-selected', b.getAttribute('data-wm') === iso);
       });
@@ -1140,6 +1147,10 @@
         t.addEventListener('mouseenter', function () { select(iso); });
         t.addEventListener('click', function () { select(iso); });
       });
+    });
+    Object.keys(pinEls).forEach(function (iso) {
+      pinEls[iso].addEventListener('mouseenter', function () { select(iso); });
+      pinEls[iso].addEventListener('click', function () { select(iso); });
     });
     listBtns.forEach(function (btn) {
       btn.addEventListener('click', function () { select(btn.getAttribute('data-wm')); });

@@ -582,8 +582,69 @@
               <path id="zm" d="M459.78,571.656l2.739,3.802l4.244,0.261l1.504,0.829l4.443,0.053l3.829-5.367l10.702-4.789l0.934-4.219l-1.244-6.043l-5.584-3.181l-3.727,0.26l-1.857,4.114l0.053,1.876l4.391,2.136l0.26,4.642l-3.775,0.208l-0.935-1.564l-10.495-4.479l-0.311,3.44l-4.962,0.155L459.78,571.656L459.78,571.656z"/>
               <path id="zw" d="M468.52,578.226l7.755,8.757l5.946,1.513l3.984-6.248l-0.312-8.281l-6.465-3.337l-2.431,1.098l-3.62,5.524l-5.014-0.053L468.52,578.226L468.52,578.226z"/>
           </g>
+          <!-- İğne (pin) işaretçileri — Emel Hanım'ın orijinal PDF sunumundaki
+               (s.5, "Faaliyet Gösterdiğimiz Ülke & Şehirler") klasik harita iğnesi
+               görünümünü taklit ediyor: siyah/gümüş iğneler + merkez ofis (İstanbul)
+               için kırmızı iğne. Koordinatlar ülke path'lerinin gerçek getBBox()
+               merkezinden hesaplandı (bkz. proje notları) — Rusya'da ülke merkezi
+               yerine BİLEREK Moskova'ya denk gelen batı/Avrupa-Rusya bölgesi
+               kullanıldı (ülke merkezi Sibirya'ya düşerdi), Türkiye'de de ülke
+               merkezi yerine İstanbul'un bulunduğu kuzeybatı ucu kullanıldı. Pin
+               şekli: tek bir path (uç noktası 0,0'da), her ülke için sadece
+               translate+scale ile konumlandırılıyor — JS (initWorldMap) var olan
+               ülke vurgulama/seçim mantığına bu pinleri de data-wm-pin ile bağlıyor. -->
+          <g class="wm-pins">
+            <g class="wm-pin wm-pin-home" data-wm-pin="tr" transform="translate(468,421) scale(0.6)">
+              <path class="wm-pin-body" d="M0,0 C-0.8,-2.4 -7,-9.6 -7,-15.6 C-7,-19.7 -3.9,-23 0,-23 C3.9,-23 7,-19.7 7,-15.6 C7,-9.6 0.8,-2.4 0,0 Z"/>
+              <circle class="wm-pin-hole" cx="0" cy="-15.6" r="3.1"/>
+            </g>
+            <g class="wm-pin" data-wm-pin="us" transform="translate(222,400) scale(0.45)">
+              <path class="wm-pin-body" d="M0,0 C-0.8,-2.4 -7,-9.6 -7,-15.6 C-7,-19.7 -3.9,-23 0,-23 C3.9,-23 7,-19.7 7,-15.6 C7,-9.6 0.8,-2.4 0,0 Z"/>
+              <circle class="wm-pin-hole" cx="0" cy="-15.6" r="3.1"/>
+            </g>
+            <g class="wm-pin" data-wm-pin="gb" transform="translate(401.7,382) scale(0.45)">
+              <path class="wm-pin-body" d="M0,0 C-0.8,-2.4 -7,-9.6 -7,-15.6 C-7,-19.7 -3.9,-23 0,-23 C3.9,-23 7,-19.7 7,-15.6 C7,-9.6 0.8,-2.4 0,0 Z"/>
+              <circle class="wm-pin-hole" cx="0" cy="-15.6" r="3.1"/>
+            </g>
+            <g class="wm-pin" data-wm-pin="ae" transform="translate(534.4,469.1) scale(0.45)">
+              <path class="wm-pin-body" d="M0,0 C-0.8,-2.4 -7,-9.6 -7,-15.6 C-7,-19.7 -3.9,-23 0,-23 C3.9,-23 7,-19.7 7,-15.6 C7,-9.6 0.8,-2.4 0,0 Z"/>
+              <circle class="wm-pin-hole" cx="0" cy="-15.6" r="3.1"/>
+            </g>
+            <g class="wm-pin" data-wm-pin="qa" transform="translate(528.3,464.9) scale(0.45)">
+              <path class="wm-pin-body" d="M0,0 C-0.8,-2.4 -7,-9.6 -7,-15.6 C-7,-19.7 -3.9,-23 0,-23 C3.9,-23 7,-19.7 7,-15.6 C7,-9.6 0.8,-2.4 0,0 Z"/>
+              <circle class="wm-pin-hole" cx="0" cy="-15.6" r="3.1"/>
+            </g>
+            <g class="wm-pin" data-wm-pin="es" transform="translate(400.2,426.1) scale(0.45)">
+              <path class="wm-pin-body" d="M0,0 C-0.8,-2.4 -7,-9.6 -7,-15.6 C-7,-19.7 -3.9,-23 0,-23 C3.9,-23 7,-19.7 7,-15.6 C7,-9.6 0.8,-2.4 0,0 Z"/>
+              <circle class="wm-pin-hole" cx="0" cy="-15.6" r="3.1"/>
+            </g>
+            <g class="wm-pin" data-wm-pin="tz" transform="translate(492.7,546.7) scale(0.45)">
+              <path class="wm-pin-body" d="M0,0 C-0.8,-2.4 -7,-9.6 -7,-15.6 C-7,-19.7 -3.9,-23 0,-23 C3.9,-23 7,-19.7 7,-15.6 C7,-9.6 0.8,-2.4 0,0 Z"/>
+              <circle class="wm-pin-hole" cx="0" cy="-15.6" r="3.1"/>
+            </g>
+            <g class="wm-pin" data-wm-pin="ru" transform="translate(490,355) scale(0.45)">
+              <path class="wm-pin-body" d="M0,0 C-0.8,-2.4 -7,-9.6 -7,-15.6 C-7,-19.7 -3.9,-23 0,-23 C3.9,-23 7,-19.7 7,-15.6 C7,-9.6 0.8,-2.4 0,0 Z"/>
+              <circle class="wm-pin-hole" cx="0" cy="-15.6" r="3.1"/>
+            </g>
+            <g class="wm-pin" data-wm-pin="dz" transform="translate(411.4,458.9) scale(0.45)">
+              <path class="wm-pin-body" d="M0,0 C-0.8,-2.4 -7,-9.6 -7,-15.6 C-7,-19.7 -3.9,-23 0,-23 C3.9,-23 7,-19.7 7,-15.6 C7,-9.6 0.8,-2.4 0,0 Z"/>
+              <circle class="wm-pin-hole" cx="0" cy="-15.6" r="3.1"/>
+            </g>
+            <g class="wm-pin" data-wm-pin="iq" transform="translate(507.9,443.8) scale(0.45)">
+              <path class="wm-pin-body" d="M0,0 C-0.8,-2.4 -7,-9.6 -7,-15.6 C-7,-19.7 -3.9,-23 0,-23 C3.9,-23 7,-19.7 7,-15.6 C7,-9.6 0.8,-2.4 0,0 Z"/>
+              <circle class="wm-pin-hole" cx="0" cy="-15.6" r="3.1"/>
+            </g>
+            <g class="wm-pin" data-wm-pin="rs" transform="translate(452.6,413.3) scale(0.45)">
+              <path class="wm-pin-body" d="M0,0 C-0.8,-2.4 -7,-9.6 -7,-15.6 C-7,-19.7 -3.9,-23 0,-23 C3.9,-23 7,-19.7 7,-15.6 C7,-9.6 0.8,-2.4 0,0 Z"/>
+              <circle class="wm-pin-hole" cx="0" cy="-15.6" r="3.1"/>
+            </g>
+            <g class="wm-pin" data-wm-pin="az" transform="translate(513.7,423.1) scale(0.45)">
+              <path class="wm-pin-body" d="M0,0 C-0.8,-2.4 -7,-9.6 -7,-15.6 C-7,-19.7 -3.9,-23 0,-23 C3.9,-23 7,-19.7 7,-15.6 C7,-9.6 0.8,-2.4 0,0 Z"/>
+              <circle class="wm-pin-hole" cx="0" cy="-15.6" r="3.1"/>
+            </g>
+          </g>
           </svg>
-          
+
         </div>
         <div class="wm-side">
           <div class="wm-info" data-wm-info>

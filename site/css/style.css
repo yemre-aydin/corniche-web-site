@@ -1320,6 +1320,20 @@ body.menu-open { overflow: hidden; }
 .wm-svg .wm-active { fill: var(--gumus); cursor: pointer; transition: fill 150ms ease; }
 .wm-svg .wm-active:hover,
 .wm-svg .wm-active.is-selected { fill: var(--beyaz); }
+
+/* Harita iğneleri (2026-12-05) — Emel Hanım'ın PDF sunumundaki (s.5) klasik
+   harita-iğnesi görünümü: 11 ülke gümüş iğne, İstanbul (merkez ofis) kırmızı
+   iğne ile ayrı. Seçili/hover durumunda hepsi aynı davranışı paylaşıyor
+   (ülke vurgusuyla aynı anda, initWorldMap JS'i tetikliyor). */
+.wm-svg .wm-pin { cursor: pointer; }
+.wm-svg .wm-pin-body { fill: var(--gumus); stroke: var(--zemin); stroke-width: 1.3; transition: fill 150ms ease; }
+.wm-svg .wm-pin-hole { fill: var(--zemin); }
+.wm-svg .wm-pin:hover .wm-pin-body,
+.wm-svg .wm-pin.is-selected .wm-pin-body { fill: var(--beyaz); }
+.wm-svg .wm-pin-home .wm-pin-body { fill: #9c3b32; }
+.wm-svg .wm-pin-home:hover .wm-pin-body,
+.wm-svg .wm-pin-home.is-selected .wm-pin-body { fill: #c2493c; }
+
 .wm-side { display: flex; flex-direction: column; gap: 24px; }
 .wm-info {
   min-height: 64px;
