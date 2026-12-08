@@ -159,6 +159,7 @@
     var previewCat = ring.querySelector('.ring-preview-cat');
     var previewTitle = ring.querySelector('.ring-preview-title');
     var previewLink = ring.querySelector('.ring-preview-link');
+    var previewImg = ring.querySelector('.ring-preview-img');
     if (!scene || !gallery) return;
 
     var SEGMENTS = 8;
@@ -381,6 +382,13 @@
       if (previewCat) previewCat.textContent = (card.cat.tr || '').toLocaleUpperCase('en-US');
       if (previewTitle) previewTitle.textContent = card.cat.tr;
       if (previewLink) previewLink.setAttribute('href', card.cat.link || ('projeler/index.html?kategori=' + card.cat.id));
+      // item 11: cat.img varsa fotoğraf fade/scale ile beliriyor; yoksa
+      // (Sanat/Tekstil, img:null) src hiç atanmıyor — CSS'teki [src]
+      // seçicisi sayesinde img hiç görünmüyor, sadece metin kalıyor.
+      if (previewImg) {
+        if (card.cat.img) previewImg.setAttribute('src', card.cat.img);
+        else previewImg.removeAttribute('src');
+      }
       centerWrap.classList.add('show-preview');
     }
     function clearPreview() {
@@ -744,6 +752,77 @@
     var onBreakpointChange = function () { location.reload(); };
     if (mq.addEventListener) mq.addEventListener('change', onBreakpointChange);
     else if (mq.addListener) mq.addListener(onBreakpointChange);
+  }
+
+  /* ---------------- madde 12: halka/ızgara görünüm değiştirici ----------------
+     Eskiden "Izgara görünümü +" butonu projeler/index.html'e (TÜM ~20 proje)
+     gidiyordu — yanlıştı, müşteri bunun halkadaki AYNI kategorilerin düz bir
+     ızgara hali olmasını istedi. CORNICHE_RING_CATEGORIES'i main.js'in halka
+     geometrisine (initHeroRingDesktop) HİÇ dokunmadan, ayrı bir <section>'a
+     dolduruyor — sadece görünürlük ve buton metni değişiyor. "Tüm Projeler"
+     davranışı (gerçek ~20 proje listesi) hâlâ SADECE projeler/index.html'de. */
+  function initRingGridToggle() {
+    var toggle = document.querySelector('[data-ring-grid-toggle]');
+    var gridView = document.querySelector('[data-ring-grid-view]');
+    var gridWrap = document.querySelector('[data-ring-grid]');
+    var ring = document.querySelector('.hero-ring');
+    var categories = window.CORNICHE_RING_CATEGORIES;
+    if (!toggle || !gridView || !gridWrap || !ring || !categories) return;
+
+    var built = false;
+    function build() {
+      if (built) return;
+      built = true;
+      categories.forEach(function (cat) {
+        var a = document.createElement('a');
+        a.className = 'ring-grid-card';
+        a.href = cat.link || ('projeler/index.html?kategori=' + cat.id);
+        var photo = document.createElement('div');
+        photo.className = 'ring-grid-photo';
+        if (cat.img) {
+          var img = document.createElement('img');
+          img.src = cat.img;
+          img.alt = 'Corniche İstanbul, ' + cat.tr;
+          img.loading = 'lazy';
+          photo.appendChild(img);
+        } else {
+          var ph = document.createElement('div');
+          ph.className = 'img-ph';
+          ph.setAttribute('role', 'img');
+          ph.setAttribute('aria-label', 'Corniche İstanbul ' + cat.tr + ' fotoğrafı (yakında)');
+          photo.appendChild(ph);
+        }
+        var name = document.createElement('span');
+        name.className = 'ring-grid-name';
+        name.textContent = cat.tr;
+        a.appendChild(photo);
+        a.appendChild(name);
+        gridWrap.appendChild(a);
+      });
+    }
+
+    // Buton tek bir DOM elemanı — halka görünümündeyken .hero-ring'in,
+    // ızgara görünümündeyken .ring-grid-view'ün içine taşınıyor. Böylece
+    // "aynı sağ-alt konum" iki ayrı bölümde de otomatik doğru oluyor (ikisi
+    // de .ring-corner-right CSS kuralını kullanıyor) ve .hero-ring tamamen
+    // gizlenebiliyor (display:none) — scene'i sadece görünmez yapmak,
+    // JS'in halkaya verdiği sabit viewport-yüksekliğini boş bırakırdı.
+    var showingGrid = false;
+    toggle.addEventListener('click', function (e) {
+      e.preventDefault();
+      showingGrid = !showingGrid;
+      if (showingGrid) {
+        build();
+        ring.style.display = 'none';
+        gridView.hidden = false;
+        gridView.appendChild(toggle);
+      } else {
+        gridView.hidden = true;
+        ring.appendChild(toggle);
+        ring.style.display = '';
+      }
+      toggle.textContent = showingGrid ? 'Halka görünümü +' : 'Izgara görünümü +';
+    });
   }
 
   /* ---------------- proje kategori sekmeleri / ızgara ---------------- */
@@ -1147,6 +1226,7 @@
     initActiveNav();
     initLangSwitch();
     initHeroRing();
+    initRingGridToggle();
     initCollectionHome();
     initProductGrid();
     initProjectGrid();

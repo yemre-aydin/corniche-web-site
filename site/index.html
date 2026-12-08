@@ -184,6 +184,11 @@
             <p class="ring-center-tagline intro-line">Yaşanan mekânlar tasarlıyoruz.<span class="tagline-en">We design spaces to be lived in.</span></p>
           </div>
           <div class="ring-center-preview">
+            <!-- item 11: hover'da logo soluyor, bu fotoğraf büyüyerek beliriyor
+                 (0.4s ease, main.js setPreview/clearPreview + CSS .show-preview-
+                 img). cat.img null olan kategorilerde (Sanat/Tekstil) src hiç
+                 atanmıyor — img boş kalıyor, sadece metin görünüyor. -->
+            <img class="ring-preview-img" alt="">
             <p class="ring-preview-cat"></p>
             <h2 class="ring-preview-title"></h2>
             <a class="ring-preview-link" href="projeler/index.html">Projeyi incele +</a>
@@ -191,14 +196,27 @@
         </div>
       </div>
     </div>
-    <a class="ring-corner ring-corner-left" href="projeler/index.html">Projeleri filtrele +</a>
-    <a class="ring-corner ring-corner-right" href="projeler/index.html">Izgara görünümü +</a>
+    <!-- "Projeleri filtrele +" kaldırıldı (item 11) — gerçek bir filtre
+         açmıyordu, sadece Tüm Projeler'e gidiyordu, kafa karıştırıcıydı.
+         "Izgara görünümü" artık gerçek bir sekme değiştirici (item 12,
+         main.js initRingGridToggle) — aynı CORNICHE_RING_CATEGORIES
+         kartlarını düz bir ızgarada gösterir, halkaya değil Tüm Projeler'e
+         gitmez; buton metni ızgaradayken "Halka görünümü +" olur. -->
+    <a class="ring-corner ring-corner-right" href="#" data-ring-grid-toggle>Izgara görünümü +</a>
+  </section>
+
+  <!-- item 12: "Izgara görünümü" aynı 10 halka kategorisini düz ızgarada
+       gösteren alternatif görünüm — CORNICHE_PROJECTS'in TÜMÜNÜ listelemiyor
+       (o davranış artık SADECE projeler/index.html "Tüm Projeler" sayfasına
+       ait). Başta gizli, data-ring-grid-toggle tıklanınca açılır. -->
+  <section class="ring-grid-view" data-ring-grid-view hidden>
+    <div class="ring-grid" data-ring-grid></div>
   </section>
 
   <!-- ANA SAYFA — mobil (eski halkanın dokunup sürükle-döndür mekaniği) -->
   <section class="home-mobile">
+    <!-- "Projeleri filtrele +" kaldırıldı (item 11, masaüstüyle aynı sebep). -->
     <div class="filter-row">
-      <a href="projeler/index.html">Projeleri filtrele +</a>
       <a href="projeler/index.html">Izgara görünümü +</a>
     </div>
 

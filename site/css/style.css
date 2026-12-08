@@ -797,7 +797,32 @@ body.menu-open { overflow: hidden; }
 }
 .ring-center.show-preview .ring-center-default { opacity: 0; }
 .ring-center.show-preview .ring-center-preview { opacity: 1; }
+/* item 11: hover'da merkez logosu soluyor, kategorinin kapak fotoğrafı
+   büyüyerek/belirerek onun yerine geçiyor (kategori adı altında duruyor —
+   .ring-preview-cat/.ring-preview-title zaten vardı). cat.img=null olan
+   kategorilerde (Sanat/Tekstil) main.js src atamıyor — img boş kalıp hiç
+   görünmüyor, sadece metin beliriyor (CSS tarafı dokunulmadan aynı kalıyor,
+   ekstra bir "resim yok" durumu yönetmeye gerek yok). */
+.ring-preview-img {
+  display: block;
+  width: 220px;
+  height: 150px;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  box-sizing: border-box;
+  border: var(--frame-border) solid;
+  border-image: var(--frame-gradient) 1;
+  padding: var(--frame-gap);
+  background: #000;
+}
+.ring-center.show-preview .ring-preview-img[src] {
+  opacity: 1;
+  transform: scale(1);
+}
 .ring-preview-cat {
+  margin-top: 16px;
   font-family: 'Jost', sans-serif;
   font-size: 12px;
   letter-spacing: 0.16em;
@@ -831,6 +856,60 @@ body.menu-open { overflow: hidden; }
 
 @media (max-width: 1023px) {
   .hero-ring { display: none; }
+  /* item 12: ızgara/halka geçişi sadece masaüstünde var — mobilde zaten
+     kendi dokun-sürükle halkası + ayrı "Tüm projeleri ızgara görünümünde
+     incele" linki (home-grid-fallback) var, bu yeni bölüm orada kullanılmıyor. */
+  .ring-grid-view { display: none !important; }
+}
+
+/* item 12: "Izgara görünümü" — CORNICHE_RING_CATEGORIES kartlarının düz
+   ızgara hâli (main.js initRingGridToggle doldurur). Varsayılan [hidden]
+   ile kapalı; toggle açınca main.js hidden'ı kaldırıyor. */
+.ring-grid-view {
+  position: relative;
+  padding: calc(var(--header-h) + 56px) var(--side-pad) 80px;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+.ring-grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--photo-gap);
+}
+.ring-grid-card {
+  display: block;
+  text-align: center;
+}
+.ring-grid-card .ring-grid-photo {
+  aspect-ratio: 4 / 3;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.ring-grid-card .ring-grid-photo img,
+.ring-grid-card .ring-grid-photo .img-ph {
+  width: 100%; height: 100%; object-fit: cover;
+}
+.ring-grid-card .ring-grid-photo img {
+  box-sizing: border-box;
+  border: var(--frame-border) solid;
+  border-image: var(--frame-gradient) 1;
+  padding: var(--frame-gap);
+  background: #000;
+  transition: filter 0.3s ease, transform 0.3s ease;
+}
+.ring-grid-card:hover .ring-grid-photo img { filter: brightness(1.12); transform: scale(1.03); }
+.ring-grid-card .ring-grid-name {
+  display: block;
+  margin-top: 14px;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 500;
+  font-size: 20px;
+  color: var(--beyaz);
 }
 
 /* ==========================================================================
@@ -846,7 +925,10 @@ body.menu-open { overflow: hidden; }
   margin-top: 24px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  /* "Projeleri filtrele +" kaldırıldığı için (item 11) tek öğe kaldı —
+     space-between yerine sağa yaslandı (masaüstü .ring-corner-right ile
+     aynı konum mantığı). */
+  justify-content: flex-end;
 }
 .filter-row a,
 .filter-row button {
