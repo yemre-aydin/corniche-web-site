@@ -170,12 +170,10 @@ section + section,
 .dark-theme h1, .dark-theme h2, .dark-theme h3 { color: var(--beyaz); }
 
 /* ---------- görsel yer tutucu ----------
-   Gerçek fotoğrafı henüz olmayan her alan (ileride kurallı: ring'de Art/
-   Textiles/Kids' Rooms, Referanslar'daki Yakında kartları, vb.) antrasit
-   zemin + açık gri etiket kullanır. Çerçeve kuralı (10px masaüstü/8px mobil,
-   bkz. aşağıdaki "FOTOĞRAF ÇERÇEVELERİ" bloğu) buna da uygulanıyor — fill ve
-   çerçeve aynı tonda olduğu için şu an görsel olarak ayrışmıyor, gerçek
-   fotoğraf eklendiğinde çerçeve netleşir. */
+   Gerçek fotoğrafı henüz olmayan her alan antrasit zemin + açık gri etiket
+   kullanır. İnce 1px gümüş çizgi (madde 3/4'teki kalın kahverengi/antrasit
+   bant KALKTI — placeholder'lar da aynı kurala uyuyor, sadece çerçeve yok,
+   hafif bir dış çizgi var ki boş alan "koptuğu" hissi vermesin). */
 .img-ph {
   background: var(--kart);
   width: 100%;
@@ -190,50 +188,59 @@ section + section,
   padding: 8px;
   overflow: hidden;
   box-sizing: border-box;
-  border: 10px solid var(--kart);
+  border: 1px solid var(--gumus);
 }
 .img-ph span { opacity: 0.85; }
-@media (max-width: 1023px) {
-  .img-ph { border-width: 8px; }
-}
 
 /* ==========================================================================
-   FOTOĞRAF ÇERÇEVELERİ (2026-11-15, Emel Hanım talimatı) — sitedeki her
-   gerçek <img> fotoğrafının etrafına antrasit çerçeve: masaüstü 10px, mobil
-   8px. Ring kartları ve mobil "atlıkarınca" kendi outline mekanizmasını
-   kullanıyor (aşağıda ANA SAYFA HALKASI bölümünde), çünkü border eklemek
-   3B/absolute iç katmanların ölçülerini bozar — outline layout'u etkilemez.
-   ========================================================================== */
+   FOTOĞRAF ÇERÇEVELERİ — TEK STİL (2026-12-08 müşteri revizyonu, madde 4)
+   Eski kalın antrasit/kahverengi bant (10px/8px) TAMAMEN KALKTI. Artık her
+   gerçek fotoğraf: 2px parlak metalik gümüş çerçeve (border-image gradyanı —
+   açık gümüş → koyu gümüş → açık gümüş, ışık vuran fırçalanmış metal hissi)
+   + fotoğraf ile çerçeve arasında 6px SİYAH boşluk. İkisi de --frame-border/
+   --frame-gap token'larıyla tek yerden yönetiliyor.
+   Teknik: border-image + padding doğrudan <img>'in kendisine uygulanıyor —
+   ayrı bir sarmalayıcı <div> gerekmiyor (img'in box-sizing:border-box
+   content-box'ı otomatik küçülüyor, padding alanı arka plan rengini
+   (siyah) gösteriyor). object-fit:cover/contain kullanan kutularda da aynen
+   çalışır çünkü border+padding, width/height'tan DÜŞÜLÜYOR, taşma olmuyor.
+   Hover: çerçeve biraz parlar + kart %3 büyür, 0.3s yumuşak geçiş — her kart
+   tipi için ayrı :hover kuralı aşağıda (her kartın kendi "büyüsün" alanı
+   farklı: .project-card, .collection-card, .press-card, .product-photo...).
+   Ring kartları ve mobil "atlıkarınca" kendi 3B box-shadow çerçevesini
+   kullanmaya devam ediyor (3B/absolute iç katmanlar border-image ile
+   bozulur) — onlar zaten ayrı, bkz. ANA SAYFA HALKASI bölümü. ========== */
 .project-card .card-photo img,
 .detail-related .card-photo img,
 .collection-card img,
 .press-card .cover-photo img,
-.product-card .ratio-4-5 img,
 .about-grid img,
+.about-photo img,
 .showroom-hero img,
 .detail-hero img,
-.before-after img {
+.before-after img,
+.gallery-grid img {
   box-sizing: border-box;
-  border: 10px solid var(--kart);
+  border: var(--frame-border) solid;
+  border-image: var(--frame-gradient) 1;
+  padding: var(--frame-gap);
+  background: #000;
+  transition: filter 0.3s ease, transform 0.3s ease;
 }
-@media (max-width: 1023px) {
-  .project-card .card-photo img,
-  .detail-related .card-photo img,
-  .collection-card img,
-  .press-card .cover-photo img,
-  .product-card .ratio-4-5 img,
-  .about-grid img,
-  .showroom-hero img,
-  .detail-hero img,
-  .before-after img {
-    border-width: 8px;
-  }
+.project-card:hover .card-photo img,
+.detail-related .project-card:hover .card-photo img,
+.collection-card:hover img,
+.press-card a:hover .cover-photo img,
+.about-photo:hover img,
+.gallery-grid img:hover {
+  filter: brightness(1.12);
+  transform: scale(1.03);
 }
-/* .gallery-grid img (proje detay galerisi) bu genel kuralın DIŞINDA — kendi
-   iki katmanlı çerçevesi var, bkz. "PROJE DETAY GALERİSİ" bölümü aşağıda. */
 
 .ratio-3-2 { aspect-ratio: 3 / 2; }
+.ratio-4-3 { aspect-ratio: 4 / 3; }
 .ratio-4-5 { aspect-ratio: 4 / 5; }
+.ratio-1-1 { aspect-ratio: 1 / 1; }
 .ratio-16-10 { aspect-ratio: 16 / 10; }
 
 /* ==========================================================================
@@ -271,10 +278,11 @@ section + section,
 }
 
 .header-logo { display: flex; align-items: center; }
-/* ~2 kat büyütüldü (eski: 40px/32px) — müşteri geri bildirimi, logo site
-   genelinde çok küçük duruyordu. --header-h (88px masaüstü/64px mobil)
-   içine align-items:center ile ortalanıyor, taşma yok. */
-.header-logo img { height: 80px; width: auto; }
+/* Logo boyutu küçültüldü (eski: 80px) — "C" harfi header'ın üst kenarına
+   yapışıp kırpılmış gibi görünüyordu (item 9). --header-h (88px) içinde
+   align-items:center ile ortalandığı için 56px yükseklik üstte/altta en az
+   16px boşluk bırakıyor ((88-56)/2=16px). */
+.header-logo img { height: 56px; width: auto; }
 .header-logo.is-hidden { visibility: hidden; }
 
 /* masaüstü menü */
@@ -402,7 +410,8 @@ section + section,
 .site-header.theme-dark .menu-burger .bar { background: var(--beyaz); }
 
 @media (max-width: 1023px) {
-  .header-logo img { height: 56px; }
+  /* Mobilde de aynı 16px kural: (64-32)/2=16px (item 9). */
+  .header-logo img { height: 32px; }
 }
 
 /* Ana sayfada (masaüstü) ortada büyük logo olduğu için solda küçük logo yok;
@@ -460,10 +469,10 @@ body.menu-open { overflow: hidden; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-family: 'Jost', sans-serif;
-  font-size: 20px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 500;
+  font-size: 22px;
+  letter-spacing: 0.01em;
   color: var(--yazi);
   padding: 16px 0;
 }
@@ -524,7 +533,7 @@ body.menu-open { overflow: hidden; }
 .menu-panel-home {
   position: fixed;
   top: 0; right: 0;
-  width: 440px;
+  width: 420px;
   max-width: 90vw;
   height: 100%;
   background: var(--kart);
@@ -542,8 +551,18 @@ body.menu-open { overflow: hidden; }
   height: 88px;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  /* Dil değiştirici artık panelin ALTINDA değil, burada (kapatma çarpısının
+     solunda) duruyor — bkz. .menu-panel-home-lang-top. */
+  justify-content: space-between;
 }
+.menu-panel-home-lang-top {
+  display: flex;
+  gap: 8px;
+  font-family: 'Jost', sans-serif;
+  font-size: 14px;
+}
+.menu-panel-home-lang-top button { color: var(--yazi); }
+.menu-panel-home-lang-top button.is-active { color: var(--beyaz); border-bottom: 1.5px solid var(--gumus); }
 
 .menu-panel-home-list { margin-top: 20px; }
 .menu-panel-home-item { border-bottom: 1px solid var(--gumus); }
@@ -560,22 +579,15 @@ body.menu-open { overflow: hidden; }
 }
 .menu-panel-home-item .mph-tr {
   display: block;
-  font-family: 'Jost', sans-serif;
+  font-family: 'Cormorant Garamond', serif;
   font-weight: 500;
-  /* Mockup'taki gibi daha ince/zarif durması için küçültüldü (eski: 30px —
-     "kaba" duruyordu, bkz. Emel Hanım geri bildirimi). */
-  font-size: 21px;
+  /* Başlık fontu Cormorant Garamond'a geçti (item 1/10), 22px — mockup'taki
+     ince/zarif duruş korunuyor. İngilizce alt-başlık (.mph-en) kaldırıldı:
+     dil zaten üstteki TR/EN anahtarıyla seçiliyor, iki dili üst üste
+     göstermeye gerek yok. */
+  font-size: 22px;
   color: var(--beyaz);
   transition: color 200ms ease;
-}
-.menu-panel-home-item .mph-en {
-  display: block;
-  margin-top: 3px;
-  font-family: 'Jost', sans-serif;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--acikgri);
 }
 /* Not: bronz vurgu rengi kaldırıldığı için (kritik kural, bkz. notlar) hover/
    active durumunda metin rengi değişmiyor artık (zaten en parlak ton olan
@@ -599,14 +611,13 @@ body.menu-open { overflow: hidden; }
   display: block;
   padding: 0;
   font-family: 'Jost', sans-serif;
-  font-size: 14px;
+  /* 14px'in altına inmesin (item 10) — mevcut 14px zaten alt sınırda. */
+  font-size: 15px;
   letter-spacing: 0.04em;
   color: var(--acikgri);
 }
 .menu-panel-home-sub a:hover,
 .menu-panel-home-sub a:focus-visible { color: var(--yazi); }
-
-.menu-panel-home-lang { margin-top: auto; }
 
 @media (max-width: 1023px) {
   .menu-panel-home { display: none; }
@@ -984,19 +995,35 @@ body.menu-open { overflow: hidden; }
   margin-top: 48px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: var(--grid-gap);
+  gap: var(--photo-gap);
 }
 @media (max-width: 1023px) {
-  .project-grid { grid-template-columns: 1fr; gap: 32px; }
+  .project-grid { grid-template-columns: 1fr; gap: var(--photo-gap); }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
-  .project-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .project-grid { grid-template-columns: repeat(2, 1fr); }
+}
+/* Proje/kategori önizleme kartları (madde 5) — fotoğraf ASLA kırpılmaz:
+   4:3 kutu + object-fit:contain, koyu zeminde (dikey fotoğraflarda iki
+   yanda siyah boşluk kalır). main.js artık .ratio-4-3 kullanıyor. */
+.project-card .card-photo,
+.detail-related .card-photo {
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.project-card .card-photo img,
+.detail-related .card-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .project-card .card-photo { overflow: hidden; }
-.project-card .card-photo img,
+/* Fotoğraf hover'ı artık ortak çerçeve kuralında (bkz. madde 4 bloğu) —
+   burada sadece henüz fotoğrafı olmayan .img-ph placeholder'lar için kalıyor. */
 .project-card .card-photo .img-ph { transition: transform 300ms ease; }
-.project-card:hover .card-photo img,
 .project-card:hover .card-photo .img-ph { transform: scale(1.03); }
 .project-card .small-label { margin-top: 16px; display: block; }
 /* Proje/kategori kart adları (madde 2) — 20px masaüstü / 18px mobil,
@@ -1088,39 +1115,38 @@ body.menu-open { overflow: hidden; }
 @media (max-width: 1023px) { .detail-gallery, .detail-process { margin-top: 72px; } }
 
 /* ==========================================================================
-   PROJE DETAY GALERİSİ (2026-12-06 güncellendi — Yunus talimatı: kategori
-   sayfalarındaki fotoğraflar eşit olmayan boyutlarda, bazıları (tam
-   genişlikte "single" satır) ekranı dolduracak kadar büyük kalıyordu.
-   Eskiden main.js fotoğrafın yön (yatay/dikey) tespitine göre 3 farklı satır
-   düzenine (--two / --single / --portrait-two) dağıtıyordu; bu artık görsel
-   olarak KALDIRILDI — .gallery-row/.gr-stack/.gr-portrait sarmalayıcıları
-   display:contents ile görünmez kılınıp tüm fotoğraflar tek, düzenli bir
-   grid'e düzleştiriliyor. main.js hâlâ aynı sarmalayıcı div'leri üretiyor
-   (bkz. initProjectDetail), ama artık hiçbirinin satır/boyut etkisi yok —
-   HER fotoğraf 4:3 oranında, eşit boyutta bir hücre. Kart (--kart-galeri)
-   zemin üzerinde, çerçeve: her fotoğrafta 8px --kart-galeri + en dışta 1px
-   gümüş çizgi — box-shadow ile iki katman (bkz. ring-card3d'deki aynı
-   teknik), outline/border değil. ========================================= */
+   PROJE DETAY GALERİSİ (2026-12-08 müşteri revizyonu, madde 6) — eski 2
+   sütunlu display:contents çözümü (commit 7a352ea) GEÇERSİZ, üzerine
+   yazıldı. Yeni düzen: bilgisayarda yan yana 3 fotoğraf, tablette 2,
+   telefonda 1 — flexbox + wrap kullanılıyor (grid değil) çünkü
+   justify-content:center, satırın son tek fotoğrafını otomatik ortalıyor
+   (grid'de bu "yetim son öğe" merkezleme hilesi kırılgan). Çerçeve: madde 4
+   ile aynı tek stil (2px gümüş gradyan + 6px siyah boşluk, border-image).
+   .gallery-row/.gr-stack/.gr-portrait sarmalayıcıları main.js hâlâ üretiyor
+   ama artık sadece görünmez geçiş katmanı (display:contents) — flex item
+   olan gerçek <img>'lere ulaşmasını sağlıyor. */
 .gallery-grid {
   margin-top: var(--heading-gap);
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--photo-gap);
 }
 .gallery-row, .gr-stack, .gr-portrait { display: contents; }
 
 .gallery-grid img {
   display: block;
-  width: 100%;
+  flex: 0 0 calc((100% - (2 * var(--photo-gap))) / 3);
   aspect-ratio: 4 / 3;
   object-fit: cover;
   cursor: zoom-in;
-  box-sizing: border-box;
-  box-shadow: 0 0 0 8px var(--kart-galeri), 0 0 0 9px var(--gumus);
 }
 
-@media (max-width: 1023px) {
-  .gallery-grid { grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .gallery-grid img { flex-basis: calc((100% - var(--photo-gap)) / 2); }
+}
+@media (max-width: 767px) {
+  .gallery-grid img { flex-basis: 100%; }
 }
 
 .process-grid {
@@ -1222,10 +1248,10 @@ body.menu-open { overflow: hidden; }
    KOLEKSİYON
    ========================================================================== */
 .collection-grid {
-  margin-top: var(--section-gap);
+  margin-top: var(--title-gap);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 32px;
+  gap: var(--photo-gap);
 }
 .collection-grid .collection-card:nth-child(1),
 .collection-grid .collection-card:nth-child(2) {
@@ -1242,40 +1268,59 @@ body.menu-open { overflow: hidden; }
 @media (max-width: 1023px) { .collection-card h3 { font-size: 18px; } }
 
 @media (max-width: 1023px) {
-  .collection-grid { grid-template-columns: 1fr; gap: 32px; margin-top: 72px; }
+  .collection-grid { grid-template-columns: 1fr; margin-top: var(--title-gap); }
 }
+
+/* ==========================================================================
+   KOLEKSİYON — kategori sayfası iki bölümlü şablon (madde 16, 2026-12-08)
+   a) "Uygulamalarımızdan": mekânda çekilmiş fotoğraflar, koyu zeminde,
+      madde 4/6 çerçeve+galeri stiliyle (.gallery-grid yeniden kullanılıyor).
+      NOT: hangi projedeki hangi fotoğrafın bu koleksiyon kategorisine ait
+      ürünü içerdiği doğrulanmış veri DEĞİL — sahte eşleştirme yapılmadı,
+      bölüm şimdilik placeholder (img-ph) ile boş bırakıldı.
+   b) "Koleksiyon": açık gri (#EDEBE8) zeminli KARE (1:1) ürün kartları,
+      hepsi aynı boyut, object-fit:contain (ürün kırpılmaz). Kart altındaki
+      "[Ürün adı]" / "Bilgi al" kaldırıldı (main.js initProductGrid artık
+      bunları basmıyor) — sayfanın en altında TEK "Showroom'da İnceleyin"
+      CTA'sı var (.collection-cta). ========================================= */
+.collection-app-section { margin-top: var(--title-gap); }
+.collection-app-section .gallery-grid img { background: #000; }
 
 .product-intro { margin-top: var(--heading-gap); }
 
+.collection-koleksiyon-section { margin-top: var(--section-gap); }
+
 .product-grid {
-  margin-top: var(--section-gap);
+  margin-top: var(--heading-gap);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 32px;
+  gap: var(--photo-gap);
 }
 @media (max-width: 1023px) {
-  .product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 72px; }
+  .product-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-.product-card .img-ph { aspect-ratio: 4/5; }
-.product-card .product-name {
-  margin-top: 14px;
-  font-family: 'Jost', sans-serif;
-  font-size: 22px;
-  color: var(--beyaz);
+.product-photo {
+  box-sizing: border-box;
+  border: var(--frame-border) solid;
+  border-image: var(--frame-gradient) 1;
+  padding: var(--frame-gap);
+  background: #000;
+  transition: filter 0.3s ease, transform 0.3s ease;
 }
-.product-card .product-info-link {
-  display: inline-block;
-  margin-top: 8px;
-  font-family: 'Jost', sans-serif;
-  font-size: 14px;
-  color: var(--yazi);
-  border-bottom: 1.5px solid var(--gumus);
-  padding-bottom: 2px;
+.product-card:hover .product-photo { filter: brightness(1.12); transform: scale(1.03); }
+.product-photo-inner {
+  width: 100%;
+  height: 100%;
+  background: #EDEBE8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
-@media (max-width: 1023px) {
-  .product-card .product-name { font-size: 17px; }
-}
+.product-photo-inner img { width: 100%; height: 100%; object-fit: contain; }
+
+.collection-cta { margin-top: var(--section-gap); display: flex; justify-content: center; }
 
 /* ==========================================================================
    HAKKIMIZDA
@@ -1424,6 +1469,16 @@ body.menu-open { overflow: hidden; }
   overflow: hidden;
 }
 .press-card .cover-photo img { width: 100%; height: 100%; object-fit: contain; }
+/* Madde 14 — üst kenardaki matbaa renk ayar şeritlerini/kırpma işaretlerini
+   görsel olarak kırpar: cover ile doldurup alta sabitliyoruz, sonra alt
+   kenardan büyütüyoruz (transform-origin: bottom) — üstten ekstra pay
+   kırpılıyor, asıl fotoğraf/başlık içeriğine neredeyse hiç dokunmuyor. */
+.press-card .cover-photo img.press-cover-crop {
+  object-fit: cover;
+  object-position: center bottom;
+  transform: scale(1.07);
+  transform-origin: center bottom;
+}
 /* Referanslar bölümü — gerçek referans/müşteri verisi yok (sahte logo/isim
    uydurulmadı), halkadaki Art/Textiles/Kids' Rooms placeholder yaklaşımıyla
    aynı mantık: --cerceve (antrasit) renk blok + açık gri "Yakında" etiketi. */
@@ -1623,7 +1678,9 @@ body.menu-open { overflow: hidden; }
   grid-template-columns: repeat(4, 1fr);
   gap: var(--grid-gap);
 }
-.footer-logo img { height: 56px; }
+/* Büyütüldü (eski: 56px) — "Interior & Life Style" alt yazısı okunamıyordu
+   (item 17). */
+.footer-logo img { height: 76px; }
 .footer-col { display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
 .footer-social { display: flex; gap: 20px; }
 .footer-social a {
@@ -1649,7 +1706,7 @@ body.menu-open { overflow: hidden; }
 @media (max-width: 1023px) {
   .site-footer { padding: 56px 0 32px; }
   .footer-grid { grid-template-columns: 1fr; gap: 32px; text-align: left; }
-  .footer-logo img { height: 44px; }
+  .footer-logo img { height: 60px; }
   .footer-col a, .footer-col span { min-height: 44px; display: flex; align-items: center; }
   .footer-social a { width: 44px; height: 44px; }
   .footer-bottom { flex-direction: column; gap: 10px; margin-top: 40px; }
