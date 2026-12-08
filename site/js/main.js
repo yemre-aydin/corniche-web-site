@@ -1040,13 +1040,16 @@
     var cat = window.CORNICHE_COLLECTION.filter(function (c) { return c.id === catId; })[0];
     if (!cat) return;
 
+    // item 16: ürün adı ("[Ürün adı · 01]") ve "Bilgi al" linki kaldırıldı —
+    // bunlar tek tek satılık ürün listesi değil, sayfanın sonunda TEK bir
+    // "Showroom'da İnceleyin" CTA'sı var (statik HTML, .collection-cta).
+    // Kare (1:1), açık gri zeminli, object-fit:contain kart yapısı:
+    // .product-photo (gümüş çerçeve) > .product-photo-inner (#EDEBE8 zemin) > img.
     if (!cat.hasPhotos || cat.products.length === 0) {
       for (var i = 0; i < 6; i++) {
         var card = document.createElement('article');
         card.className = 'product-card';
-        card.innerHTML = '<div class="img-ph ratio-4-5" role="img" aria-label="Ürün fotoğrafı (yakında)"></div>' +
-          '<h3 class="product-name">[Ürün adı]</h3>' +
-          '<a class="product-info-link" href="https://wa.me/905452822609" target="_blank" rel="noopener">Bilgi al</a>';
+        card.innerHTML = '<div class="product-photo ratio-1-1"><div class="product-photo-inner img-ph" role="img" aria-label="Ürün fotoğrafı (yakında)"></div></div>';
         grid.appendChild(card);
       }
       return;
@@ -1055,29 +1058,17 @@
     cat.products.forEach(function (p) {
       var card = document.createElement('article');
       card.className = 'product-card';
-      var imgWrap = document.createElement('div');
-      imgWrap.className = 'ratio-4-5';
+      var photo = document.createElement('div');
+      photo.className = 'product-photo ratio-1-1';
+      var inner = document.createElement('div');
+      inner.className = 'product-photo-inner';
       var img = document.createElement('img');
       img.src = '../' + p.src;
       img.alt = 'Corniche İstanbul Koleksiyon, ' + cat.tr + ' ürünü';
       img.loading = 'lazy';
-      img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
-      imgWrap.appendChild(img);
-
-      var h3 = document.createElement('h3');
-      h3.className = 'product-name';
-      h3.textContent = p.name;
-
-      var a = document.createElement('a');
-      a.className = 'product-info-link';
-      a.href = p.whatsapp;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      a.textContent = 'Bilgi al';
-
-      card.appendChild(imgWrap);
-      card.appendChild(h3);
-      card.appendChild(a);
+      inner.appendChild(img);
+      photo.appendChild(inner);
+      card.appendChild(photo);
       grid.appendChild(card);
     });
   }
