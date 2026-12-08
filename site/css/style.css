@@ -1484,15 +1484,26 @@ body.menu-open { overflow: hidden; }
 }
 .wm-svg { width: 100%; height: auto; display: block; }
 .wm-svg path, .wm-svg g { fill: #44423d; stroke: var(--zemin); stroke-width: 0.4; }
-.wm-svg .wm-active { fill: var(--gumus); cursor: pointer; transition: fill 150ms ease; }
-.wm-svg .wm-active:hover,
-.wm-svg .wm-active.is-selected { fill: var(--beyaz); }
+.wm-svg .wm-active { fill: var(--gumus); cursor: pointer; transition: fill 150ms ease, stroke 150ms ease; }
+.wm-svg .wm-active:hover { fill: var(--beyaz); }
+/* Seçili ülke: büyük ülkelerde (örn. Rusya) tam-dolgu beyaz görsel olarak
+   ülkeyi "beyaza boyayıp" harita okunurluğunu bozuyordu (2026-12-08 düzeltme) —
+   dolgu gümüş kalıyor, seçim beyaz kontur + kalın çizgiyle gösteriliyor.
+   Asıl "seçildi" geri bildirimi her ülkede aynı büyüklükte olan iğne
+   (.wm-pin.is-selected) üzerinden veriliyor. */
+.wm-svg .wm-active.is-selected { fill: var(--gumus); stroke: var(--beyaz); stroke-width: 1.6; }
 
 /* Harita iğneleri (2026-12-05) — Emel Hanım'ın PDF sunumundaki (s.5) klasik
    harita-iğnesi görünümü: 11 ülke gümüş iğne, İstanbul (merkez ofis) kırmızı
    iğne ile ayrı. Seçili/hover durumunda hepsi aynı davranışı paylaşıyor
    (ülke vurgusuyla aynı anda, initWorldMap JS'i tetikliyor). */
 .wm-svg .wm-pin { cursor: pointer; }
+/* Görünmez, büyütülmüş tıklama alanı — İstanbul gibi haritada çok küçük
+   kalan ülkelerde hem iğnenin hem ülke şeklinin gerçek alanı parmak/mouse
+   için çok dar kalıyordu ("tıklama hiçbir şey yapmıyor" şikayeti, 2026-12-08
+   teşhisi: hedef gerçekten çalışıyor ama ~11x18px'lik alan kaçırılıyor) —
+   her iğneye, görünmeyen ama tıklanabilir r=16 bir daire ekleniyor. */
+.wm-svg .wm-pin-hit { fill: transparent; }
 .wm-svg .wm-pin-body { fill: var(--gumus); stroke: var(--zemin); stroke-width: 1.3; transition: fill 150ms ease; }
 .wm-svg .wm-pin-hole { fill: var(--zemin); }
 .wm-svg .wm-pin:hover .wm-pin-body,
@@ -1512,8 +1523,10 @@ body.menu-open { overflow: hidden; }
 }
 .wm-info-name { font-family: 'Jost', sans-serif; font-size: 20px; color: var(--beyaz); }
 .wm-info-note { font-size: 14px; color: var(--acikgri); }
-.wm-info-note a { color: var(--yazi); border-bottom: 1px solid var(--gumus); }
-.wm-info-note a:hover { color: var(--beyaz); }
+.wm-info-note-text { margin: 0; }
+.wm-info-cities { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.wm-info-cities a { font-size: 13px; color: var(--yazi); border-bottom: 1px solid var(--gumus); }
+.wm-info-cities a:hover { color: var(--beyaz); }
 .wm-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 16px; }
 .wm-list-btn {
   width: 100%;

@@ -1120,18 +1120,33 @@
      sahte proje/link uydurulmadı, sadece ülke adı (+ varsa referans adı)
      gösteriliyor. */
   var WORLD_MAP_DATA = {
-    tr: { name: 'Türkiye — İstanbul', note: 'Merkez ofisimiz', href: null },
-    us: { name: 'Amerika', note: null, href: null },
-    gb: { name: 'Londra', note: null, href: null },
-    ae: { name: 'Dubai', note: null, href: null },
-    qa: { name: 'Katar', note: 'Doha Khalid Fakhroo Residence (referans)', href: null },
-    es: { name: 'İspanya', note: null, href: null },
-    tz: { name: 'Tanzanya / Zanzibar', note: null, href: null },
-    ru: { name: 'Moskova (Rusya)', note: 'Malikâne Projesi', href: '../projeler/proje-detay.html?id=moskova-malikanesi' },
-    dz: { name: 'Cezayir', note: null, href: null },
-    iq: { name: 'Irak', note: null, href: null },
-    rs: { name: 'Sırbistan', note: 'Hotel Vranje (referans)', href: null },
-    az: { name: 'Azerbaycan — Bakü', note: 'Villa Projesi', href: '../projeler/proje-detay.html?id=baku-villa' }
+    tr: {
+      name: 'Türkiye', note: 'Merkez ofisimiz — İstanbul',
+      cities: [
+        { label: 'İstanbul (14 proje)', href: '../projeler/index.html' },
+        { label: 'Bursa — Bademli Projesi', href: '../projeler/proje-detay.html?id=bursa-bademli' },
+        { label: 'Tekirdağ — Çorlu Evi', href: '../projeler/proje-detay.html?id=tekirdag-corlu-evi' },
+        { label: 'Fethiye — Göcek Tekne Projesi', href: '../projeler/proje-detay.html?id=fethiye-gocek-tekne' },
+        { label: 'Bolu — Abant Köşk Otel', href: '../projeler/proje-detay.html?id=abant-kosk-otel' }
+      ]
+    },
+    us: { name: 'ABD', note: null },
+    gb: { name: 'İngiltere', note: null },
+    ae: { name: 'BAE', note: null },
+    qa: { name: 'Katar', note: 'Doha — Khalid Fakhroo Residence (referans)' },
+    es: { name: 'İspanya', note: null },
+    tz: { name: 'Tanzanya', note: null },
+    ru: {
+      name: 'Rusya', note: null,
+      cities: [{ label: 'Moskova — Malikâne Projesi', href: '../projeler/proje-detay.html?id=moskova-malikanesi' }]
+    },
+    dz: { name: 'Cezayir', note: null },
+    iq: { name: 'Irak', note: null },
+    rs: { name: 'Sırbistan', note: 'Hotel Vranje (referans)' },
+    az: {
+      name: 'Azerbaycan', note: null,
+      cities: [{ label: 'Bakü — Villa Projesi', href: '../projeler/proje-detay.html?id=baku-villa' }]
+    }
   };
 
   function initWorldMap() {
@@ -1165,13 +1180,14 @@
       var data = WORLD_MAP_DATA[iso];
       if (!data) return;
       nameEl.textContent = data.name;
-      if (data.href) {
-        noteEl.innerHTML = '<a href="' + data.href + '">' + data.note + ' →</a>';
-      } else if (data.note) {
-        noteEl.textContent = data.note;
-      } else {
-        noteEl.textContent = '';
+      var html = '';
+      if (data.note) { html += '<p class="wm-info-note-text">' + data.note + '</p>'; }
+      if (data.cities && data.cities.length) {
+        html += '<ul class="wm-info-cities">' + data.cities.map(function (c) {
+          return '<li><a href="' + c.href + '">' + c.label + ' →</a></li>';
+        }).join('') + '</ul>';
       }
+      noteEl.innerHTML = html;
       Object.keys(shapeEls).forEach(function (k) {
         var isSel = k === iso;
         shapeEls[k].classList.toggle('is-selected', isSel);
