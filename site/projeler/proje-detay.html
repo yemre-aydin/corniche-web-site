@@ -166,13 +166,14 @@
   <div class="container">
     <a class="detail-back" href="index.html">← Tüm projeler</a>
 
-    <div class="detail-hero" data-f-hero></div>
-
     <!-- Başlık bandı (2026-11-15 ikinci tur, Emel Hanım talimatı) — SADECE 4
          satır: kategori etiketi / proje adı / alt satır (proje bazında
          değişen açıklama) / şehir. Konum/Yıl/Kapsam satırları (eski
          .info-side, data-f-inforows) tamamen kaldırıldı. Alt satır ve şehir
-         veri yoksa (henüz hiçbir projede yok) main.js o satırı basmıyor. -->
+         veri yoksa (henüz hiçbir projede yok) main.js o satırı basmıyor.
+         Kapak fotoğrafı (detail-hero) item 7 geregi buraya, bilgi bandının
+         ALTINA taşındı (eskiden üstteydi) — sıra artık: geri linki -> kategori
+         etiketi -> proje adı -> alt satır -> şehir -> kapak fotoğrafı -> galeri. -->
     <div class="detail-info">
       <span class="small-label" data-f-category>[Kategori]</span>
       <h1 data-f-title>Proje</h1>
@@ -180,8 +181,11 @@
       <p class="detail-city small-label" data-f-city></p>
     </div>
 
+    <div class="detail-hero" data-f-hero></div>
+
+    <!-- "Proje" başlığı kaldırıldı (item 7) — galeri kendi bölümünü zaten
+         yeterince ayırıyor, tekrarlayan/gereksiz bir üst başlıktı. -->
     <section class="detail-gallery">
-      <h2>Proje</h2>
       <div class="gallery-grid" data-f-gallery></div>
     </section>
 

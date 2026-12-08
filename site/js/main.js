@@ -788,12 +788,15 @@
         a.href = 'proje-detay.html?id=' + p.id;
 
         var photoWrap = document.createElement('div');
-        photoWrap.className = 'card-photo ratio-3-2';
+        // ratio-4-3 + object-fit:contain (item 5): fotoğraf hiç kırpılmıyor,
+        // dikey fotoğraflarda yanlarda siyah şerit kalıyor (CSS'teki
+        // .project-card .card-photo + img kuralları, bkz. style.css).
+        photoWrap.className = 'card-photo ratio-4-3';
         var img = document.createElement('img');
         img.src = '../' + p.cover.src;
         img.alt = 'Corniche İstanbul ' + p.name + ' projesi, ' + p.cover.label;
         img.loading = 'lazy';
-        img.width = 800; img.height = 533;
+        img.width = 800; img.height = 600;
         photoWrap.appendChild(img);
 
         // "[Kategori]" placeholder satırı kaldırıldı (müşteri geri bildirimi) —
@@ -866,7 +869,10 @@
     if (cityEl) cityEl.textContent = project.city || '';
 
     if (heroEl) {
-      heroEl.innerHTML = '<img src="../' + project.cover.src + '" alt="Corniche İstanbul ' + project.name + ' projesi, ' + project.cover.label + '" loading="eager" fetchpriority="high" width="1280" height="600" style="width:100%;height:100%;object-fit:cover;">';
+      // item 7: inline width/height/object-fit:cover kaldırıldı — artık
+      // CSS'teki .detail-hero/.detail-hero img kuralları (max 1100px/75vh,
+      // object-fit:contain) kırpmasız boyutlandırmayı yönetiyor.
+      heroEl.innerHTML = '<img src="../' + project.cover.src + '" alt="Corniche İstanbul ' + project.name + ' projesi, ' + project.cover.label + '" loading="eager" fetchpriority="high">';
     }
 
     // galeri (2026-11-15 ikinci tur, Emel Hanım talimatı) — masaüstünde
@@ -880,9 +886,16 @@
     // sonraki hep orijinal galeri sırasında çalışsın diye.
     var galleryGrid = root.querySelector('[data-f-gallery]');
     var lightboxImgs = [];
-    if (galleryGrid && project.gallery.length) {
+    // Kapak fotoğrafı galeride TEKRAR göstermiyoruz (item 7) — kapak zaten
+    // kendi başına, galerinin üstünde gösteriliyor (heroEl). Çoğu projede
+    // gallery[0].src === cover.src olduğu için bu filtre olmazsa aynı
+    // fotoğraf iki kez görünürdü.
+    var galleryPhotos = project.gallery.filter(function (g) {
+      return g.src !== project.cover.src;
+    });
+    if (galleryGrid && galleryPhotos.length) {
       (function () {
-        var photos = project.gallery;
+        var photos = galleryPhotos;
         var n = photos.length;
         var orient = new Array(n);
         var loadedCount = 0;
@@ -955,11 +968,11 @@
     var processWrap = root.querySelector('[data-f-process]');
     if (processWrap) {
       if (project.category === 'yenileme') {
-        processWrap.closest('.detail-process').querySelector('h2').textContent = 'Öncesi / Sonrası';
-        processWrap.className = 'before-after';
-        processWrap.innerHTML =
-          '<figure><figcaption>Öncesi</figcaption><div class="img-ph ratio-3-2" role="img" aria-label="Öncesi fotoğrafı (yakında)"></div></figure>' +
-          '<figure><figcaption>Sonrası</figcaption><div class="img-ph ratio-3-2" role="img" aria-label="Sonrası fotoğrafı (yakında)"></div></figure>';
+        // Gerçek öncesi/sonrası fotoğrafı YOK (hiçbir Renovasyon projesinde) —
+        // boş gri kutu göstermek yerine bölümün TAMAMI gizleniyor (item 7).
+        // Fotoğraflar gelince: processWrap.closest('.detail-process').style.display
+        // satırı kaldırılıp eski innerHTML ataması geri konabilir.
+        processWrap.closest('.detail-process').style.display = 'none';
       } else {
         processWrap.innerHTML = '<p>[Şantiye / yapım aşaması fotoğrafları eklenecek]</p>';
       }
@@ -977,8 +990,11 @@
         related.forEach(function (p) {
           var card = document.createElement('article');
           card.className = 'project-card';
+          // ratio-4-3 + inline cover stili kaldırıldı (item 5) — kırpma artık
+          // CSS'teki .detail-related .card-photo img kuralıyla (object-fit:
+          // contain) yönetiliyor, inline style bunu ezerdi.
           card.innerHTML = '<a href="proje-detay.html?id=' + p.id + '">' +
-            '<div class="card-photo ratio-3-2"><img src="../' + p.cover.src + '" alt="Corniche İstanbul ' + p.name + ' projesi" loading="lazy" style="width:100%;height:100%;object-fit:cover;"></div>' +
+            '<div class="card-photo ratio-4-3"><img src="../' + p.cover.src + '" alt="Corniche İstanbul ' + p.name + ' projesi" loading="lazy"></div>' +
             '<span class="small-label">' + (catObj ? catObj.tr : '[Kategori]') + '</span>' +
             '<h3 class="card-title">' + p.name + '</h3></a>';
           relatedWrap.appendChild(card);
