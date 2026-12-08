@@ -15,38 +15,59 @@
      menü göstergesi) yeni --gumus (#C8C8C6) token'ına geçti. --yazi hex'i de
      güncellendi (#F3F0EA → #F2F2F2). --zemin/--beyaz/--acikgri değişmedi. */
   --zemin:   #171717;
-  --kart:    #33312E;
+  /* 2026-12-08 müşteri revizyonu (madde 3) — kahverengimsi --kart (#33312E)
+     reddedildi: footer zemini ve açılır menü paneli artık nötr antrasit
+     (#2A2A2A). Kalın --kart çerçeve bantları da aynı turda tamamen kaldırıldı
+     (bkz. "FOTOĞRAF ÇERÇEVELERİ" bölümü) — --kart bundan sonra SADECE yüzey
+     (footer/menü/dropdown/boş placeholder zemini) için kullanılıyor. */
+  --kart:    #2A2A2A;
   --gumus:   #C8C8C6;
   --yazi:    #F2F2F2;
   --beyaz:   #FFFFFF;
   --acikgri: #B5B1AB;
-  /* Proje detay galerisine özel kart zemini (2026-11-15 ikinci tur) — --kart
-     (#33312E) ile görsel olarak yakın ama bilerek ayrı/hafif farklı bir ton;
-     SADECE proje detay sayfasının galeri bölümünde (.gallery-row) kullanılır. */
+  /* --kart-galeri artık --kart ile AYNI değer (#2A2A2A) — ayrı tonlama
+     ihtiyacı kalmadı (eski kalın galeri çerçevesi madde 4/6 ile kaldırıldı),
+     token sadece geriye dönük uyumluluk için tutuluyor. */
   --kart-galeri: #2A2A2A;
 
   --header-h: 88px;
   --content-max: 1280px;
   --side-pad: 56px;
-  --section-gap: 120px;
+  /* 2026-12-08 müşteri revizyonu (madde 8) — bölümler arası boşluk
+     120px'ten 80px'e indirildi (mobil 72->56). --title-gap YENİ bir token:
+     sayfa başlığı (h1) ile altındaki İLK içerik bloğu arasındaki boşluk,
+     eski section-gap'in (120/72) YARISI — bilerek section-gap'ten ayrı,
+     çünkü müşteri bu ikisini iki farklı talimat olarak verdi. */
+  --section-gap: 80px;
+  --title-gap: 60px;
   --heading-gap: 24px;
   --grid-gap: 32px;
+  /* Fotoğraflar arası boşluk (madde 4) — galeri/koleksiyon/basın ızgaraları
+     için tek token, eski 32/16/12 karışıklığının yerine. */
+  --photo-gap: 24px;
+  /* Fotoğraf çerçevesi (madde 4) — tek, parlak metalik gümüş 2px çerçeve +
+     6px siyah boşluk; eski kalın --kart (antrasit) bant tamamen kaldırıldı. */
+  --frame-border: 2px;
+  --frame-gap: 6px;
+  --frame-gradient: linear-gradient(135deg, #E8E8E6 0%, #A9A9A7 50%, #E8E8E6 100%);
 }
 
 @media (max-width: 1023px) {
   :root {
     --header-h: 64px;
     --side-pad: 20px;
-    --section-gap: 72px;
+    --section-gap: 56px;
+    --title-gap: 36px;
     --heading-gap: 16px;
     --grid-gap: 12px;
+    --photo-gap: 16px;
   }
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
   :root {
     --side-pad: 40px;
-    --section-gap: 96px;
+    --section-gap: 64px;
   }
 }
 
@@ -70,23 +91,30 @@ button { font-family: inherit; background: none; border: none; cursor: pointer; 
 input, textarea { font-family: inherit; }
 
 h1, h2, h3 {
-  /* Tek font ailesi kararı (2026-11-15, müşteri geri bildirimi): site genelinde
-     başlık/gövde ayrımı yapan Cormorant Garamond (serif) kaldırıldı, her yerde
-     Jost (sans) kullanılıyor — zaten gövde/sekme metinlerinin fontuydu. Google
-     Fonts linki de tüm sayfalarda sadece Jost yüklüyor artık. */
-  font-family: 'Jost', sans-serif;
+  /* 2026-12-08 müşteri revizyonu (madde 1) — başlık/gövde ayrımı GERİ GELDİ:
+     h1/h2/h3 + proje/kategori adları + menü ana başlıkları artık Cormorant
+     Garamond (serif, düz/italik DEĞİL, kalınlık 500). Gövde metni/buton/
+     etiketler Jost'ta kalıyor. Google Fonts linki artık TÜM sayfalarda
+     Cormorant Garamond'u da yüklüyor (eskiden sadece index.html'de vardı).
+     İSTİSNA: CORNICHE marka logotype'ı görsel logo (PNG), bu kurala dahil
+     değil — ona ayrıca dokunulmadı. */
+  font-family: 'Cormorant Garamond', serif;
+  font-style: normal;
   font-weight: 500;
   margin: 0;
   color: var(--beyaz);
 }
-h1 { font-size: 56px; line-height: 1.05; }
-h2 { font-size: 40px; line-height: 1.1; }
-h3 { font-size: 28px; line-height: 1.2; }
+/* Başlık boyutları (madde 2) — bilgisayar: h1 44 / h2 32 / h3 24,
+   telefon: h1 32 / h2 26 / h3 20 (aşağıdaki mobil medya sorgusunda). */
+h1 { font-size: 44px; line-height: 1.1; }
+h2 { font-size: 32px; line-height: 1.15; }
+h3 { font-size: 24px; line-height: 1.25; }
+@media (max-width: 1023px) {
+  h1 { font-size: 32px; }
+  h2 { font-size: 26px; }
+  h3 { font-size: 20px; }
+}
 
-/* Ana sayfa slogan satırı (TR) — bu sitede Cormorant Garamond'un KALDIĞI tek
-   yer (2026-11-15, Emel Hanım talimatı); marka wordmark'ı zaten görsel logo
-   olduğu için (metin değil) başka bir kullanım yok. Sadece index.html bu
-   fontu Google Fonts'tan yüklüyor. */
 .intro-line {
   font-family: 'Cormorant Garamond', serif;
   font-style: italic;
@@ -971,10 +999,12 @@ body.menu-open { overflow: hidden; }
 .project-card:hover .card-photo img,
 .project-card:hover .card-photo .img-ph { transform: scale(1.03); }
 .project-card .small-label { margin-top: 16px; display: block; }
-.project-card .card-title { margin-top: 6px; font-size: 24px; color: var(--beyaz); }
+/* Proje/kategori kart adları (madde 2) — 20px masaüstü / 18px mobil,
+   h3 varsayılanından (44/32→24/20) bilerek daha küçük, ayrı bir ölçü. */
+.project-card .card-title { margin-top: 6px; font-size: 20px; color: var(--beyaz); }
 @media (max-width: 1023px) {
   .project-card .small-label { margin-top: 12px; }
-  .project-card .card-title { margin-top: 4px; font-size: 22px; }
+  .project-card .card-title { margin-top: 4px; font-size: 18px; }
 }
 /* Tüm Projeler ızgarasında (data-project-grid) "[Kategori]" satırı
    kaldırıldığı için (bkz. main.js initProjectGrid) başlık doğrudan fotoğrafın
@@ -1208,7 +1238,8 @@ body.menu-open { overflow: hidden; }
   .collection-grid .collection-card:nth-child(2) { grid-column: 4 / span 2; }
 }
 .collection-card .img-ph { aspect-ratio: 4/5; }
-.collection-card h3 { margin-top: var(--heading-gap); text-align: center; }
+.collection-card h3 { margin-top: var(--heading-gap); text-align: center; font-size: 20px; }
+@media (max-width: 1023px) { .collection-card h3 { font-size: 18px; } }
 
 @media (max-width: 1023px) {
   .collection-grid { grid-template-columns: 1fr; gap: 32px; margin-top: 72px; }
