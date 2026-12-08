@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;1,400&family=Cormorant+Garamond:ital,wght@0,500;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/style.css">
 </head>
-<body data-page="koleksiyon">
+<body data-page="koleksiyon" data-bc-label="Özel Tasarım Mobilya">
 
 <header class="site-header">
   <div class="header-inner">
@@ -167,22 +167,26 @@
 
 <main>
   <div class="container page-head">
+    <nav class="breadcrumb" data-breadcrumb aria-label="Sayfa izi"></nav>
     <h1>Özel Tasarım Mobilya</h1>
     <p class="product-intro">[Özel Tasarım Mobilya koleksiyonu açıklaması — 2-3 cümlelik metin eklenecek]</p>
     </div>
 
-    <!-- "Uygulamalarımızdan": gerçek mekânda çekilmiş fotoğraflar, koyu
-         zemin — hangi projedeki hangi fotoğrafın bu koleksiyon kategorisine
-         ait ürünü içerdiği doğrulanmış veri DEĞİL, bu yüzden sahte bir
-         eşleştirme yapılmadı; bölüm şimdilik placeholder ile bırakıldı
-         (item 16). Gerçek fotoğraflar/eşleştirme geldiğinde data-f-gallery
-         benzeri bir hook eklenip main.js'ten doldurulabilir. -->
+    <!-- "Uygulamalarımızdan" (2026-12-08 müşteri revizyonu, madde 4) — eskiden
+         "Koleksiyon" bölümünde duran 7 fotoğraf aslında döşenmiş showroom
+         salon fotoğrafıydı (ürün değil, mekân) — buraya taşındı. Hangi
+         projeye ait olduğu doğrulanmış veri değil, bu yüzden proje adı/
+         eşleştirme uydurulmadı, sadece "Showroom" olarak etiketlendi. -->
     <div class="container collection-app-section">
       <h2>Uygulamalarımızdan</h2>
       <div class="gallery-grid">
-        <div class="gallery-photo"><div class="img-ph" role="img" aria-label="Uygulama fotoğrafı (yakında)"></div></div>
-        <div class="gallery-photo"><div class="img-ph" role="img" aria-label="Uygulama fotoğrafı (yakında)"></div></div>
-        <div class="gallery-photo"><div class="img-ph" role="img" aria-label="Uygulama fotoğrafı (yakında)"></div></div>
+        <div class="gallery-photo"><img src="../assets/koleksiyon-web/mobilya/01.webp" alt="Corniche İstanbul showroom, özel tasarım mobilya uygulaması" loading="lazy"></div>
+        <div class="gallery-photo"><img src="../assets/koleksiyon-web/mobilya/02.webp" alt="Corniche İstanbul showroom, özel tasarım mobilya uygulaması" loading="lazy"></div>
+        <div class="gallery-photo"><img src="../assets/koleksiyon-web/mobilya/03.webp" alt="Corniche İstanbul showroom, özel tasarım mobilya uygulaması" loading="lazy"></div>
+        <div class="gallery-photo"><img src="../assets/koleksiyon-web/mobilya/04.webp" alt="Corniche İstanbul showroom, özel tasarım mobilya uygulaması" loading="lazy"></div>
+        <div class="gallery-photo"><img src="../assets/koleksiyon-web/mobilya/05.webp" alt="Corniche İstanbul showroom, özel tasarım mobilya uygulaması" loading="lazy"></div>
+        <div class="gallery-photo"><img src="../assets/koleksiyon-web/mobilya/06.webp" alt="Corniche İstanbul showroom, özel tasarım mobilya uygulaması" loading="lazy"></div>
+        <div class="gallery-photo"><img src="../assets/koleksiyon-web/mobilya/07.webp" alt="Corniche İstanbul showroom, özel tasarım mobilya uygulaması" loading="lazy"></div>
       </div>
     </div>
 
@@ -201,7 +205,10 @@
 <footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
-      <div class="footer-logo"><img src="../assets/logo/corniche-logo-beyaz-full.png" alt="Corniche İstanbul"></div>
+      <div class="footer-logo">
+        <img src="../assets/logo/corniche-logo-beyaz-full.png" alt="Corniche İstanbul">
+        <p class="footer-tagline intro-line" data-tr="Yaşanan mekânlar tasarlıyoruz." data-en="We design spaces to be lived in.">Yaşanan mekânlar tasarlıyoruz.</p>
+      </div>
       <div class="footer-col">
         <span>Levent Mah. Ebulula Mardin Cad. No:99, Beşiktaş/İstanbul 34330</span>
         <span>Hafta içi 09:00–19:00</span>
@@ -226,9 +233,10 @@
     </div>
     <div class="footer-bottom">
       <span>© 2026 Corniche İstanbul</span>
+      <span class="fb-sep">·</span>
       <a href="../iletisim/index.html#kvkk">KVKK Aydınlatma Metni</a>
+      <span class="fb-sep">·</span>
       <a href="../iletisim/index.html#cerezler">Çerez Politikası</a>
-      <span>TR / EN</span>
     </div>
   </div>
 </footer>

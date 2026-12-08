@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;1,400&family=Cormorant+Garamond:ital,wght@0,500;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/style.css">
 </head>
-<body data-page="koleksiyon">
+<body data-page="koleksiyon" data-bc-label="Aydınlatma">
 
 <header class="site-header">
   <div class="header-inner">
@@ -167,6 +167,7 @@
 
 <main>
   <div class="container page-head">
+    <nav class="breadcrumb" data-breadcrumb aria-label="Sayfa izi"></nav>
     <h1>Aydınlatma</h1>
     <p class="product-intro">[Aydınlatma koleksiyonu açıklaması — 2-3 cümlelik metin eklenecek]</p>
     </div>
@@ -177,12 +178,15 @@
          eşleştirme yapılmadı; bölüm şimdilik placeholder ile bırakıldı
          (item 16). Gerçek fotoğraflar/eşleştirme geldiğinde data-f-gallery
          benzeri bir hook eklenip main.js'ten doldurulabilir. -->
+    <!-- madde 4 (2026-12-08) — eski "Koleksiyon" bölümünde duran 4 fotoğraf
+         mekân/showroom fotoğrafıydı (ürün değil); 3'ü (02/03/04) ayrıca
+         birebir AYNI görselin tekrarıydı (veri hatası) — sadece 2 benzersiz
+         görsel buraya taşındı, kopya kullanılmadı. -->
     <div class="container collection-app-section">
       <h2>Uygulamalarımızdan</h2>
       <div class="gallery-grid">
-        <div class="gallery-photo"><div class="img-ph" role="img" aria-label="Uygulama fotoğrafı (yakında)"></div></div>
-        <div class="gallery-photo"><div class="img-ph" role="img" aria-label="Uygulama fotoğrafı (yakında)"></div></div>
-        <div class="gallery-photo"><div class="img-ph" role="img" aria-label="Uygulama fotoğrafı (yakında)"></div></div>
+        <div class="gallery-photo"><img src="../assets/koleksiyon-web/aydinlatma/01.webp" alt="Corniche İstanbul showroom, aydınlatma uygulaması" loading="lazy"></div>
+        <div class="gallery-photo"><img src="../assets/koleksiyon-web/aydinlatma/02.webp" alt="Corniche İstanbul showroom, aydınlatma uygulaması" loading="lazy"></div>
       </div>
     </div>
 
@@ -201,7 +205,10 @@
 <footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
-      <div class="footer-logo"><img src="../assets/logo/corniche-logo-beyaz-full.png" alt="Corniche İstanbul"></div>
+      <div class="footer-logo">
+        <img src="../assets/logo/corniche-logo-beyaz-full.png" alt="Corniche İstanbul">
+        <p class="footer-tagline intro-line" data-tr="Yaşanan mekânlar tasarlıyoruz." data-en="We design spaces to be lived in.">Yaşanan mekânlar tasarlıyoruz.</p>
+      </div>
       <div class="footer-col">
         <span>Levent Mah. Ebulula Mardin Cad. No:99, Beşiktaş/İstanbul 34330</span>
         <span>Hafta içi 09:00–19:00</span>
@@ -226,9 +233,10 @@
     </div>
     <div class="footer-bottom">
       <span>© 2026 Corniche İstanbul</span>
+      <span class="fb-sep">·</span>
       <a href="../iletisim/index.html#kvkk">KVKK Aydınlatma Metni</a>
+      <span class="fb-sep">·</span>
       <a href="../iletisim/index.html#cerezler">Çerez Politikası</a>
-      <span>TR / EN</span>
     </div>
   </div>
 </footer>
