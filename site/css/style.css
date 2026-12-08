@@ -1602,6 +1602,8 @@ body.menu-open { overflow: hidden; }
   .showroom-info { grid-template-columns: 1fr; margin-top: var(--section-gap); }
   .showroom-info iframe { height: 280px; }
 }
+/* "Yol tarifi al" (item 15) — haritanın altında, tam genişlik, ortalı. */
+.showroom-directions { margin-top: 24px; display: flex; justify-content: center; }
 
 /* ==========================================================================
    İLETİŞİM
