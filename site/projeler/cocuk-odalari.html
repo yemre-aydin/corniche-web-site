@@ -165,41 +165,26 @@
 
     <section class="detail-gallery child-room-section">
       <h2>Etiler Maya Sitesi — Çocuk Odası</h2>
+      <!-- item 6: artık yatay/dikey satır gruplaması yok (eski .gallery-row
+           varyantları main.js'teki aynı sebeple kaldırıldı — bkz. orada
+           initProjectDetail yorumu) — her fotoğraf düz bir .gallery-photo. -->
       <div class="gallery-grid">
-        <div class="gallery-row gallery-row--two">
-          <img src="../assets/cocuk-odalari/maya/01-concept.webp" alt="Corniche İstanbul çocuk odası konsept tasarımı" loading="lazy">
-          <img src="../assets/cocuk-odalari/maya/02-concept.webp" alt="Corniche İstanbul çocuk odası konsept tasarımı" loading="lazy">
-        </div>
-        <div class="gallery-row gallery-row--single">
-          <img src="../assets/cocuk-odalari/maya/03-concept.webp" alt="Corniche İstanbul çocuk odası okuma köşesi konsepti" loading="lazy">
-        </div>
-        <div class="gallery-row gallery-row--single">
-          <img src="../assets/cocuk-odalari/maya/04-uygulama.webp" alt="Corniche İstanbul çocuk odası uygulama detayı" loading="lazy">
-        </div>
-        <div class="gallery-row gallery-row--single">
-          <img src="../assets/cocuk-odalari/maya/05-uygulama.webp" alt="Corniche İstanbul çocuk odası uygulama detayı" loading="lazy">
-        </div>
-        <div class="gallery-row gallery-row--single">
-          <img src="../assets/cocuk-odalari/maya/06-uygulama.webp" alt="Corniche İstanbul çocuk odası uygulama detayı" loading="lazy">
-        </div>
+        <div class="gallery-photo"><img src="../assets/cocuk-odalari/maya/01-concept.webp" alt="Corniche İstanbul çocuk odası konsept tasarımı" loading="lazy"></div>
+        <div class="gallery-photo"><img src="../assets/cocuk-odalari/maya/02-concept.webp" alt="Corniche İstanbul çocuk odası konsept tasarımı" loading="lazy"></div>
+        <div class="gallery-photo"><img src="../assets/cocuk-odalari/maya/03-concept.webp" alt="Corniche İstanbul çocuk odası okuma köşesi konsepti" loading="lazy"></div>
+        <div class="gallery-photo"><img src="../assets/cocuk-odalari/maya/04-uygulama.webp" alt="Corniche İstanbul çocuk odası uygulama detayı" loading="lazy"></div>
+        <div class="gallery-photo"><img src="../assets/cocuk-odalari/maya/05-uygulama.webp" alt="Corniche İstanbul çocuk odası uygulama detayı" loading="lazy"></div>
+        <div class="gallery-photo"><img src="../assets/cocuk-odalari/maya/06-uygulama.webp" alt="Corniche İstanbul çocuk odası uygulama detayı" loading="lazy"></div>
       </div>
     </section>
 
     <section class="detail-gallery child-room-section">
       <h2>İstanbul – Arnavutköy — Çocuk Odası</h2>
       <div class="gallery-grid">
-        <div class="gallery-row gallery-row--single">
-          <img src="../assets/cocuk-odalari/arnavutkoy/01-concept.webp" alt="Corniche İstanbul çocuk odası konsept tasarımı" loading="lazy">
-        </div>
-        <div class="gallery-row gallery-row--single">
-          <img src="../assets/cocuk-odalari/arnavutkoy/02-detay.webp" alt="Corniche İstanbul çocuk odası mobilya uygulama detayı" loading="lazy">
-        </div>
-        <div class="gallery-row gallery-row--single">
-          <img src="../assets/cocuk-odalari/arnavutkoy/03-concept.webp" alt="Corniche İstanbul çocuk odası konsept tasarımı" loading="lazy">
-        </div>
-        <div class="gallery-row gallery-row--single">
-          <img src="../assets/cocuk-odalari/arnavutkoy/04-uygulama.webp" alt="Corniche İstanbul çocuk odası uygulama detayı" loading="lazy">
-        </div>
+        <div class="gallery-photo"><img src="../assets/cocuk-odalari/arnavutkoy/01-concept.webp" alt="Corniche İstanbul çocuk odası konsept tasarımı" loading="lazy"></div>
+        <div class="gallery-photo"><img src="../assets/cocuk-odalari/arnavutkoy/02-detay.webp" alt="Corniche İstanbul çocuk odası mobilya uygulama detayı" loading="lazy"></div>
+        <div class="gallery-photo"><img src="../assets/cocuk-odalari/arnavutkoy/03-concept.webp" alt="Corniche İstanbul çocuk odası konsept tasarımı" loading="lazy"></div>
+        <div class="gallery-photo"><img src="../assets/cocuk-odalari/arnavutkoy/04-uygulama.webp" alt="Corniche İstanbul çocuk odası uygulama detayı" loading="lazy"></div>
       </div>
     </section>
 
@@ -263,7 +248,7 @@
   // devreye girmiyor (data-project-detail yok) — lightbox'ı burada basitçe
   // biz bağlıyoruz, aynı .lightbox CSS/markup'ını yeniden kullanarak.
   (function () {
-    var imgs = Array.prototype.slice.call(document.querySelectorAll('.gallery-row img'));
+    var imgs = Array.prototype.slice.call(document.querySelectorAll('.gallery-photo img'));
     if (!imgs.length) return;
     var lightbox = document.querySelector('.lightbox');
     var lbImg = lightbox.querySelector('img');

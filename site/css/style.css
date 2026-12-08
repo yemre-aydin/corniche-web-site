@@ -219,7 +219,7 @@ section + section,
 .showroom-hero img,
 .detail-hero img,
 .before-after img,
-.gallery-grid img {
+.gallery-photo img {
   box-sizing: border-box;
   border: var(--frame-border) solid;
   border-image: var(--frame-gradient) 1;
@@ -232,7 +232,7 @@ section + section,
 .collection-card:hover img,
 .press-card a:hover .cover-photo img,
 .about-photo:hover img,
-.gallery-grid img:hover {
+.gallery-photo:hover img {
   filter: brightness(1.12);
   transform: scale(1.03);
 }
@@ -1140,9 +1140,18 @@ body.menu-open { overflow: hidden; }
    justify-content:center, satırın son tek fotoğrafını otomatik ortalıyor
    (grid'de bu "yetim son öğe" merkezleme hilesi kırılgan). Çerçeve: madde 4
    ile aynı tek stil (2px gümüş gradyan + 6px siyah boşluk, border-image).
-   .gallery-row/.gr-stack/.gr-portrait sarmalayıcıları main.js hâlâ üretiyor
-   ama artık sadece görünmez geçiş katmanı (display:contents) — flex item
-   olan gerçek <img>'lere ulaşmasını sağlıyor. */
+
+   DİKKAT — gerçek tarayıcıda (CDP) doğrulanmış bir Chromium tuhaflığı:
+   `aspect-ratio` doğrudan BÜYÜK boyutlu (gerçek fotoğraf) bir <img>'e,
+   flex-basis:<yüzde> ile birlikte uygulanırsa, tarayıcı flex-basis'i yok
+   sayıp img'i container'ın TAMAMINI kaplayacak şekilde büyütüyor (3'erli
+   satır yerine her fotoğraf kendi satırına düşüyor). Bu <div> (replaced
+   olmayan eleman) için OLMUYOR — sadece <img>'de. Çözüm: aspect-ratio/
+   flex-basis'i img'e değil, onu saran .gallery-photo <div>'ine uygula;
+   img içeride sadece width/height:100% ile dolduruyor. main.js ve
+   cocuk-odalari.html artık eski .gallery-row/.gr-stack/.gr-portrait yön
+   gruplamasını ÜRETMİYOR — her fotoğraf düz bir .gallery-photo olarak
+   ekleniyor (yön tespiti bu basit ızgarada zaten gereksizdi). */
 .gallery-grid {
   margin-top: var(--heading-gap);
   display: flex;
@@ -1150,21 +1159,24 @@ body.menu-open { overflow: hidden; }
   justify-content: center;
   gap: var(--photo-gap);
 }
-.gallery-row, .gr-stack, .gr-portrait { display: contents; }
-
-.gallery-grid img {
+.gallery-photo {
   display: block;
   flex: 0 0 calc((100% - (2 * var(--photo-gap))) / 3);
   aspect-ratio: 4 / 3;
+}
+.gallery-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   cursor: zoom-in;
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
-  .gallery-grid img { flex-basis: calc((100% - var(--photo-gap)) / 2); }
+  .gallery-photo { flex-basis: calc((100% - var(--photo-gap)) / 2); }
 }
 @media (max-width: 767px) {
-  .gallery-grid img { flex-basis: 100%; }
+  .gallery-photo { flex-basis: 100%; }
 }
 
 .process-grid {
@@ -1302,7 +1314,8 @@ body.menu-open { overflow: hidden; }
       bunları basmıyor) — sayfanın en altında TEK "Showroom'da İnceleyin"
       CTA'sı var (.collection-cta). ========================================= */
 .collection-app-section { margin-top: var(--title-gap); }
-.collection-app-section .gallery-grid img { background: #000; }
+.collection-app-section .gallery-photo img { background: #000; }
+.gallery-photo .img-ph { height: 100%; }
 
 .product-intro { margin-top: var(--heading-gap); }
 
@@ -1533,7 +1546,7 @@ body.menu-open { overflow: hidden; }
 }
 
 /* Çocuk Odaları sayfası (projeler/cocuk-odalari.html, 2026-11-19) — proje
-   detay şablonuyla aynı .detail-gallery/.gallery-row sınıflarını statik
+   detay şablonuyla aynı .detail-gallery/.gallery-photo sınıflarını statik
    olarak yeniden kullanıyor (JS yön tespiti yok, 2 bölüm elle düzenlendi). */
 .child-rooms-intro {
   margin-top: var(--heading-gap);

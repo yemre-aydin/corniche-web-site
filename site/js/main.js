@@ -878,12 +878,16 @@
     // galeri (2026-11-15 ikinci tur, Emel Hanım talimatı) — masaüstünde
     // fotoğrafın yönüne göre 3 olası satır düzeni (iki yatay yan yana / dikey
     // + iki yatay / tek güçlü fotoğraf), mobilde hepsi tek sütun (bkz. CSS
-    // .gallery-row--*). Veride yön bilgisi yok, bu yüzden her fotoğraf önce
-    // sessizce (offscreen Image()) yüklenip naturalWidth/naturalHeight'tan
-    // oranına bakılarak yatay/dikey sınıflandırılıyor, hepsi bittiğinde
-    // satırlar bir kerede inşa ediliyor. lightboxImgs (orijinal sıra) bu
-    // sınıflandırmadan bağımsız, hemen dolduruluyor — ok tuşları/önceki-
-    // sonraki hep orijinal galeri sırasında çalışsın diye.
+    // item 6 (2026-12-08 müşteri revizyonu): yatay/dikey fotoğrafa göre satır
+    // şekli seçen eski sistem (gallery-row--two/--single/--portrait-two,
+    // Image() ile offscreen yön tespiti) TAMAMEN KALDIRILDI — düz, tek tip
+    // bir 3/2/1 sütunlu ızgara isteniyor, yön ayrımına gerek yok. Ayrıca bu
+    // eski sistem gerçek bir CSS/Chromium hatasını da tetikliyordu: büyük
+    // boyutlu bir <img>'e doğrudan aspect-ratio + flex-basis:<yüzde>
+    // uygulanınca tarayıcı flex-basis'i yok sayıp img'i tam genişliğe
+    // büyütüyordu (CDP ile doğrulandı). Çözüm hem bu basitleştirme hem de
+    // aspect-ratio/flex-basis'i img yerine onu saran .gallery-photo <div>'ine
+    // taşımak (bkz. style.css, .gallery-photo/.gallery-photo img).
     var galleryGrid = root.querySelector('[data-f-gallery]');
     var lightboxImgs = [];
     // Kapak fotoğrafı galeride TEKRAR göstermiyoruz (item 7) — kapak zaten
@@ -894,74 +898,19 @@
       return g.src !== project.cover.src;
     });
     if (galleryGrid && galleryPhotos.length) {
-      (function () {
-        var photos = galleryPhotos;
-        var n = photos.length;
-        var orient = new Array(n);
-        var loadedCount = 0;
-
-        function makeImg(idx) {
-          var g = photos[idx];
-          var img = document.createElement('img');
-          img.src = '../' + g.src;
-          img.alt = 'Corniche İstanbul ' + project.name + ' projesi, ' + g.label;
-          img.loading = idx < 2 ? 'eager' : 'lazy';
-          img.setAttribute('data-lightbox-idx', idx);
-          return img;
-        }
-
-        function renderRows() {
-          galleryGrid.innerHTML = '';
-          var i = 0;
-          while (i < n) {
-            var o = orient[i], o2 = orient[i + 1], o3 = orient[i + 2];
-            var row = document.createElement('div');
-            if (o === 'portrait' && o2 === 'landscape' && o3 === 'landscape') {
-              // dikey solda (büyük) + iki yatay sağda üst üste
-              row.className = 'gallery-row gallery-row--portrait-two';
-              var portraitWrap = document.createElement('div');
-              portraitWrap.className = 'gr-portrait';
-              portraitWrap.appendChild(makeImg(i));
-              var stackWrap = document.createElement('div');
-              stackWrap.className = 'gr-stack';
-              stackWrap.appendChild(makeImg(i + 1));
-              stackWrap.appendChild(makeImg(i + 2));
-              row.appendChild(portraitWrap);
-              row.appendChild(stackWrap);
-              i += 3;
-            } else if (o === 'landscape' && o2 === 'landscape') {
-              // iki yatay fotoğraf yan yana, eşit boyutta
-              row.className = 'gallery-row gallery-row--two';
-              row.appendChild(makeImg(i));
-              row.appendChild(makeImg(i + 1));
-              i += 2;
-            } else {
-              // tek ve güçlü bir fotoğraf (dikey tek başına kaldıysa da
-              // buraya düşer — zorla yanlış eşleşme yapılmıyor)
-              row.className = 'gallery-row gallery-row--single';
-              row.appendChild(makeImg(i));
-              i += 1;
-            }
-            galleryGrid.appendChild(row);
-          }
-        }
-
-        photos.forEach(function (g, idx) {
-          lightboxImgs.push('../' + g.src);
-          var probe = new Image();
-          probe.onload = function () {
-            orient[idx] = (probe.naturalHeight && probe.naturalWidth / probe.naturalHeight < 0.95) ? 'portrait' : 'landscape';
-            loadedCount++;
-            if (loadedCount === n) renderRows();
-          };
-          probe.onerror = function () {
-            orient[idx] = 'landscape'; // yön bilinmiyorsa yatay say (güvenli varsayılan)
-            loadedCount++;
-            if (loadedCount === n) renderRows();
-          };
-          probe.src = '../' + g.src;
-        });
-      })();
+      galleryGrid.innerHTML = '';
+      galleryPhotos.forEach(function (g, idx) {
+        lightboxImgs.push('../' + g.src);
+        var wrap = document.createElement('div');
+        wrap.className = 'gallery-photo';
+        var img = document.createElement('img');
+        img.src = '../' + g.src;
+        img.alt = 'Corniche İstanbul ' + project.name + ' projesi, ' + g.label;
+        img.loading = idx < 2 ? 'eager' : 'lazy';
+        img.setAttribute('data-lightbox-idx', idx);
+        wrap.appendChild(img);
+        galleryGrid.appendChild(wrap);
+      });
     }
 
     // süreç / öncesi-sonrası
