@@ -93,6 +93,17 @@
         if (projelerSign) projelerSign.textContent = '−';
       }
     }
+    // Aynı mantık masaüstü panelindeki yeni Koleksiyon alt menüsü için de
+    // (item 10, 2026-12-08) — mobil .menu-panel'de zaten aynı davranış vardı.
+    if (document.body.getAttribute('data-page') === 'koleksiyon' && homePanel) {
+      var koleksiyonSub = document.getElementById('sub-koleksiyon-home');
+      var koleksiyonToggle = homePanel.querySelector('[data-toggle-sub="sub-koleksiyon-home"]');
+      if (koleksiyonSub) koleksiyonSub.classList.add('is-open');
+      if (koleksiyonToggle) {
+        var koleksiyonSign = koleksiyonToggle.querySelector('.toggle-sign');
+        if (koleksiyonSign) koleksiyonSign.textContent = '−';
+      }
+    }
   }
 
   /* ---------------- aktif menü öğesi ---------------- */
