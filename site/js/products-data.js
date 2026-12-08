@@ -10,94 +10,25 @@
     "id": "mobilya",
     "tr": "Özel Tasarım Mobilya",
     "slug": "mobilya",
-    "hasPhotos": true,
-    "products": [
-      {
-        "id": "mobilya-01",
-        "src": "assets/koleksiyon-web/mobilya/01.webp",
-        "name": "[Ürün adı · 01]",
-        "sourceFile": "28a6518a4492ab66de070c8b336eafd2.jpg",
-        "whatsapp": "https://wa.me/905452822609?text=Merhaba%2C%20Corniche%20%C4%B0stanbul%20Koleksiyon%20-%20%C3%96zel%20Tasar%C4%B1m%20Mobilya%20kategorisindeki%2001%20numaral%C4%B1%20%C3%BCr%C3%BCn%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
-      },
-      {
-        "id": "mobilya-02",
-        "src": "assets/koleksiyon-web/mobilya/02.webp",
-        "name": "[Ürün adı · 02]",
-        "sourceFile": "c9102e57cf7a164e24d834e8d4cb9890a93debdf.jpg",
-        "whatsapp": "https://wa.me/905452822609?text=Merhaba%2C%20Corniche%20%C4%B0stanbul%20Koleksiyon%20-%20%C3%96zel%20Tasar%C4%B1m%20Mobilya%20kategorisindeki%2002%20numaral%C4%B1%20%C3%BCr%C3%BCn%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
-      },
-      {
-        "id": "mobilya-03",
-        "src": "assets/koleksiyon-web/mobilya/03.webp",
-        "name": "[Ürün adı · 03]",
-        "sourceFile": "f0aa72659906897a0b53a6ca1047dd4eebe7d6fb.jpg",
-        "whatsapp": "https://wa.me/905452822609?text=Merhaba%2C%20Corniche%20%C4%B0stanbul%20Koleksiyon%20-%20%C3%96zel%20Tasar%C4%B1m%20Mobilya%20kategorisindeki%2003%20numaral%C4%B1%20%C3%BCr%C3%BCn%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
-      },
-      {
-        "id": "mobilya-04",
-        "src": "assets/koleksiyon-web/mobilya/04.webp",
-        "name": "[Ürün adı · 04]",
-        "sourceFile": "Screenshot_2.jpg",
-        "whatsapp": "https://wa.me/905452822609?text=Merhaba%2C%20Corniche%20%C4%B0stanbul%20Koleksiyon%20-%20%C3%96zel%20Tasar%C4%B1m%20Mobilya%20kategorisindeki%2004%20numaral%C4%B1%20%C3%BCr%C3%BCn%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
-      },
-      {
-        "id": "mobilya-05",
-        "src": "assets/koleksiyon-web/mobilya/05.webp",
-        "name": "[Ürün adı · 05]",
-        "sourceFile": "Screenshot_3.jpg",
-        "whatsapp": "https://wa.me/905452822609?text=Merhaba%2C%20Corniche%20%C4%B0stanbul%20Koleksiyon%20-%20%C3%96zel%20Tasar%C4%B1m%20Mobilya%20kategorisindeki%2005%20numaral%C4%B1%20%C3%BCr%C3%BCn%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
-      },
-      {
-        "id": "mobilya-06",
-        "src": "assets/koleksiyon-web/mobilya/06.webp",
-        "name": "[Ürün adı · 06]",
-        "sourceFile": "Screenshot_4.jpg",
-        "whatsapp": "https://wa.me/905452822609?text=Merhaba%2C%20Corniche%20%C4%B0stanbul%20Koleksiyon%20-%20%C3%96zel%20Tasar%C4%B1m%20Mobilya%20kategorisindeki%2006%20numaral%C4%B1%20%C3%BCr%C3%BCn%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
-      },
-      {
-        "id": "mobilya-07",
-        "src": "assets/koleksiyon-web/mobilya/07.webp",
-        "name": "[Ürün adı · 07]",
-        "sourceFile": "Screenshot_7.jpg",
-        "whatsapp": "https://wa.me/905452822609?text=Merhaba%2C%20Corniche%20%C4%B0stanbul%20Koleksiyon%20-%20%C3%96zel%20Tasar%C4%B1m%20Mobilya%20kategorisindeki%2007%20numaral%C4%B1%20%C3%BCr%C3%BCn%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
-      }
-    ]
+    /* 2026-12-08 müşteri revizyonu (madde 4) — bu 7 fotoğrafın HEPSİ aslında
+       döşenmiş showroom/salon fotoğrafı (mekân fotoğrafı), beyaz/nötr zeminli
+       tekil ürün fotoğrafı DEĞİL (görsel olarak doğrulandı) — "Koleksiyon"
+       bölümünden çıkarılıp mobilya.html'deki "Uygulamalarımızdan" galerisine
+       taşındı (statik HTML, bkz. koleksiyon/mobilya.html). hasPhotos artık
+       false, bölüm main.js (initProductGrid) tarafından tamamen gizleniyor. */
+    "hasPhotos": false,
+    "products": []
   },
   {
     "id": "aydinlatma",
     "tr": "Aydınlatma",
     "slug": "aydinlatma",
-    "hasPhotos": true,
-    "products": [
-      {
-        "id": "aydinlatma-01",
-        "src": "assets/koleksiyon-web/aydinlatma/01.webp",
-        "name": "[Ürün adı · 01]",
-        "sourceFile": "108033-1.jpg",
-        "whatsapp": "https://wa.me/905452822609?text=Merhaba%2C%20Corniche%20%C4%B0stanbul%20Koleksiyon%20-%20Ayd%C4%B1nlatma%20kategorisindeki%2001%20numaral%C4%B1%20%C3%BCr%C3%BCn%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
-      },
-      {
-        "id": "aydinlatma-02",
-        "src": "assets/koleksiyon-web/aydinlatma/02.webp",
-        "name": "[Ürün adı · 02]",
-        "sourceFile": "c9102e57cf7a164e24d834e8d4cb9890a93debdf.jpg",
-        "whatsapp": "https://wa.me/905452822609?text=Merhaba%2C%20Corniche%20%C4%B0stanbul%20Koleksiyon%20-%20Ayd%C4%B1nlatma%20kategorisindeki%2002%20numaral%C4%B1%20%C3%BCr%C3%BCn%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
-      },
-      {
-        "id": "aydinlatma-03",
-        "src": "assets/koleksiyon-web/aydinlatma/03.webp",
-        "name": "[Ürün adı · 03]",
-        "sourceFile": "f0aa72659906897a0b53a6ca1047dd4eebe7d6fb.jpg",
-        "whatsapp": "https://wa.me/905452822609?text=Merhaba%2C%20Corniche%20%C4%B0stanbul%20Koleksiyon%20-%20Ayd%C4%B1nlatma%20kategorisindeki%2003%20numaral%C4%B1%20%C3%BCr%C3%BCn%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
-      },
-      {
-        "id": "aydinlatma-04",
-        "src": "assets/koleksiyon-web/aydinlatma/04.webp",
-        "name": "[Ürün adı · 04]",
-        "sourceFile": "Screenshot_7.jpg",
-        "whatsapp": "https://wa.me/905452822609?text=Merhaba%2C%20Corniche%20%C4%B0stanbul%20Koleksiyon%20-%20Ayd%C4%B1nlatma%20kategorisindeki%2004%20numaral%C4%B1%20%C3%BCr%C3%BCn%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
-      }
-    ]
+    /* 2026-12-08 — aynı sorun: 4 fotoğrafın hepsi mekân/showroom fotoğrafı
+       (02/03/04 ayrıca birebir AYNI fotoğrafın tekrarı — ek bir veri hatası,
+       bu nedenle "Uygulamalarımızdan"a taşırken tekrar eden kopya KULLANILMADI,
+       sadece 2 benzersiz görsel — 01 ve 02 — alındı). hasPhotos false. */
+    "hasPhotos": false,
+    "products": []
   },
   {
     "id": "tekstil",
@@ -110,6 +41,16 @@
     "id": "aksesuar",
     "tr": "Aksesuar",
     "slug": "aksesuar",
+    /* 2026-12-08 ikinci tur ek denetim (madde 4) — ilk geçişte sadece 01/08/16/20
+       örnek kontrol edilmiş ve "temiz" sanılmıştı; bu turda 24 görselin TAMAMI
+       tek tek incelendi. 05, 20, 21, 22, 23, 24 numaralı dosyalar aslında
+       döşenmiş showroom/salon fotoğrafı (mekân fotoğrafı) — 20-24'ün
+       sourceFile alanları da zaten "Screenshot_X.jpg" / ekran görüntüsü
+       izlenimi veriyor, tedarikçi ürün fotoğrafı değil. Bu 6 görsel buradan
+       çıkarılıp aksesuar.html'deki yeni "Uygulamalarımızdan" galerisine
+       taşındı. Geri kalan 18 görsel (01-04, 06-19 — 07 hariç tutulmadı)
+       beyaz/nötr zeminli veya en azından tek ürüne odaklı katalog çekimi,
+       Koleksiyon'da kalmaya devam ediyor. */
     "hasPhotos": true,
     "products": [
       {
@@ -139,13 +80,6 @@
         "name": "[Ürün adı · 04]",
         "sourceFile": "107542.jpg",
         "whatsapp": "https://wa.me/905452822609?text=Merhaba%2C%20Corniche%20%C4%B0stanbul%20Koleksiyon%20-%20Aksesuar%20kategorisindeki%2004%20numaral%C4%B1%20%C3%BCr%C3%BCn%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
-      },
-      {
-        "id": "aksesuar-05",
-        "src": "assets/koleksiyon-web/aksesuar/05.webp",
-        "name": "[Ürün adı · 05]",
-        "sourceFile": "108033-1.jpg",
-        "whatsapp": "https://wa.me/905452822609?text=Merhaba%2C%20Corniche%20%C4%B0stanbul%20Koleksiyon%20-%20Aksesuar%20kategorisindeki%2005%20numaral%C4%B1%20%C3%BCr%C3%BCn%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
       },
       {
         "id": "aksesuar-06",
@@ -244,41 +178,6 @@
         "name": "[Ürün adı · 19]",
         "sourceFile": "eichholtz-hurricane-morton-s-black-13-x-16cm-h.jpg",
         "whatsapp": "https://wa.me/905452822609?text=Merhaba%2C%20Corniche%20%C4%B0stanbul%20Koleksiyon%20-%20Aksesuar%20kategorisindeki%2019%20numaral%C4%B1%20%C3%BCr%C3%BCn%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
-      },
-      {
-        "id": "aksesuar-20",
-        "src": "assets/koleksiyon-web/aksesuar/20.webp",
-        "name": "[Ürün adı · 20]",
-        "sourceFile": "f0aa72659906897a0b53a6ca1047dd4eebe7d6fb.jpg",
-        "whatsapp": "https://wa.me/905452822609?text=Merhaba%2C%20Corniche%20%C4%B0stanbul%20Koleksiyon%20-%20Aksesuar%20kategorisindeki%2020%20numaral%C4%B1%20%C3%BCr%C3%BCn%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
-      },
-      {
-        "id": "aksesuar-21",
-        "src": "assets/koleksiyon-web/aksesuar/21.webp",
-        "name": "[Ürün adı · 21]",
-        "sourceFile": "Screenshot_2.jpg",
-        "whatsapp": "https://wa.me/905452822609?text=Merhaba%2C%20Corniche%20%C4%B0stanbul%20Koleksiyon%20-%20Aksesuar%20kategorisindeki%2021%20numaral%C4%B1%20%C3%BCr%C3%BCn%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
-      },
-      {
-        "id": "aksesuar-22",
-        "src": "assets/koleksiyon-web/aksesuar/22.webp",
-        "name": "[Ürün adı · 22]",
-        "sourceFile": "Screenshot_3.jpg",
-        "whatsapp": "https://wa.me/905452822609?text=Merhaba%2C%20Corniche%20%C4%B0stanbul%20Koleksiyon%20-%20Aksesuar%20kategorisindeki%2022%20numaral%C4%B1%20%C3%BCr%C3%BCn%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
-      },
-      {
-        "id": "aksesuar-23",
-        "src": "assets/koleksiyon-web/aksesuar/23.webp",
-        "name": "[Ürün adı · 23]",
-        "sourceFile": "Screenshot_4.jpg",
-        "whatsapp": "https://wa.me/905452822609?text=Merhaba%2C%20Corniche%20%C4%B0stanbul%20Koleksiyon%20-%20Aksesuar%20kategorisindeki%2023%20numaral%C4%B1%20%C3%BCr%C3%BCn%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
-      },
-      {
-        "id": "aksesuar-24",
-        "src": "assets/koleksiyon-web/aksesuar/24.webp",
-        "name": "[Ürün adı · 24]",
-        "sourceFile": "Screenshot_7.jpg",
-        "whatsapp": "https://wa.me/905452822609?text=Merhaba%2C%20Corniche%20%C4%B0stanbul%20Koleksiyon%20-%20Aksesuar%20kategorisindeki%2024%20numaral%C4%B1%20%C3%BCr%C3%BCn%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
       }
     ]
   },

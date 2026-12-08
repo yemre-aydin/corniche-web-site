@@ -23,7 +23,10 @@
    MÜKERRER KAYIT DÜZELTİLDİ: eski "dragos", "proje-a-b" ve "savoy-project" kayıtları
    AYNI 5 fotoğrafı içeriyordu (md5 ile doğrulanmıştı — müşteri tarafı kopyalama
    hatası). Üçü TEK projeye indirildi (slug: dragos), diğer ikisinin asset klasörleri
-   silindi. Gerçek proje kimliği belirsiz olduğu için jenerik "Daire Projesi" verildi.
+   silindi. 2026-12-08: müşteri kapak fotoğrafını (Noel ağacı + mavi tablolu duvar)
+   tarif edip kimlik teyidi istedi — CDP/görsel karşılaştırmayla "dragos" kaydının
+   bu kapağa sahip TEK aday olduğu doğrulandı (diğer iki jenerik "Daire Projesi"
+   kaydı — proje-02, proje-h-a — eşleşmiyor), isim "Savoy Dairesi" olarak güncellendi.
 
    subtitle alanı mümkün olduğunca PDF'teki birebir ifadeyle dolduruldu ("İç Mimari
    Konsept Proje ve Uygulaması" / sadece "...Konsept Proje" / "Perde Uygulaması" vb.
@@ -58,8 +61,8 @@
   {
     "id": "dragos",
     "slug": "dragos",
-    "name": "Daire Projesi",
-    "sourceFolder": "MÜKERRER KAYIT DÜZELTMESİ: eski 'dragos' + 'proje-a-b' + 'savoy-project' aynı 5 fotoğrafı (md5 doğrulandı) taşıyordu, TEK projeye indirildi. Gerçek proje kimliği/konumu PDF'te yok, müşteriden teyit bekleniyor.",
+    "name": "Savoy Dairesi",
+    "sourceFolder": "MÜKERRER KAYIT DÜZELTMESİ: eski 'dragos' + 'proje-a-b' + 'savoy-project' aynı 5 fotoğrafı (md5 doğrulandı) taşıyordu, TEK projeye indirildi. 2026-12-08 müşteri revizyonu (madde 8): kapak fotoğrafı (Noel ağacı + mavi tablolu duvar, 02-salon.webp) CDP/görsel olarak doğrulandı — diğer iki 'Daire Projesi' adayından (proje-02, proje-h-a) hiçbiri eşleşmiyor, tek aday bu kayıt + assets klasörü zaten 'corniche istanbul savoy project' olarak duruyor (silinmedi) — isim 'Savoy Dairesi' olarak güncellendi, id/slug (dragos) linkler bozulmasın diye değiştirilmedi.",
     "category": "konut",
     "city": "İstanbul",
     "subtitle": "İç Mimari Konsept Proje ve Uygulaması",
@@ -283,6 +286,7 @@
     "id": "moskova-malikanesi",
     "slug": "moskova-malikanesi",
     "name": "Moskova Malikânesi",
+    "isConcept": true,
     "sourceFolder": "PDF s.25-27 — 'Rusya – Moskova Malikane Tasarım' (s.25 'Salon' başlığı konum tekrarlamıyor ama sayfa sırasına göre aynı projeye bağlandı — teyit bekliyor). PDF'teki ülke+şehir bilgisi geri eklendi.",
     "category": "konut",
     "city": "Rusya – Moskova",
@@ -301,6 +305,7 @@
     "id": "sariyer-salon-bar",
     "slug": "sariyer-salon-bar",
     "name": "Sarıyer Dairesi",
+    "isConcept": true,
     "sourceFolder": "PDF s.28 — 'İstanbul – Sarıyer, Salon-Bar Tasarımı', PDF'teki semt adı geri eklendi",
     "category": "konut",
     "city": "İstanbul",
@@ -316,6 +321,7 @@
     "id": "bursa-bademli",
     "slug": "bursa-bademli",
     "name": "Bademli Dairesi",
+    "isConcept": true,
     "sourceFolder": "PDF s.29 — 'Bursa – Bademli, Salon-Mutfak Tasarımı', PDF'teki semt adı geri eklendi",
     "category": "konut",
     "city": "Bursa",
