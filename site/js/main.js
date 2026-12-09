@@ -57,23 +57,36 @@
     if (homeCloseBtn) homeCloseBtn.addEventListener('click', function () { close(homePanel); });
 
     // [data-toggle-sub] aç/kapa mekaniği hem mobil .menu-panel'deki (Koleksiyon)
-    // hem masaüstü .menu-panel-home'daki (Projeler) alt menülerde aynı — tek
-    // bir fonksiyonla ikisine de bağlanıyor.
+    // hem masaüstü .menu-panel-home'daki (Projeler + Koleksiyon) alt menülerde
+    // aynı — tek bir fonksiyonla ikisine de bağlanıyor.
+    // madde 10 (2026-12-10 müşteri revizyonu) — akordeon davranışı: bir alt
+    // menü açılınca AYNI panoda açık olan diğer alt menü(ler) otomatik kapanır
+    // (ör. masaüstü panelinde Projeler açıkken Koleksiyon'a tıklanınca Projeler
+    // kapanır) — eskiden her toggle bağımsızdı, ikisi aynı anda açık kalabiliyordu.
     function wireCollapsibles(root) {
       if (!root) return;
       var collapsibles = root.querySelectorAll('[data-toggle-sub]');
+      var entries = [];
       for (var i = 0; i < collapsibles.length; i++) {
-        (function (btn) {
-          btn.addEventListener('click', function () {
-            var subId = btn.getAttribute('data-toggle-sub');
-            var sub = document.getElementById(subId);
-            var sign = btn.querySelector('.toggle-sign');
-            if (!sub) return;
-            var isOpen = sub.classList.toggle('is-open');
-            if (sign) sign.textContent = isOpen ? '−' : '+';
-          });
-        })(collapsibles[i]);
+        var btn = collapsibles[i];
+        var sub = document.getElementById(btn.getAttribute('data-toggle-sub'));
+        if (!sub) continue;
+        entries.push({ btn: btn, sub: sub, sign: btn.querySelector('.toggle-sign') });
       }
+      function closeEntry(entry) {
+        entry.sub.classList.remove('is-open');
+        if (entry.sign) entry.sign.textContent = '+';
+      }
+      entries.forEach(function (entry) {
+        entry.btn.addEventListener('click', function () {
+          var willOpen = !entry.sub.classList.contains('is-open');
+          entries.forEach(function (other) {
+            if (other !== entry) closeEntry(other);
+          });
+          entry.sub.classList.toggle('is-open', willOpen);
+          if (entry.sign) entry.sign.textContent = willOpen ? '−' : '+';
+        });
+      });
     }
     wireCollapsibles(panel);
     wireCollapsibles(homePanel);
@@ -167,7 +180,13 @@
     }
   }
 
-  /* ---------------- breadcrumb (madde 11) ---------------- */
+  /* ---------------- breadcrumb (madde 5 ve 11) ----------------
+     madde 5 (2026-12-10 müşteri revizyonu) — görsel breadcrumb artık
+     header'da, logonun yanında ("Logo | Projeler / Konut") — "Ana Sayfa"
+     metni GÖRÜNMÜYOR (logo zaten ana sayfaya gidiyor, tekrar yazmaya gerek
+     yok). Google için gerçek BreadcrumbList (Ana Sayfa dahil, tam hiyerarşi)
+     ayrı bir <script type="application/ld+json"> olarak <head>'e ekleniyor —
+     sayfada görünmez, sadece yapılandırılmış veri. */
   function renderBreadcrumb(mount, crumbs) {
     var html = crumbs.map(function (c, i) {
       var isLast = i === crumbs.length - 1;
@@ -177,16 +196,37 @@
     mount.innerHTML = html;
   }
 
+  function injectBreadcrumbJsonLd(crumbs) {
+    var items = crumbs.map(function (c, i) {
+      var a = document.createElement('a');
+      a.href = c.href || window.location.href;
+      return { '@type': 'ListItem', position: i + 1, name: c.tr, item: a.href };
+    });
+    var data = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items };
+    var script = document.getElementById('bc-jsonld');
+    if (!script) {
+      script = document.createElement('script');
+      script.type = 'application/ld+json';
+      script.id = 'bc-jsonld';
+      document.head.appendChild(script);
+    }
+    script.textContent = JSON.stringify(data);
+  }
+
   // customCrumbs verilirse (proje-detay, proje yüklendikten sonra kendi
   // kategorisini/adını bildirir) doğrudan onlar kullanılır; verilmezse
   // sayfanın data-page / data-bc-label / ?kategori bilgisinden otomatik
   // kurulur. Ana sayfada [data-breadcrumb] elemanı yok, fonksiyon no-op.
+  // "Ana Sayfa" crumb'ı her zaman listenin başında tutulur (JSON-LD/schema
+  // için) ama görsel render'a (renderBreadcrumb) verilmeden ÇIKARILIR.
   function initBreadcrumb(customCrumbs) {
     var mount = document.querySelector('[data-breadcrumb]');
     if (!mount) return;
     var crumbs = [{ tr: 'Ana Sayfa', href: '../index.html' }];
     if (customCrumbs) {
-      renderBreadcrumb(mount, crumbs.concat(customCrumbs));
+      crumbs = crumbs.concat(customCrumbs);
+      renderBreadcrumb(mount, crumbs.slice(1));
+      injectBreadcrumbJsonLd(crumbs);
       return;
     }
     // proje-detay kendi breadcrumb'ını initProjectDetail içinde (proje
@@ -225,7 +265,8 @@
     } else {
       return; // bilinmeyen sayfa tipi — breadcrumb basılmıyor.
     }
-    renderBreadcrumb(mount, crumbs);
+    renderBreadcrumb(mount, crumbs.slice(1));
+    injectBreadcrumbJsonLd(crumbs);
   }
 
   /* ---------------- genel lightbox (madde 9) ----------------
@@ -349,7 +390,7 @@
     // Header altı / köşe linkleri üstü güvenli payları — geometry() (merkezi
     // dengelemek için) ve fitToViewport() (taşmayı önlemek için) AYNI
     // değerleri kullanıyor, bkz. her ikisindeki yorumlar.
-    var HEADER_H = 88; // bkz. --header-h (masaüstü)
+    var HEADER_H = 96; // bkz. --header-h (masaüstü, madde 7 2026-12-10: 88->96)
     var TOP_PAD = 24;
     var BOTTOM_PAD = 64; // alt köşe linkleri için pay
     var SIDE_PAD = 32;    // sol/sağ kenar güvenlik payı (yatay taşma kontrolü)
@@ -1541,11 +1582,37 @@
     });
   }
 
+  /* ---------------- madde 6: "bir önceki sayfaya dön" linkleri ----------------
+     Kategori listeleme sayfalarında (ör. projeler/index.html) ve koleksiyon
+     sayfalarında geri linki artık sabit bir hedefe değil, tarayıcı geçmişine
+     gidiyor (history.back()) — proje DETAY sayfasındaki "kendi kategorisine
+     dön" davranışı (initProjectDetail içinde, ayrı) buna dahil değil, o zaten
+     doğru kategoriye gidiyor. Gerçek bir önceki sayfa yoksa (yeni sekme/
+     doğrudan link ile gelindiyse, document.referrer boş) tıklama normal
+     şekilde href'teki sabit yedek adrese gider — hiçbir zaman "hiçbir şey
+     olmaz" durumu kalmaz. */
+  function initHistoryBackLinks() {
+    var links = document.querySelectorAll('[data-back-history]');
+    for (var i = 0; i < links.length; i++) {
+      (function (a) {
+        a.addEventListener('click', function (e) {
+          if (document.referrer && window.history.length > 1) {
+            e.preventDefault();
+            window.history.back();
+          }
+          // document.referrer yoksa (doğrudan erişim) href'teki sabit yedek
+          // adrese normal şekilde gidilir — e.preventDefault() çağrılmadı.
+        });
+      })(links[i]);
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initHeaderScroll();
     initMobileMenu();
     initActiveNav();
     initBreadcrumb();
+    initHistoryBackLinks();
     initHeroRing();
     initRingGridToggle();
     initCollectionHome();

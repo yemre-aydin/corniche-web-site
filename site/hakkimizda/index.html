@@ -16,9 +16,13 @@
 
 <header class="site-header">
   <div class="header-inner">
+    <div class="header-left">
     <a class="header-logo" href="../index.html" aria-label="Corniche İstanbul anasayfa">
       <img src="../assets/logo/corniche-logo-beyaz-header.png" alt="Corniche İstanbul">
     </a>
+    <span class="header-bc-sep" aria-hidden="true"></span>
+    <nav class="header-breadcrumb" data-breadcrumb aria-label="Sayfa izi"></nav>
+    </div>
     <div class="header-right">
     <nav class="nav-desktop" aria-label="Ana menü">
       <ul class="menu-list">
@@ -167,7 +171,6 @@
 
 <main>
   <div class="container page-head">
-    <nav class="breadcrumb" data-breadcrumb aria-label="Sayfa izi"></nav>
     <h1 data-tr="Hakkımızda" data-en="About Us">Hakkımızda</h1>
     <div class="about-grid">
       <div class="about-text">
@@ -194,13 +197,14 @@
            hariç tutuldu — marka çözüm ortakları sayfası henüz onay bekliyor
            (madde 6), aynı ihtiyat burada da uygulandı. Teyit edilirse eklenir. -->
       <h2 data-tr="Showroom" data-en="Showroom">Showroom</h2>
-      <div class="press-grid showroom-grid">
-        <article class="press-card">
-          <div class="cover-photo"><img src="../assets/hakkimizda-web/showroom/01-showroom-kumas.webp" alt="Corniche İstanbul showroom, kumaş örnek kitaplıkları" loading="lazy"></div>
-        </article>
-        <article class="press-card">
-          <div class="cover-photo"><img src="../assets/hakkimizda-web/showroom/03-showroom-cephe.webp" alt="Corniche İstanbul showroom cephesi" loading="lazy"></div>
-        </article>
+      <!-- madde 11 (2026-12-10 müşteri revizyonu) — eski .press-grid.showroom-grid
+           (max-width:760px'e sabitlenmiş, sola yapışık/hizasız duran özel 2 sütun)
+           kaldırıldı; artık site genelindeki diğer tüm fotoğraf ızgaralarıyla
+           (madde 2/3) aynı .gallery-grid kuralını kullanıyor — container'ın tam
+           genişliği, aynı sol/sağ hiza, aynı çerçeve. -->
+      <div class="gallery-grid">
+        <div class="gallery-photo"><img src="../assets/hakkimizda-web/showroom/01-showroom-kumas.webp" alt="Corniche İstanbul showroom, kumaş örnek kitaplıkları" loading="lazy"></div>
+        <div class="gallery-photo"><img src="../assets/hakkimizda-web/showroom/03-showroom-cephe.webp" alt="Corniche İstanbul showroom cephesi" loading="lazy"></div>
       </div>
     </section>
 

@@ -16,9 +16,13 @@
 
 <header class="site-header">
   <div class="header-inner">
+    <div class="header-left">
     <a class="header-logo" href="../index.html" aria-label="Corniche İstanbul anasayfa">
       <img src="../assets/logo/corniche-logo-beyaz-header.png" alt="Corniche İstanbul">
     </a>
+    <span class="header-bc-sep" aria-hidden="true"></span>
+    <nav class="header-breadcrumb" data-breadcrumb aria-label="Sayfa izi"></nav>
+    </div>
     <div class="header-right">
     <nav class="nav-desktop" aria-label="Ana menü">
       <ul class="menu-list">
@@ -167,7 +171,10 @@
 
 <main>
   <div class="container page-head">
-    <nav class="breadcrumb" data-breadcrumb aria-label="Sayfa izi"></nav>
+    <!-- madde 6 (2026-12-10) -- koleksiyon sayfasi: sabit bir hedef
+         yerine tarayici gecmisine donus (history.back()); referrer
+         yoksa href'teki yedek adrese gider. -->
+    <a class="detail-back" data-back-history href="index.html">← Geri</a>
     <h1>Aksesuar</h1>
     <p class="product-intro">[Aksesuar koleksiyonu açıklaması — 2-3 cümlelik metin eklenecek]</p>
     </div>
