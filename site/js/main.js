@@ -118,15 +118,187 @@
     }
   }
 
-  /* ---------------- dil (TR/EN) ---------------- */
+  /* ================================================================
+     Faz B — DİL (TR/EN) MEKANİZMASI (2026-12-08 müşteri revizyonu)
+     Eskiden EN butonu sadece alert('hazırlanıyor') gösteriyordu, gerçek bir
+     dil değişimi yoktu. Artık: aynı HTML dosyaları kalıyor (ayrı EN route/
+     sayfa YOK, müşteri talimatı), metni taşıyan her eleman data-tr="..."
+     (+varsa data-en="...") çiftiyle işaretleniyor, JS sayfa içindeki metni
+     anında değiştiriyor. Seçili dil localStorage'da tutuluyor, sayfa
+     yüklendiğinde otomatik uygulanıyor. data-en'i OLMAYAN elemanlar (henüz
+     çevrilmemiş sayfalar/bölümler) EN seçiliyken sessizce TR göstermeye
+     devam ediyor — hata vermiyor, "kırık" görünmüyor (müşteri talimatı). */
+  var LANG_STORAGE_KEY = 'corniche_lang';
+
+  function getLang() {
+    try { return window.localStorage.getItem(LANG_STORAGE_KEY) || 'tr'; } catch (e) { return 'tr'; }
+  }
+  function setLang(lang) {
+    try { window.localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (e) { /* no-op: gizli mod vb. */ }
+  }
+
+  function applyLang(lang) {
+    var isEn = lang === 'en';
+    document.documentElement.setAttribute('lang', isEn ? 'en' : 'tr');
+    var nodes = document.querySelectorAll('[data-tr]');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var enText = el.getAttribute('data-en');
+      // data-en yoksa (henüz çevrilmedi) TR'de kal — fallback, sessiz.
+      el.textContent = (isEn && enText) ? enText : el.getAttribute('data-tr');
+    }
+    var buttons = document.querySelectorAll('[data-lang]');
+    for (var j = 0; j < buttons.length; j++) {
+      var b = buttons[j];
+      b.classList.toggle('is-active', b.getAttribute('data-lang') === lang);
+    }
+  }
+
   function initLangSwitch() {
-    var enButtons = document.querySelectorAll('[data-lang="en"]');
-    for (var i = 0; i < enButtons.length; i++) {
-      enButtons[i].addEventListener('click', function (e) {
+    applyLang(getLang());
+    var buttons = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function (e) {
         e.preventDefault();
-        alert('İngilizce sürüm hazırlanıyor. İçerikler onaylandıktan sonra eklenecek.');
+        var lang = this.getAttribute('data-lang');
+        setLang(lang);
+        applyLang(lang);
       });
     }
+  }
+
+  /* ---------------- breadcrumb (madde 11) ---------------- */
+  function renderBreadcrumb(mount, crumbs) {
+    var html = crumbs.map(function (c, i) {
+      var isLast = i === crumbs.length - 1;
+      if (c.href && !isLast) return '<a href="' + c.href + '">' + c.tr + '</a>';
+      return '<span class="bc-current">' + c.tr + '</span>';
+    }).join('<span class="bc-sep">/</span>');
+    mount.innerHTML = html;
+  }
+
+  // customCrumbs verilirse (proje-detay, proje yüklendikten sonra kendi
+  // kategorisini/adını bildirir) doğrudan onlar kullanılır; verilmezse
+  // sayfanın data-page / data-bc-label / ?kategori bilgisinden otomatik
+  // kurulur. Ana sayfada [data-breadcrumb] elemanı yok, fonksiyon no-op.
+  function initBreadcrumb(customCrumbs) {
+    var mount = document.querySelector('[data-breadcrumb]');
+    if (!mount) return;
+    var crumbs = [{ tr: 'Ana Sayfa', href: '../index.html' }];
+    if (customCrumbs) {
+      renderBreadcrumb(mount, crumbs.concat(customCrumbs));
+      return;
+    }
+    // proje-detay kendi breadcrumb'ını initProjectDetail içinde (proje
+    // yüklendikten sonra, kategori+ad belliyken) kuruyor — burada atlanır.
+    if (document.querySelector('[data-project-detail]')) return;
+
+    var page = document.body.getAttribute('data-page');
+    var bcLabel = document.body.getAttribute('data-bc-label');
+    var staticMap = {
+      hakkimizda: 'Hakkımızda',
+      hizmetlerimiz: 'Hizmetlerimiz',
+      showroom: 'Showroom',
+      iletisim: 'İletişim'
+    };
+
+    if (page === 'koleksiyon') {
+      crumbs.push({ tr: 'Koleksiyon', href: '../koleksiyon/index.html' });
+      if (bcLabel) crumbs.push({ tr: bcLabel });
+    } else if (page === 'projeler') {
+      if (bcLabel) {
+        // ör. Çocuk Odaları — kendi sayfası, Projeler'in altında.
+        crumbs.push({ tr: 'Projeler', href: '../projeler/index.html' });
+        crumbs.push({ tr: bcLabel });
+      } else {
+        var kat = categoryParam();
+        if (kat && kat !== 'tumu') {
+          var cat = (window.CORNICHE_CATEGORIES || []).filter(function (c) { return c.id === kat; })[0];
+          crumbs.push({ tr: 'Projeler', href: '../projeler/index.html' });
+          if (cat) crumbs.push({ tr: cat.tr });
+        } else {
+          crumbs.push({ tr: 'Projeler' });
+        }
+      }
+    } else if (staticMap[page]) {
+      crumbs.push({ tr: staticMap[page] });
+    } else {
+      return; // bilinmeyen sayfa tipi — breadcrumb basılmıyor.
+    }
+    renderBreadcrumb(mount, crumbs);
+  }
+
+  /* ---------------- genel lightbox (madde 9) ----------------
+     proje-detay.html ve cocuk-odalari.html kendi .lightbox'ını/JS'ini zaten
+     kuruyor (galeri sırası/indeksleri özel) — bu fonksiyon SADECE sayfada
+     henüz .lightbox yoksa çalışır, kendi markup'ını oluşturur ve site
+     genelinde kalan "gerçek fotoğraf ama lightbox'a bağlı değil" yerleri
+     (Hakkımızda showroom/about fotoğrafı, koleksiyon ürün kartları vb.)
+     kapsar. Navigasyon linki olan kartlara (proje/koleksiyon önizleme
+     kartları, Basında Biz kapakları — <a> içindeler) KASITLI olarak
+     dokunmuyor, onlar olduğu gibi ilgili sayfaya/PDF'e gitmeye devam ediyor. */
+  function initGenericLightbox() {
+    if (document.querySelector('.lightbox')) return; // zaten var (özel sayfa)
+    var selector = '.about-photo img, .showroom-hero img, .product-photo-inner img';
+    var candidates = Array.prototype.slice.call(document.querySelectorAll(selector)).filter(function (img) {
+      return !img.closest('a');
+    });
+    if (!candidates.length) return;
+
+    var lightbox = document.createElement('div');
+    lightbox.className = 'lightbox';
+    lightbox.setAttribute('aria-hidden', 'true');
+    lightbox.innerHTML = '<button class="lightbox-close" aria-label="Kapat">×</button>' +
+      '<button class="lightbox-nav lightbox-prev" aria-label="Önceki">‹</button>' +
+      '<img src="" alt="">' +
+      '<button class="lightbox-nav lightbox-next" aria-label="Sonraki">›</button>';
+    document.body.appendChild(lightbox);
+
+    var lbImg = lightbox.querySelector('img');
+    var cur = 0;
+    function show(i) {
+      cur = (i + candidates.length) % candidates.length;
+      lbImg.src = candidates[cur].src;
+      lbImg.alt = candidates[cur].alt || '';
+    }
+    candidates.forEach(function (img, i) {
+      img.style.cursor = 'zoom-in';
+      img.addEventListener('click', function () { show(i); lightbox.classList.add('is-open'); });
+    });
+    lightbox.querySelector('.lightbox-close').addEventListener('click', function () {
+      lightbox.classList.remove('is-open');
+    });
+    lightbox.addEventListener('click', function (e) {
+      if (e.target === lightbox) lightbox.classList.remove('is-open');
+    });
+    lightbox.querySelector('.lightbox-prev').addEventListener('click', function () { show(cur - 1); });
+    lightbox.querySelector('.lightbox-next').addEventListener('click', function () { show(cur + 1); });
+    document.addEventListener('keydown', function (e) {
+      if (!lightbox.classList.contains('is-open')) return;
+      if (e.key === 'Escape') lightbox.classList.remove('is-open');
+      if (e.key === 'ArrowLeft') show(cur - 1);
+      if (e.key === 'ArrowRight') show(cur + 1);
+    });
+    (function () {
+      var startX = 0, startY = 0, tracking = false;
+      lightbox.addEventListener('touchstart', function (e) {
+        if (!e.touches || !e.touches.length) return;
+        tracking = true;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+      lightbox.addEventListener('touchend', function (e) {
+        if (!tracking) return;
+        tracking = false;
+        var t = e.changedTouches && e.changedTouches[0];
+        if (!t) return;
+        var dx = t.clientX - startX;
+        var dy = t.clientY - startY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          if (dx < 0) show(cur + 1); else show(cur - 1);
+        }
+      }, { passive: true });
+    })();
   }
 
   /* ================================================================
@@ -887,6 +1059,14 @@
 
         a.appendChild(photoWrap);
         a.appendChild(h3);
+        // madde 8 (2026-12-08) — "Konsept Proje" etiketi (3D render projeler:
+        // Moskova Malikânesi, Sarıyer Dairesi, Bursa Bademli), isim altında.
+        if (p.isConcept) {
+          var concept = document.createElement('span');
+          concept.className = 'concept-tag';
+          concept.textContent = 'Konsept Proje';
+          a.appendChild(concept);
+        }
         card.appendChild(a);
         grid.appendChild(card);
       });
@@ -947,11 +1127,71 @@
     if (subtitleEl) subtitleEl.textContent = project.subtitle || '';
     if (cityEl) cityEl.textContent = project.city || '';
 
+    // madde 8 (2026-12-08) — "Konsept Proje" etiketi, alt satır (subtitle)
+    // ile aynı blokta, şehir satırının altında.
+    var detailInfo = root.querySelector('.detail-info');
+    if (detailInfo && project.isConcept && !detailInfo.querySelector('.concept-tag')) {
+      var detailConcept = document.createElement('span');
+      detailConcept.className = 'concept-tag';
+      detailConcept.textContent = 'Konsept Proje';
+      detailInfo.appendChild(detailConcept);
+    }
+
+    // madde 11 (2026-12-08) — "← Tüm projeler" artık projenin KENDİ
+    // kategorisine dönüyor (ör. "← Konut" -> index.html?kategori=konut).
+    // Kategori atanmamışsa eski davranışa (← Tüm projeler) düşülüyor.
+    var backLink = document.querySelector('.detail-back');
+    if (backLink) {
+      if (catObj) {
+        backLink.textContent = '← ' + catObj.tr;
+        backLink.setAttribute('href', 'index.html?kategori=' + catObj.id);
+      } else {
+        backLink.textContent = '← Tüm projeler';
+        backLink.setAttribute('href', 'index.html');
+      }
+    }
+
+    // madde 11 — breadcrumb: Ana Sayfa / Projeler / <Kategori> / <Proje adı>.
+    initBreadcrumb([
+      { tr: 'Projeler', href: '../projeler/index.html' },
+      catObj ? { tr: catObj.tr, href: '../projeler/index.html?kategori=' + catObj.id } : null,
+      { tr: project.name }
+    ].filter(Boolean));
+
     if (heroEl) {
       // item 7: inline width/height/object-fit:cover kaldırıldı — artık
-      // CSS'teki .detail-hero/.detail-hero img kuralları (max 1100px/75vh,
+      // CSS'teki .detail-hero/.detail-hero img kuralları (max 1100px/70vh,
       // object-fit:contain) kırpmasız boyutlandırmayı yönetiyor.
       heroEl.innerHTML = '<img src="../' + project.cover.src + '" alt="Corniche İstanbul ' + project.name + ' projesi, ' + project.cover.label + '" loading="eager" fetchpriority="high">';
+
+      // madde 10 ek düzeltme (2026-12-08, ikinci tur denetim) — sabit 70vh
+      // tek başına yetmiyor: başlık bandı (kategori/ad/alt satır/şehir/
+      // konsept etiketi) projeye göre farklı yükseklikte olduğundan kapak
+      // her zaman "aynı ekranda, scroll'suz" sığmıyordu (1440x900'de CDP ile
+      // ölçülünce ~120px taşma bulundu). Çözüm: kapağın GERÇEK üst konumunu
+      // (getBoundingClientRect) ölçüp kalan dikey alana göre max-height'ı
+      // JS'den ayarlamak — ring'deki fitToViewport() ile aynı mantık. Sadece
+      // masaüstünde (>=1024px) uygulanıyor; mobilde doğal akış/scroll zaten
+      // bekleniyor, CSS'teki 70vh sabiti orada değişmeden kalıyor.
+      var heroImgEl = heroEl.querySelector('img');
+      function fitHeroHeight() {
+        if (!window.matchMedia('(min-width: 1024px)').matches) {
+          heroEl.style.maxHeight = '';
+          if (heroImgEl) heroImgEl.style.maxHeight = '';
+          return;
+        }
+        var top = heroEl.getBoundingClientRect().top;
+        var cap = window.innerHeight * 0.7;
+        var available = window.innerHeight - top - 40;
+        var maxH = Math.max(240, Math.min(cap, available));
+        heroEl.style.maxHeight = maxH + 'px';
+        if (heroImgEl) heroImgEl.style.maxHeight = maxH + 'px';
+      }
+      if (heroImgEl) {
+        if (heroImgEl.complete) fitHeroHeight();
+        else heroImgEl.addEventListener('load', fitHeroHeight);
+      }
+      window.addEventListener('resize', fitHeroHeight);
     }
 
     // galeri (2026-11-15 ikinci tur, Emel Hanım talimatı) — masaüstünde
@@ -968,7 +1208,11 @@
     // aspect-ratio/flex-basis'i img yerine onu saran .gallery-photo <div>'ine
     // taşımak (bkz. style.css, .gallery-photo/.gallery-photo img).
     var galleryGrid = root.querySelector('[data-f-gallery]');
-    var lightboxImgs = [];
+    // madde 9 (2026-12-08) — kapak fotoğrafı artık lightbox listesinin İLK
+    // elemanı (index 0); daha önce kapak hiç lightbox'a bağlı değildi
+    // (tıklanınca hiçbir şey olmuyordu). Galeri fotoğrafları index 1'den
+    // başlıyor (aşağıda +1 ofsetli).
+    var lightboxImgs = ['../' + project.cover.src];
     // Kapak fotoğrafı galeride TEKRAR göstermiyoruz (item 7) — kapak zaten
     // kendi başına, galerinin üstünde gösteriliyor (heroEl). Çoğu projede
     // gallery[0].src === cover.src olduğu için bu filtre olmazsa aynı
@@ -986,7 +1230,7 @@
         img.src = '../' + g.src;
         img.alt = 'Corniche İstanbul ' + project.name + ' projesi, ' + g.label;
         img.loading = idx < 2 ? 'eager' : 'lazy';
-        img.setAttribute('data-lightbox-idx', idx);
+        img.setAttribute('data-lightbox-idx', idx + 1);
         wrap.appendChild(img);
         galleryGrid.appendChild(wrap);
       });
@@ -1024,7 +1268,8 @@
           card.innerHTML = '<a href="proje-detay.html?id=' + p.id + '">' +
             '<div class="card-photo ratio-4-3"><img src="../' + p.cover.src + '" alt="Corniche İstanbul ' + p.name + ' projesi" loading="lazy"></div>' +
             '<span class="small-label">' + (catObj ? catObj.tr : '[Kategori]') + '</span>' +
-            '<h3 class="card-title">' + p.name + '</h3></a>';
+            '<h3 class="card-title">' + p.name + '</h3>' +
+            (p.isConcept ? '<span class="concept-tag">Konsept Proje</span>' : '') + '</a>';
           relatedWrap.appendChild(card);
         });
       }
@@ -1046,8 +1291,24 @@
           lightbox.classList.add('is-open');
         }
       });
+      // madde 9 — kapak fotoğrafı da artık tıklanınca lightbox açıyor (index 0).
+      if (heroEl) {
+        heroEl.addEventListener('click', function (e) {
+          if (e.target.tagName === 'IMG') {
+            show(0);
+            lightbox.classList.add('is-open');
+          }
+        });
+      }
       lightbox.querySelector('.lightbox-close').addEventListener('click', function () {
         lightbox.classList.remove('is-open');
+      });
+      // madde 9 — zemine (fotoğrafın dışına) tıklamak da kapatmalı; sadece
+      // .lightbox'ın kendisine (backdrop) tıklanınca kapanır, img/ok/×
+      // butonlarına tıklanınca kapanmaz (onların kendi click listener'ları
+      // zaten var, ama yine de event.target === lightbox kontrolü yeterli).
+      lightbox.addEventListener('click', function (e) {
+        if (e.target === lightbox) lightbox.classList.remove('is-open');
       });
       lightbox.querySelector('.lightbox-prev').addEventListener('click', function () { show(curIdx - 1); });
       lightbox.querySelector('.lightbox-next').addEventListener('click', function () { show(curIdx + 1); });
@@ -1057,6 +1318,29 @@
         if (e.key === 'ArrowLeft') show(curIdx - 1);
         if (e.key === 'ArrowRight') show(curIdx + 1);
       });
+      // madde 9 — telefonda parmakla sağa/sola kaydırarak (swipe) fotoğraflar
+      // arası geçiş. Eşik 40px; dikey kaydırmayla (sayfa scroll) karışmasın
+      // diye yatay fark dikey farktan belirgin şekilde büyük olmalı.
+      (function () {
+        var startX = 0, startY = 0, tracking = false;
+        lightbox.addEventListener('touchstart', function (e) {
+          if (!e.touches || !e.touches.length) return;
+          tracking = true;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+        }, { passive: true });
+        lightbox.addEventListener('touchend', function (e) {
+          if (!tracking) return;
+          tracking = false;
+          var t = e.changedTouches && e.changedTouches[0];
+          if (!t) return;
+          var dx = t.clientX - startX;
+          var dy = t.clientY - startY;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            if (dx < 0) show(curIdx + 1); else show(curIdx - 1);
+          }
+        }, { passive: true });
+      })();
     }
   }
 
@@ -1073,13 +1357,15 @@
     // "Showroom'da İnceleyin" CTA'sı var (statik HTML, .collection-cta).
     // Kare (1:1), açık gri zeminli, object-fit:contain kart yapısı:
     // .product-photo (gümüş çerçeve) > .product-photo-inner (#EDEBE8 zemin) > img.
+    //
+    // madde 4 (2026-12-08 müşteri revizyonu) — fotoğrafı olmayan bölüm ARTIK
+    // 6 boş gri placeholder kutusu basmıyor, bölümün TAMAMI gizleniyor
+    // (detail-process'teki "fotoğraf yoksa section'ı display:none yap"
+    // kalıbıyla aynı mantık). Fotoğraf geldiğinde hasPhotos:true + products
+    // doldurulduğunda otomatik geri görünür.
     if (!cat.hasPhotos || cat.products.length === 0) {
-      for (var i = 0; i < 6; i++) {
-        var card = document.createElement('article');
-        card.className = 'product-card';
-        card.innerHTML = '<div class="product-photo ratio-1-1"><div class="product-photo-inner img-ph" role="img" aria-label="Ürün fotoğrafı (yakında)"></div></div>';
-        grid.appendChild(card);
-      }
+      var koleksiyonSection = grid.closest('.collection-koleksiyon-section');
+      if (koleksiyonSection) koleksiyonSection.style.display = 'none';
       return;
     }
 
@@ -1131,8 +1417,8 @@
       ]
     },
     us: { name: 'ABD', note: null },
-    gb: { name: 'İngiltere', note: null },
-    ae: { name: 'BAE', note: null },
+    gb: { name: 'Birleşik Krallık', note: null },
+    ae: { name: 'Birleşik Arap Emirlikleri', note: null },
     qa: { name: 'Katar', note: 'Doha — Khalid Fakhroo Residence (referans)' },
     es: { name: 'İspanya', note: null },
     tz: { name: 'Tanzanya', note: null },
@@ -1143,8 +1429,16 @@
     dz: { name: 'Cezayir', note: null },
     iq: { name: 'Irak', note: null },
     rs: { name: 'Sırbistan', note: 'Hotel Vranje (referans)' },
+    /* madde (Faz B, 2026-12-08) — müşteri "Azerbaycan için teyit bekliyorum,
+       şimdilik listeden/haritadan çıkar" dedi. Veri SİLİNMEDİ (gerçek Bakü
+       villa proje linki dahil), sadece aşağıdaki initWorldMap() haritanın
+       "aktif/vurgulu" ülke setini oluştururken bu kaydı `active:false`
+       bayrağına göre atlıyor — ülkenin SVG şekli hâlâ haritada duruyor,
+       sadece sönük/vurgusuz (diğer ~300 ülke gibi) kalıyor, listede ve
+       haritada tıklanamaz oluyor. Onay gelince TEK satır (active:false ->
+       active:true, aşağıdaki initWorldMap filtre satırı) ile geri açılır. */
     az: {
-      name: 'Azerbaycan', note: null,
+      name: 'Azerbaycan', note: null, active: false,
       cities: [{ label: 'Bakü — Villa Projesi', href: '../projeler/proje-detay.html?id=baku-villa' }]
     }
   };
@@ -1159,10 +1453,21 @@
     var shapeEls = {};
     var pinEls = {};
     svg.querySelectorAll('[data-wm-pin]').forEach(function (p) {
-      pinEls[p.getAttribute('data-wm-pin')] = p;
+      var pinIso = p.getAttribute('data-wm-pin');
+      // active:false ülkenin iğnesi de devre dışı (bkz. WORLD_MAP_DATA) —
+      // sadece listener'dan değil, görünümden de kaldırılıyor (yoksa gümüş
+      // iğne haritada görünmeye devam eder, tıklanamaz ama kafa karıştırır).
+      if (WORLD_MAP_DATA[pinIso] && WORLD_MAP_DATA[pinIso].active === false) {
+        p.style.display = 'none';
+        return;
+      }
+      pinEls[pinIso] = p;
     });
 
     Object.keys(WORLD_MAP_DATA).forEach(function (iso) {
+      // active:false (şimdilik sadece Azerbaycan) — şekil haritada kalır ama
+      // vurgulanmaz/tıklanamaz, diğer ~300 sönük ülke gibi davranır.
+      if (WORLD_MAP_DATA[iso].active === false) return;
       var el = svg.querySelector('[id="' + iso + '"]');
       if (el) {
         // Bazı ülkeler <path id="xx">, bazıları (ada/takımadalı — us/gb/es/ru
@@ -1240,7 +1545,7 @@
     initHeaderScroll();
     initMobileMenu();
     initActiveNav();
-    initLangSwitch();
+    initBreadcrumb();
     initHeroRing();
     initRingGridToggle();
     initCollectionHome();
@@ -1249,5 +1554,10 @@
     initProjectDetail();
     initWorldMap();
     initContactForm();
+    initGenericLightbox();
+    // dil anahtarı EN SON çalışır — yukarıdaki fonksiyonlar dinamik olarak
+    // data-tr/data-en'li içerik ekleyebilir (ör. Konsept Proje etiketi,
+    // breadcrumb), applyLang() o DOM'u da kapsasın diye.
+    initLangSwitch();
   });
 })();
