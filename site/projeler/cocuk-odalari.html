@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;1,400&family=Cormorant+Garamond:ital,wght@0,500;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/style.css">
 </head>
-<body data-page="projeler" class="dark-theme">
+<body data-page="projeler" class="dark-theme" data-bc-label="Çocuk Odaları">
 
 <header class="site-header theme-dark">
   <div class="header-inner">
@@ -160,6 +160,7 @@
 <main>
   <div class="container page-head">
     <a class="detail-back" href="index.html">← Tüm projeler</a>
+    <nav class="breadcrumb" data-breadcrumb aria-label="Sayfa izi"></nav>
     <h1>Çocuk Odaları</h1>
     <p class="child-rooms-intro">Corniche İstanbul'un konut projeleri içinde ayrı bir başlık olarak ele aldığı çocuk odası konsept tasarımları ve uygulamaları.</p>
 
@@ -204,7 +205,10 @@
 <footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
-      <div class="footer-logo"><img src="../assets/logo/corniche-logo-beyaz-full.png" alt="Corniche İstanbul"></div>
+      <div class="footer-logo">
+        <img src="../assets/logo/corniche-logo-beyaz-full.png" alt="Corniche İstanbul">
+        <p class="footer-tagline intro-line" data-tr="Yaşanan mekânlar tasarlıyoruz." data-en="We design spaces to be lived in.">Yaşanan mekânlar tasarlıyoruz.</p>
+      </div>
       <div class="footer-col">
         <span>Levent Mah. Ebulula Mardin Cad. No:99, Beşiktaş/İstanbul 34330</span>
         <span>Hafta içi 09:00–19:00</span>
@@ -229,9 +233,10 @@
     </div>
     <div class="footer-bottom">
       <span>© 2026 Corniche İstanbul</span>
+      <span class="fb-sep">·</span>
       <a href="../iletisim/index.html#kvkk">KVKK Aydınlatma Metni</a>
+      <span class="fb-sep">·</span>
       <a href="../iletisim/index.html#cerezler">Çerez Politikası</a>
-      <span>TR / EN</span>
     </div>
   </div>
 </footer>
@@ -266,6 +271,10 @@
     lightbox.querySelector('.lightbox-close').addEventListener('click', function () {
       lightbox.classList.remove('is-open');
     });
+    // madde 9 (2026-12-08) — zemine tıklamak da kapatmalı.
+    lightbox.addEventListener('click', function (e) {
+      if (e.target === lightbox) lightbox.classList.remove('is-open');
+    });
     lightbox.querySelector('.lightbox-prev').addEventListener('click', function () { show(cur - 1); });
     lightbox.querySelector('.lightbox-next').addEventListener('click', function () { show(cur + 1); });
     document.addEventListener('keydown', function (e) {
@@ -274,6 +283,27 @@
       if (e.key === 'ArrowLeft') show(cur - 1);
       if (e.key === 'ArrowRight') show(cur + 1);
     });
+    // madde 9 — mobil swipe.
+    (function () {
+      var startX = 0, startY = 0, tracking = false;
+      lightbox.addEventListener('touchstart', function (e) {
+        if (!e.touches || !e.touches.length) return;
+        tracking = true;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+      lightbox.addEventListener('touchend', function (e) {
+        if (!tracking) return;
+        tracking = false;
+        var t = e.changedTouches && e.changedTouches[0];
+        if (!t) return;
+        var dx = t.clientX - startX;
+        var dy = t.clientY - startY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          if (dx < 0) show(cur + 1); else show(cur - 1);
+        }
+      }, { passive: true });
+    })();
   })();
   (function () {
     function applyCtaTarget() {
