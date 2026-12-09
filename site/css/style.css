@@ -471,10 +471,14 @@ body.menu-open { overflow: hidden; }
   justify-content: space-between;
   font-family: 'Cormorant Garamond', serif;
   font-weight: 500;
-  font-size: 22px;
+  /* madde 5 (2026-12-08) — mobil panelde de aynı 19-20px/satır aralığı
+     sıkılaştırması uygulandı (.menu-panel-home ile tutarlı). Mobil panel
+     tam ekran olduğu için genişlik/28vw kuralı burada geçerli değil. */
+  font-size: 20px;
+  line-height: 1.15;
   letter-spacing: 0.01em;
   color: var(--yazi);
-  padding: 16px 0;
+  padding: 12px 0;
 }
 .menu-panel-link.is-active { color: var(--beyaz); }
 .menu-panel-item .toggle-sign { color: var(--gumus); font-size: 20px; }
@@ -533,8 +537,12 @@ body.menu-open { overflow: hidden; }
 .menu-panel-home {
   position: fixed;
   top: 0; right: 0;
-  width: 420px;
-  max-width: 90vw;
+  /* madde 5 (2026-12-08) — panel 420px'ten 340px'e indirildi ve ekranın
+     %28'ini geçmeyecek şekilde sınırlandı (Projeler alt menüsü açıkken
+     taşıyordu). Dar ekranlarda (ör. 1024-1100px) 28vw 340px'ten küçük
+     kalabilir, bu da istenen davranış (sınırı aşmamak). */
+  width: 340px;
+  max-width: 28vw;
   height: 100%;
   background: var(--kart);
   transform: translateX(100%);
@@ -543,7 +551,9 @@ body.menu-open { overflow: hidden; }
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  padding: 0 56px;
+  /* Yan boşluk daraltıldı (56->36) — panel 340px'e indi, 56px pay çok fazla
+     kalıyordu (madde 5). */
+  padding: 0 36px;
 }
 .menu-panel-home.is-open { transform: translateX(0); }
 
@@ -564,11 +574,13 @@ body.menu-open { overflow: hidden; }
 .menu-panel-home-lang-top button { color: var(--yazi); }
 .menu-panel-home-lang-top button.is-active { color: var(--beyaz); border-bottom: 1.5px solid var(--gumus); }
 
-.menu-panel-home-list { margin-top: 20px; }
+.menu-panel-home-list { margin-top: 12px; }
 .menu-panel-home-item { border-bottom: 1px solid var(--gumus); }
 .menu-panel-home-item a {
   display: block;
-  padding: 16px 0;
+  /* madde 5 — satır yüksekliği ~70px'ten 45-50px'e indirildi (padding 16->11,
+     ayrıca .mph-tr'nin kendi line-height'ı aşağıda sıkılaştırıldı). */
+  padding: 11px 0;
 }
 /* Projeler öğesindeki +/- işareti ile metni aynı satırda sağa/sola yaslamak
    için tek satırlık flex sarmalayıcı — diğer (alt menüsüz) öğelerde kullanılmaz. */
@@ -585,7 +597,11 @@ body.menu-open { overflow: hidden; }
      ince/zarif duruş korunuyor. İngilizce alt-başlık (.mph-en) kaldırıldı:
      dil zaten üstteki TR/EN anahtarıyla seçiliyor, iki dili üst üste
      göstermeye gerek yok. */
-  font-size: 22px;
+  /* madde 5 (2026-12-08) — 22px'ten 19px'e indirildi (ana başlıklar 19-20px
+     aralığı), line-height body'den (1.7) alınmıyor, 1.15'e sıkıştırıldı —
+     ikisi birlikte satır yüksekliğini ~70px'ten 45-50px bandına indiriyor. */
+  font-size: 19px;
+  line-height: 1.15;
   color: var(--beyaz);
   transition: color 200ms ease;
 }
@@ -872,7 +888,9 @@ body.menu-open { overflow: hidden; }
   box-sizing: border-box;
 }
 .ring-grid {
-  max-width: 1200px;
+  /* madde 1 — tek 1100px kuralıyla hizalı (bu görünüm zaten sadece
+     masaüstünde açılıyor, bkz. aşağıdaki .hero-ring mobil medya sorgusu). */
+  max-width: 1100px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -1043,6 +1061,42 @@ body.menu-open { overflow: hidden; }
   .page-head { margin-top: calc(var(--header-h) + 32px); }
 }
 
+/* ==========================================================================
+   BREADCRUMB (madde 11, 2026-12-08) — bütün iç sayfalarda başlığın hemen
+   üstünde, main.js (initBreadcrumb) tarafından doldurulan ince bir yol
+   çizgisi. Ana sayfada yok (kullanılmıyor). */
+.breadcrumb {
+  margin-top: calc(var(--header-h) + 24px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Jost', sans-serif;
+  font-size: 13px;
+  color: var(--gumus);
+}
+.breadcrumb a { color: var(--gumus); border-bottom: 1px solid transparent; }
+.breadcrumb a:hover { color: var(--beyaz); border-color: var(--gumus); }
+.breadcrumb .bc-sep { color: var(--acikgri); opacity: 0.6; }
+.breadcrumb .bc-current { color: var(--acikgri); }
+main > .container > .breadcrumb:first-child,
+.page-head .breadcrumb { margin-top: calc(var(--header-h) + 32px); }
+/* Proje detay / çocuk odaları gibi geri linki (.detail-back) olan sayfalarda
+   geri linki zaten kendi üst boşluğunu yönetiyor — breadcrumb ondan sonra,
+   daha küçük bir üst boşlukla gelir. .page-head ile aynı özgüllükte çakışmayı
+   önlemek için üç sınıflı daha özgül seçici kullanılıyor, bu kural sonra gelir. */
+.detail-back + .breadcrumb,
+.breadcrumb + .detail-back,
+.page-head .detail-back + .breadcrumb { margin-top: 14px; }
+@media (max-width: 1023px) {
+  .breadcrumb { margin-top: calc(var(--header-h) + 16px); font-size: 12px; }
+  main > .container > .breadcrumb:first-child,
+  .page-head .breadcrumb { margin-top: calc(var(--header-h) + 20px); }
+  .detail-back + .breadcrumb,
+  .breadcrumb + .detail-back,
+  .page-head .detail-back + .breadcrumb { margin-top: 14px; }
+}
+
 .cat-tabs {
   margin-top: var(--heading-gap);
   display: flex;
@@ -1075,22 +1129,36 @@ body.menu-open { overflow: hidden; }
      bildirimi). ~2 satır yüksekliğine (gövde satır yüksekliği ~29px)
      indirildi. */
   margin-top: 48px;
+  /* 2026-12-08 müşteri revizyonu (madde 1) — kartlar %100 zoom'da ilk sıraya
+     sığmıyordu. Bütün site genelinde proje/kategori önizleme kartları artık
+     TEK bir boyut kuralını paylaşıyor: içerik alanı en fazla 1100px (ortada),
+     masaüstü 4 / tablet 3 / telefon 2 kart — kart genişliği ~250-260px
+     ((1100 - 3*24px gap) / 4 ≈ 257px). Izgara görünümü (.ring-grid) ve
+     koleksiyon ürün kartları (.product-grid) da AYNI 1100px/4-3-2 kuralını
+     kullanıyor (aşağıda tekrarlanmıyor, bkz. .card-grid-1100 ortak sınıfı
+     YOK — her birinin kendi selector'ı var ama değerler birebir aynı). */
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: var(--photo-gap);
 }
-@media (max-width: 1023px) {
-  .project-grid { grid-template-columns: 1fr; gap: var(--photo-gap); }
-}
 @media (min-width: 768px) and (max-width: 1023px) {
-  .project-grid { grid-template-columns: repeat(2, 1fr); }
+  .project-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 767px) {
+  .project-grid { grid-template-columns: repeat(2, 1fr); gap: var(--photo-gap); }
 }
 /* Proje/kategori önizleme kartları (madde 5) — fotoğraf ASLA kırpılmaz:
-   4:3 kutu + object-fit:contain, koyu zeminde (dikey fotoğraflarda iki
-   yanda siyah boşluk kalır). main.js artık .ratio-4-3 kullanıyor. */
+   4:3 kutu + object-fit:contain. Boşluk rengi (madde 3, 2026-12-08) artık
+   saf siyah (#000) DEĞİL, sayfa zeminiyle aynı --zemin (#171717) — bunlar
+   mekânda çekilmiş fotoğraflar, ürün-beyaz-zemin kuralı (#EDEBE8) burada
+   geçerli değil (bkz. .product-photo-inner). main.js artık .ratio-4-3
+   kullanıyor. */
 .project-card .card-photo,
 .detail-related .card-photo {
-  background: #000;
+  background: var(--zemin);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1139,7 +1207,10 @@ body.menu-open { overflow: hidden; }
    PROJE DETAY (koyu tema)
    ========================================================================== */
 .detail-back {
-  margin-top: calc(var(--header-h) + 32px);
+  /* madde 10 (2026-12-08) — logo/header ile geri linki arasındaki boşluk
+     daraltıldı (eskiden 32px) ki başlık + kapak aynı ekranda scroll'suz
+     sığsın. */
+  margin-top: calc(var(--header-h) + 20px);
   display: inline-block;
   font-family: 'Jost', sans-serif;
   font-size: 14px;
@@ -1151,31 +1222,33 @@ body.menu-open { overflow: hidden; }
   .detail-back { margin-top: calc(var(--header-h) + 20px); font-size: 15px; }
 }
 
-/* item 7: kapak fotoğrafı artık kırpılmıyor — sabit height:600px + cover
-   yerine max-width 1100px / max-height viewport'un %75'i, ortalanmış,
-   object-fit:contain (img kuralı aşağıda). Tam-genişlik (negative margin)
-   mobil taşması kaldırıldı — tutarlı tek davranış, tüm genişliklerde. */
+/* madde 10 (2026-12-08) — kapak fotoğrafı kırpılmıyor: max-height artık
+   viewport'un %70'i (eskiden %75), ve kutu artık width:fit-content — dikey/
+   dar fotoğraflarda kutunun kendisi görüntünün render genişliğine küçülüyor
+   (eskiden sabit max-width:1100px her zaman dolduruluyordu, dar fotoğrafın
+   iki yanında gereksiz siyah boşluk kalıyordu). Letterbox rengi #171717
+   (--zemin, madde 3) — saf siyah değil. */
 .detail-hero {
-  margin-top: 16px;
+  margin: 16px auto 0;
   max-width: 1100px;
-  max-height: 75vh;
-  margin-left: auto;
-  margin-right: auto;
+  width: -moz-fit-content;
+  width: fit-content;
+  max-height: 70vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #000;
+  background: var(--zemin);
 }
 .detail-hero img {
   width: auto;
   height: auto;
   max-width: 100%;
-  max-height: 75vh;
+  max-height: 70vh;
   object-fit: contain;
 }
 .detail-hero .img-ph { height: 300px; width: 100%; }
 @media (max-width: 1023px) {
-  .detail-hero { margin-top: 12px; }
+  .detail-hero { margin-top: 12px; max-width: 100%; }
 }
 
 /* Başlık bandı (2026-11-15 ikinci tur, Emel Hanım talimatı) — artık tek
@@ -1184,9 +1257,22 @@ body.menu-open { overflow: hidden; }
    (info-main/info-side, Konum-Yıl-Kapsam için) ve .detail-rule ayırıcısı
    kaldırıldı. */
 .detail-info {
-  margin-top: 64px;
+  /* madde 10 — 64px'ten düşürüldü, proje adı + kapak aynı ekranda sığsın. */
+  margin-top: 28px;
   max-width: 720px;
 }
+/* madde 8 — "Konsept Proje" etiketi (3D render projeler: Moskova Malikânesi,
+   Sarıyer Dairesi, Bursa Bademli). Kart önizlemelerinde isim altında,
+   proje detayında alt satır (.detail-subtitle) ile aynı hizada görünür. */
+.concept-tag {
+  display: block;
+  margin-top: 4px;
+  font-family: 'Jost', sans-serif;
+  font-size: 13px;
+  color: var(--gumus);
+  letter-spacing: 0.04em;
+}
+.detail-info .concept-tag { margin-top: 10px; font-size: 14px; }
 .detail-info h1 { margin-top: 12px; }
 .detail-subtitle {
   margin-top: 16px;
@@ -1326,11 +1412,13 @@ body.menu-open { overflow: hidden; }
   .detail-related .project-card { flex: none; width: 75%; }
 }
 
-/* fullscreen lightbox */
+/* fullscreen lightbox (madde 9, 2026-12-08) — zemin artık yarı saydam siyah
+   (eskiden opak --zemin, altındaki sayfa hiç görünmüyordu). Fotoğraf: en
+   fazla ekran genişliğinin %90'ı / yüksekliğinin %85'i, oran bozulmadan. */
 .lightbox {
   position: fixed;
   inset: 0;
-  background: var(--zemin);
+  background: rgba(0, 0, 0, 0.88);
   display: none;
   align-items: center;
   justify-content: center;
@@ -1338,12 +1426,19 @@ body.menu-open { overflow: hidden; }
   padding: 40px;
 }
 .lightbox.is-open { display: flex; }
-.lightbox img, .lightbox .img-ph { max-width: 100%; max-height: 100%; }
+.lightbox img, .lightbox .img-ph {
+  max-width: 90vw;
+  max-height: 85vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
 .lightbox-close {
   position: absolute; top: 24px; right: 24px;
   width: 44px; height: 44px;
   color: var(--yazi);
   font-size: 28px;
+  z-index: 1;
   display: flex; align-items: center; justify-content: center;
 }
 .lightbox-nav {
@@ -1351,10 +1446,15 @@ body.menu-open { overflow: hidden; }
   width: 44px; height: 44px;
   color: var(--yazi);
   font-size: 28px;
+  z-index: 1;
   display: flex; align-items: center; justify-content: center;
 }
 .lightbox-prev { left: 16px; }
 .lightbox-next { right: 16px; }
+@media (max-width: 1023px) {
+  .lightbox { padding: 16px; }
+  .lightbox-close { top: 12px; right: 12px; }
+}
 
 /* ==========================================================================
    KOLEKSİYON
@@ -1404,12 +1504,19 @@ body.menu-open { overflow: hidden; }
 .collection-koleksiyon-section { margin-top: var(--section-gap); }
 
 .product-grid {
+  /* madde 1 — koleksiyon ürün kartları da 1100px/4-3-2 kuralını paylaşıyor. */
   margin-top: var(--heading-gap);
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: var(--photo-gap);
 }
-@media (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1023px) {
+  .product-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 767px) {
   .product-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
@@ -1816,6 +1923,10 @@ body.menu-open { overflow: hidden; }
 /* Büyütüldü (eski: 56px) — "Interior & Life Style" alt yazısı okunamıyordu
    (item 17). */
 .footer-logo img { height: 76px; }
+/* Faz B — footer sloganı (madde: footer), logonun altında, intro-line ile
+   aynı italik Cormorant Garamond stil. data-tr/data-en ile dile göre
+   değişiyor (bkz. main.js applyLang). */
+.footer-tagline { margin-top: 14px; font-size: 15px; max-width: 220px; }
 .footer-col { display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
 .footer-social { display: flex; gap: 20px; }
 .footer-social a {
@@ -1826,17 +1937,24 @@ body.menu-open { overflow: hidden; }
 .footer-social a:hover { color: var(--beyaz); }
 .footer-social svg { width: 20px; height: 20px; fill: currentColor; }
 
+/* Faz B — alt satır artık TEK satırda, ortanca nokta "·" ile ayrılmış
+   (© 2026 Corniche İstanbul · KVKK Aydınlatma Metni · Çerez Politikası).
+   Eski ayrı TR/EN metni kaldırıldı (dil zaten header'daki anahtarla seçiliyor). */
 .footer-bottom {
   margin-top: 56px;
   padding-top: 32px;
   border-top: 1px solid var(--gumus);
   display: flex;
-  gap: 24px;
+  align-items: center;
+  gap: 10px;
   flex-wrap: wrap;
   font-family: 'Jost', sans-serif;
   font-size: 13px;
   color: var(--acikgri);
 }
+.footer-bottom a { color: var(--acikgri); }
+.footer-bottom a:hover { color: var(--beyaz); }
+.footer-bottom .fb-sep { opacity: 0.6; }
 
 @media (max-width: 1023px) {
   .site-footer { padding: 56px 0 32px; }
