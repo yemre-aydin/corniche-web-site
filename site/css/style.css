@@ -30,7 +30,11 @@
      token sadece geriye dönük uyumluluk için tutuluyor. */
   --kart-galeri: #2A2A2A;
 
-  --header-h: 88px;
+  /* madde 7 (2026-12-10) — 88->96px: logo 56->80px büyüdüğü için header'a
+     makul bir dikey pay (8px üst/alt) bırakmak amacıyla büküldü. main.js'teki
+     initHeroRingDesktop() içindeki HEADER_H sabiti (sadece güvenli alan payı,
+     halka geometrisinin kendisi değil) bu değerle senkron güncellendi. */
+  --header-h: 96px;
   --content-max: 1280px;
   --side-pad: 56px;
   /* 2026-12-08 müşteri revizyonu (madde 8) — bölümler arası boşluk
@@ -39,7 +43,15 @@
      eski section-gap'in (120/72) YARISI — bilerek section-gap'ten ayrı,
      çünkü müşteri bu ikisini iki farklı talimat olarak verdi. */
   --section-gap: 80px;
-  --title-gap: 60px;
+  /* 2026-12-10 müşteri revizyonu (madde 4) — tipografi/dikey boşluk
+     standardizasyonu: sayfa başlığı (h1) 44->40px, bölüm başlığı (h2)
+     32->26px, gövde metni zaten 17px (değişmedi). --title-gap artık SADECE
+     "başlık -> hemen altındaki içerik" boşluğu (60/36 -> tek değer 16px).
+     Yeni --desc-gap token: "açıklama -> bir sonraki bölüm başlığı" boşluğu
+     (60/36 -> tek değer 56px) — eskiden title-gap ile aynı tokendı, artık
+     ayrı (ör. koleksiyon kategori sayfalarında .collection-app-section). */
+  --title-gap: 16px;
+  --desc-gap: 56px;
   --heading-gap: 24px;
   --grid-gap: 32px;
   /* Fotoğraflar arası boşluk (madde 4) — galeri/koleksiyon/basın ızgaraları
@@ -57,7 +69,8 @@
     --header-h: 64px;
     --side-pad: 20px;
     --section-gap: 56px;
-    --title-gap: 36px;
+    --title-gap: 16px;
+    --desc-gap: 56px;
     --heading-gap: 16px;
     --grid-gap: 12px;
     --photo-gap: 16px;
@@ -104,10 +117,13 @@ h1, h2, h3 {
   margin: 0;
   color: var(--beyaz);
 }
-/* Başlık boyutları (madde 2) — bilgisayar: h1 44 / h2 32 / h3 24,
-   telefon: h1 32 / h2 26 / h3 20 (aşağıdaki mobil medya sorgusunda). */
-h1 { font-size: 44px; line-height: 1.1; }
-h2 { font-size: 32px; line-height: 1.15; }
+/* Başlık boyutları (madde 2, 2026-12-08 / madde 4, 2026-12-10) — SADECE 3
+   tipografi boyutu ilkesi: sayfa başlığı (h1) 40px, bölüm başlığı (h2) 26px,
+   gövde metni 17px (body, değişmedi). h3 ayrı bir ölçü olarak kalıyor (kart
+   başlıkları vb. zaten kendi küçük ölçülerini kullanıyor, h3'ü doğrudan
+   kullanan az sayıda yer var) — telefon: h1 32 / h2 26 / h3 20. */
+h1 { font-size: 40px; line-height: 1.1; }
+h2 { font-size: 26px; line-height: 1.2; }
 h3 { font-size: 24px; line-height: 1.25; }
 @media (max-width: 1023px) {
   h1 { font-size: 32px; }
@@ -278,12 +294,45 @@ section + section,
 }
 
 .header-logo { display: flex; align-items: center; }
-/* Logo boyutu küçültüldü (eski: 80px) — "C" harfi header'ın üst kenarına
-   yapışıp kırpılmış gibi görünüyordu (item 9). --header-h (88px) içinde
-   align-items:center ile ortalandığı için 56px yükseklik üstte/altta en az
-   16px boşluk bırakıyor ((88-56)/2=16px). */
-.header-logo img { height: 56px; width: auto; }
+/* madde 7 (2026-12-10 müşteri revizyonu) — logo tekrar ~80px'e büyütüldü
+   (önceki tur 56px'e küçültmüştü, "C" harfi üst kenara yapışıyor diye) —
+   müşteri net şekilde 80px istedi. Kırpma riskini --header-h üzerinden
+   ölçüp CDP ile doğrula (bkz. test notları); gerekirse --header-h ayrıca
+   büyütülebilir. */
+.header-logo img { height: 80px; width: auto; }
 .header-logo.is-hidden { visibility: hidden; }
+
+/* madde 5 (2026-12-10) — breadcrumb artık header'da, logonun hemen sağında:
+   "Logo | Projeler / Konut". İnce dikey ayraç + Jost 14px gümüş metin.
+   Mobilde (hamburger genişliği, <1024px) tamamen gizli — bkz. aşağıdaki
+   medya sorgusu. */
+.header-left { display: flex; align-items: center; gap: 16px; }
+.header-bc-sep {
+  display: inline-block;
+  width: 1px;
+  height: 20px;
+  background: var(--gumus);
+  opacity: 0.6;
+}
+.header-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Jost', sans-serif;
+  font-size: 14px;
+  color: var(--gumus);
+}
+.header-breadcrumb a { color: var(--gumus); border-bottom: 1px solid transparent; }
+.header-breadcrumb a:hover { color: var(--beyaz); border-color: var(--gumus); }
+.header-breadcrumb .bc-sep { color: var(--acikgri); opacity: 0.6; }
+.header-breadcrumb .bc-current { color: var(--acikgri); }
+.header-breadcrumb:empty,
+.header-breadcrumb:empty + .header-bc-sep,
+.header-left:has(.header-breadcrumb:empty) .header-bc-sep { display: none; }
+@media (max-width: 1023px) {
+  .header-bc-sep, .header-breadcrumb { display: none; }
+}
 
 /* masaüstü menü */
 .nav-desktop {
@@ -336,35 +385,37 @@ section + section,
   .site-header.theme-dark .lang-switch button { color: var(--yazi); }
   .site-header.theme-dark .lang-switch button.is-active { color: var(--beyaz); }
 
-  /* .header-right REGRESYON DÜZELTMESİ (2026-11-15 ikinci tur, Emel Hanım
-     geri bildirimi): önceki turda header-right, header-inner'ın (max-width:
-     1280px, ortalanmış) flex akışındaki 2. öge olarak justify-content:
-     space-between ile "sağa" itiliyordu — ama bu, header-inner'ın KENDİ
-     kenarına göre sağdı, viewport'un gerçek sağ kenarına göre değil. Geniş
-     ekranlarda (>1280px+2*side-pad) 1280px'lik içerik ortalandığı için
-     header-inner'ın sağ kenarı viewport'un sağından İÇERİDE kalıyor, ikon da
-     "sayfanın ortasına doğru kaymış" görünüyordu. .hero-ring'deki köşe
-     linkleri (ör. "Izgara görünümü +") ise .hero-ring full-bleed olduğu için
-     doğrudan viewport kenarına göre right:56px ile konumlanıyor — iki öge
-     farklı referans kutusuna göre hizalandığı için eşleşmiyordu.
-     Çözüm: .header-right artık header-inner'ın flex akışından çıkıp (position:
-     absolute) doğrudan .site-header'a (position:fixed, left:0;right:0 — yani
-     tam viewport genişliği) göre right: var(--side-pad) ile konumlanıyor.
-     Bu, ring-corner-right'ın kullandığı AYNI referans kenarı ve aynı payı
-     (--side-pad, masaüstü 56px) olduğu için ikon artık her ekran genişliğinde
-     "Izgara görünümü +" ile birebir aynı sağ hizada. Sıra (TR/EN solda,
-     hamburger sağda) aynı order mekaniğiyle korunuyor; TR/EN-ikon arası
-     boşluk 28px'ten 32px'e çıkarıldı (Emel Hanım'ın net ölçü talimatı). */
+  /* madde 3 (2026-12-10 müşteri revizyonu) — ESKİ davranış (hemen altta,
+     yalnızca body[data-page="home"] için korunuyor) .header-right'ı viewport
+     kenarına göre (position:absolute; right:var(--side-pad)) konumlandırıyordu.
+     Bu, SADECE ana sayfadaki full-bleed .ring-corner-right ile hizalamak için
+     gerekliydi (bkz. aşağıdaki home-özel kural). İÇ SAYFALARDA ise bu aynı
+     yöntem hamburger'ı her zaman gerçek viewport kenarına sabitliyordu, ama
+     kart ızgaraları (.project-grid vb.) --content-max (1280px) ile sınırlı
+     container İÇİNDE, geniş ekranlarda (>1280+2*56px) ortalanıyor — iki
+     referans kutusu farklı olduğu için hamburger kartların sağ kenarıyla
+     hizalı DEĞİLDİ (müşteri şikayeti). Çözüm: iç sayfalarda .header-right
+     artık header-inner'ın (zaten .container ile birebir aynı max-width/
+     padding kutusunu kullanan) NORMAL flex akışında kalıyor — bu da onu
+     otomatik olarak container'ın (ve içindeki kart ızgaralarının) sağ
+     kenarıyla aynı hizaya getiriyor. */
   .header-right {
-    position: absolute;
-    top: 0;
-    right: var(--side-pad);
-    height: 100%;
     display: flex;
     align-items: center;
   }
   .nav-desktop { order: 1; margin-right: 32px; }
   .menu-burger { display: flex; order: 2; }
+
+  /* Ana sayfaya özel: eski viewport-kenarı davranışı (2026-11-15 ikinci tur,
+     Emel Hanım talimatı) burada korunuyor — ring-corner-right full-bleed
+     olduğu için hamburger'ın onunla hizalı kalması için bu sayfada hâlâ
+     gerekli. */
+  body[data-page="home"] .header-right {
+    position: absolute;
+    top: 0;
+    right: var(--side-pad);
+    height: 100%;
+  }
 }
 
 /* koleksiyon açılır menü */
@@ -730,25 +781,34 @@ body.menu-open { overflow: hidden; }
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  /* Çerçeve artık İKİ KATMAN (2026-11-15 ikinci tur, Emel Hanım talimatı):
-     8px kart-rengi (--kart) boşluk + en dışta 1px gümüş (--gumus) çizgi.
-     Eski tek-katman outline'ın yerine çoklu box-shadow kullanılıyor (outline
-     tek renk/kalınlık destekler, box-shadow spread'li katmanları üst üste
-     yığabiliyor) — ikisi de layout'u etkilemediği için bu kutu absolute
-     inset:0 ile konumlanan iç katmanların (ring-face/ring-seg) temel kutusu
-     olmaya devam ediyor, kavisli dilim matematiği bozulmuyor. Hover'da dış
-     çizgi beyaza döner (bkz. .ring-item.is-active, aşağıda). */
-  box-shadow: 0 0 0 8px var(--kart), 0 0 0 9px var(--gumus);
-  transition: box-shadow 300ms ease;
+  /* madde 1 (2026-12-10 müşteri revizyonu) — eski "iki katman box-shadow"
+     çerçeve (8px --kart boşluk + 9px --gumus çizgi) TAMAMEN KALDIRILDI.
+     Artık sitenin TEK çerçeve sistemi burada da geçerli: --frame-border
+     (2px metalik gümüş gradyan) + --frame-gap (6px siyah boşluk), border-
+     image + padding ile. box-sizing:border-box olduğu için ring-card3d'nin
+     DIŞ kutusu (inset:0, yani .ring-item'ın boyutu — hit-testing/geometri
+     bundan etkilenmiyor) aynı kalıyor; sadece İÇİNİN görünür alanı 2*(2+6)=
+     16px küçülüyor. .ring-face aşağıda inset:0 yerine inset:var(--frame-gap)
+     kullanacak şekilde güncellendi ki bu 6px boşluk gerçekten SİYAH görünsün
+     (absolute+inset:0 olan çocuklar padding'i yoksayar, bu yüzden padding
+     tek başına yetmezdi) — segmentlerin arka plan görüntüsü (w×h) değişmedi,
+     sadece görünen kutu ~16px küçüldüğü için kenarlarda çok hafif bir kırpma
+     olur (kart boyutuna göre ihmal edilebilir, CDP ile görsel kontrol et). */
+  box-sizing: border-box;
+  border: var(--frame-border) solid;
+  border-image: var(--frame-gradient) 1;
+  padding: var(--frame-gap);
+  background: #000;
+  transition: filter 300ms ease;
 }
-/* "Otel Projeleri" kartına özel çerçeve rengi ayrımı KALDIRILDI (2026-11-15
-   ikinci tur, Emel Hanım talimatı: "hepsi aynı gümüş çerçeveyi kullanacak") —
-   artık js/ring-categories.js'te isHotel alanı/sınıfı da yok, 6 kart da aynı
-   çerçeveyi paylaşıyor. */
+/* Hover/aktifte çerçeve "biraz parlar" (madde 1) — sitenin diğer fotoğraf
+   çerçeveleriyle aynı brightness konvansiyonu (bkz. FOTOĞRAF ÇERÇEVELERİ
+   bölümü, filter:brightness(1.12)). Büyüme/kalkma zaten JS'te (HOVER_SCALE/
+   HOVER_LIFT) yönetiliyor, burada sadece parlama. */
 .ring-item.is-active .ring-card3d {
-  box-shadow: 0 0 0 8px var(--kart), 0 0 0 9px var(--beyaz);
+  filter: brightness(1.12);
 }
-.ring-face { position: absolute; inset: 0; transform-style: preserve-3d; }
+.ring-face { position: absolute; inset: var(--frame-gap); transform-style: preserve-3d; }
 .ring-seg {
   position: absolute;
   top: 0; left: 0;
@@ -821,8 +881,11 @@ body.menu-open { overflow: hidden; }
    ekstra bir "resim yok" durumu yönetmeye gerek yok). */
 .ring-preview-img {
   display: block;
-  width: 220px;
-  height: 150px;
+  /* madde 9a (2026-12-10) — 220px'ten 340px'e büyütüldü (müşteri talimatı),
+     yükseklik aynı 150/220 oranı korunarak (340*150/220≈232px) orantılı
+     büyütüldü. */
+  width: 340px;
+  height: 232px;
   object-fit: cover;
   opacity: 0;
   transform: scale(0.9);
@@ -837,13 +900,13 @@ body.menu-open { overflow: hidden; }
   opacity: 1;
   transform: scale(1);
 }
+/* madde 9b (2026-12-10) — "Otel Projeleri" gibi kategori adı küçük etiket
+   (.ring-preview-cat, büyük harf) + büyük başlık (.ring-preview-title)
+   olarak İKİ KEZ görünüyordu, aynı metin. Küçük etiket kaldırıldı (gizlendi);
+   main.js hâlâ textContent'ini dolduruyor ama görünmüyor, kod sadeleştirmesi
+   ayrı bir görev — risksiz/geri alınabilir tek satır. */
 .ring-preview-cat {
-  margin-top: 16px;
-  font-family: 'Jost', sans-serif;
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--acikgri);
+  display: none;
 }
 .ring-preview-title { margin-top: 10px; font-size: clamp(28px, 3vw, 40px); }
 .ring-preview-link {
@@ -888,10 +951,9 @@ body.menu-open { overflow: hidden; }
   box-sizing: border-box;
 }
 .ring-grid {
-  /* madde 1 — tek 1100px kuralıyla hizalı (bu görünüm zaten sadece
-     masaüstünde açılıyor, bkz. aşağıdaki .hero-ring mobil medya sorgusu). */
-  max-width: 1100px;
-  margin: 0 auto;
+  /* madde 2/3 (2026-12-10) — sabit 1100px/margin:auto kaldırıldı, diğer tüm
+     ızgaralarla aynı kural: .ring-grid-view'in kendi side-pad'i zaten solu/
+     sağı hizalıyor, ekstra bir ortalama burada gereksiz kaymaya yol açıyordu. */
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--photo-gap);
@@ -994,15 +1056,21 @@ body.menu-open { overflow: hidden; }
 .mr-card {
   position: relative;
   width: 100%; height: 100%;
-  transition: transform 250ms ease-out, opacity 250ms ease-out, box-shadow 300ms ease;
-  /* Çerçeve, masaüstü halka kartlarıyla aynı iki katman mantığı (2026-11-15
-     ikinci tur): 8px kart-rengi boşluk + 1px gümüş çizgi. Öndeki (is-selected)
-     kart masaüstündeki hover karşılığı — çizgi beyaza döner, ayrıca hafif bir
-     yükselti gölgesi eklenir. */
-  box-shadow: 0 0 0 8px var(--kart), 0 0 0 9px var(--gumus);
+  transition: transform 250ms ease-out, opacity 250ms ease-out, filter 300ms ease, box-shadow 300ms ease;
+  /* madde 1 (2026-12-10) — eski iki katman box-shadow çerçeve kaldırıldı,
+     sitenin TEK çerçeve sistemine (--frame-border/--frame-gap/--frame-
+     gradient) geçildi. .mr-card-img normal flow'da (abs-pozisyon/inset:0
+     YOK) olduğu için padding'i doğru şekilde miras alıyor — ring-card3d'deki
+     gibi ayrı bir inset düzeltmesi gerekmiyor. */
+  box-sizing: border-box;
+  border: var(--frame-border) solid;
+  border-image: var(--frame-gradient) 1;
+  padding: var(--frame-gap);
+  background: #000;
 }
 .mr-card.is-selected {
-  box-shadow: 0 10px 22px -14px rgba(0,0,0,0.4), 0 0 0 8px var(--kart), 0 0 0 9px var(--beyaz);
+  box-shadow: 0 10px 22px -14px rgba(0,0,0,0.4);
+  filter: brightness(1.12);
 }
 .mr-card-img { width: 100%; height: 100%; }
 .mr-card-img span {
@@ -1054,48 +1122,27 @@ body.menu-open { overflow: hidden; }
 /* ==========================================================================
    PROJE LİSTESİ / IZGARA
    ========================================================================== */
+/* madde 7 (2026-12-10 müşteri revizyonu) — logo/header ile altındaki sayfa
+   içeriği arasındaki boşluk ~140px'ten (header-h 88 + 56 eski payı) 40px'e
+   indirildi (header-h büyüdüğü için gerçek görünür boşluk header'ın hemen
+   altında net 40px). Mobilde de aynı 40px'e sabitlendi (eski: 32px). */
 .page-head {
-  margin-top: calc(var(--header-h) + 56px);
+  margin-top: calc(var(--header-h) + 40px);
 }
 @media (max-width: 1023px) {
-  .page-head { margin-top: calc(var(--header-h) + 32px); }
+  .page-head { margin-top: calc(var(--header-h) + 40px); }
 }
 
 /* ==========================================================================
-   BREADCRUMB (madde 11, 2026-12-08) — bütün iç sayfalarda başlığın hemen
-   üstünde, main.js (initBreadcrumb) tarafından doldurulan ince bir yol
-   çizgisi. Ana sayfada yok (kullanılmıyor). */
-.breadcrumb {
-  margin-top: calc(var(--header-h) + 24px);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  font-family: 'Jost', sans-serif;
-  font-size: 13px;
-  color: var(--gumus);
-}
-.breadcrumb a { color: var(--gumus); border-bottom: 1px solid transparent; }
-.breadcrumb a:hover { color: var(--beyaz); border-color: var(--gumus); }
-.breadcrumb .bc-sep { color: var(--acikgri); opacity: 0.6; }
-.breadcrumb .bc-current { color: var(--acikgri); }
-main > .container > .breadcrumb:first-child,
-.page-head .breadcrumb { margin-top: calc(var(--header-h) + 32px); }
-/* Proje detay / çocuk odaları gibi geri linki (.detail-back) olan sayfalarda
-   geri linki zaten kendi üst boşluğunu yönetiyor — breadcrumb ondan sonra,
-   daha küçük bir üst boşlukla gelir. .page-head ile aynı özgüllükte çakışmayı
-   önlemek için üç sınıflı daha özgül seçici kullanılıyor, bu kural sonra gelir. */
-.detail-back + .breadcrumb,
-.breadcrumb + .detail-back,
-.page-head .detail-back + .breadcrumb { margin-top: 14px; }
-@media (max-width: 1023px) {
-  .breadcrumb { margin-top: calc(var(--header-h) + 16px); font-size: 12px; }
-  main > .container > .breadcrumb:first-child,
-  .page-head .breadcrumb { margin-top: calc(var(--header-h) + 20px); }
-  .detail-back + .breadcrumb,
-  .breadcrumb + .detail-back,
-  .page-head .detail-back + .breadcrumb { margin-top: 14px; }
-}
+   BREADCRUMB (madde 5, 2026-12-10 müşteri revizyonu) — eski "başlığın
+   üstünde" görünür şerit KALDIRILDI; görsel breadcrumb artık header'da,
+   logonun yanında (.header-breadcrumb, bkz. HEADER bölümü). main.js
+   (initBreadcrumb) aynı [data-breadcrumb] mount noktasını kullanmaya devam
+   ediyor, sadece DOM konumu değişti. Google için BreadcrumbList JSON-LD
+   şeması main.js tarafından sayfa <head>'ine ayrıca ekleniyor (görünmez).
+   Not: artık breadcrumb .detail-back'ten önce gelmiyor (header'a taşındı) —
+   .detail-back page-head'in ilk elemanı oldu, kendi üst boşluğunu aşağıdaki
+   kendi kuralı (.detail-back { margin-top: ... }) yönetiyor. */
 
 .cat-tabs {
   margin-top: var(--heading-gap);
@@ -1129,17 +1176,16 @@ main > .container > .breadcrumb:first-child,
      bildirimi). ~2 satır yüksekliğine (gövde satır yüksekliği ~29px)
      indirildi. */
   margin-top: 48px;
-  /* 2026-12-08 müşteri revizyonu (madde 1) — kartlar %100 zoom'da ilk sıraya
-     sığmıyordu. Bütün site genelinde proje/kategori önizleme kartları artık
-     TEK bir boyut kuralını paylaşıyor: içerik alanı en fazla 1100px (ortada),
-     masaüstü 4 / tablet 3 / telefon 2 kart — kart genişliği ~250-260px
-     ((1100 - 3*24px gap) / 4 ≈ 257px). Izgara görünümü (.ring-grid) ve
-     koleksiyon ürün kartları (.product-grid) da AYNI 1100px/4-3-2 kuralını
-     kullanıyor (aşağıda tekrarlanmıyor, bkz. .card-grid-1100 ortak sınıfı
-     YOK — her birinin kendi selector'ı var ama değerler birebir aynı). */
-  max-width: 1100px;
-  margin-left: auto;
-  margin-right: auto;
+  /* madde 2/3 (2026-12-10 müşteri revizyonu) — eski max-width:1100px +
+     margin:auto KALDIRILDI: container (1168px kullanılabilir alan genelde)
+     1100px'ten geniş olduğunda bu kendi-kendini-ortalama, kartları h1/logo
+     ile aynı sol kenardan ~25-35px İÇERİ kaydırıyordu (madde 3 şikayeti).
+     Artık ızgara container'ın TAM genişliğini kullanıyor — sol kenarı h1/
+     logo ile, sağ kenarı hamburger ile birebir aynı hizada (ikisi de
+     --side-pad kullanıyor). Masaüstü 4 / tablet 3 / telefon 2 kart kuralı
+     (madde 2) aynen korunuyor; kart piksel genişliği artık container
+     genişliğine göre esniyor (sabit 1100px tavanı yok) — bütün ızgaralar
+     (project-grid/product-grid/gallery-grid/ring-grid) AYNI kuralı paylaşıyor. */
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--photo-gap);
@@ -1320,16 +1366,22 @@ main > .container > .breadcrumb:first-child,
    cocuk-odalari.html artık eski .gallery-row/.gr-stack/.gr-portrait yön
    gruplamasını ÜRETMİYOR — her fotoğraf düz bir .gallery-photo olarak
    ekleniyor (yön tespiti bu basit ızgarada zaten gereksizdi). */
+/* madde 2 (2026-12-10 müşteri revizyonu) — eski flex/3-sütun düzeni
+   TAMAMEN KALDIRILDI. Site genelindeki diğer tüm kart ızgaralarıyla
+   (.project-grid/.product-grid) BİREBİR aynı kural: masaüstü 4 / tablet 3 /
+   telefon 2 sütun, aynı --photo-gap, container'ın tam genişliği (madde 3
+   hizalamasıyla tutarlı — sabit max-width/margin:auto YOK). aspect-ratio
+   artık img'e değil .gallery-photo <div>'ine uygulanıyor (yukarıdaki
+   Chromium flex-basis tuhaflığı grid'de geçerli değil, ama aynı güvenli
+   kalıp korundu). */
 .gallery-grid {
   margin-top: var(--heading-gap);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: var(--photo-gap);
 }
 .gallery-photo {
   display: block;
-  flex: 0 0 calc((100% - (2 * var(--photo-gap))) / 3);
   aspect-ratio: 4 / 3;
 }
 .gallery-photo img {
@@ -1341,10 +1393,10 @@ main > .container > .breadcrumb:first-child,
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
-  .gallery-photo { flex-basis: calc((100% - var(--photo-gap)) / 2); }
+  .gallery-grid { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 767px) {
-  .gallery-photo { flex-basis: 100%; }
+  .gallery-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 .process-grid {
@@ -1495,20 +1547,22 @@ main > .container > .breadcrumb:first-child,
       "[Ürün adı]" / "Bilgi al" kaldırıldı (main.js initProductGrid artık
       bunları basmıyor) — sayfanın en altında TEK "Showroom'da İnceleyin"
       CTA'sı var (.collection-cta). ========================================= */
-.collection-app-section { margin-top: var(--title-gap); }
+/* madde 4 (2026-12-10) — bu, "açıklama (.product-intro) -> bölüm başlığı
+   (Uygulamalarımızdan h2)" geçişi: --desc-gap (56px), --title-gap (16px)
+   DEĞİL. */
+.collection-app-section { margin-top: var(--desc-gap); }
 .collection-app-section .gallery-photo img { background: #000; }
 .gallery-photo .img-ph { height: 100%; }
 
-.product-intro { margin-top: var(--heading-gap); }
+/* madde 4 — "başlık (h1) -> açıklama" geçişi: --title-gap (16px). */
+.product-intro { margin-top: var(--title-gap); }
 
 .collection-koleksiyon-section { margin-top: var(--section-gap); }
 
 .product-grid {
-  /* madde 1 — koleksiyon ürün kartları da 1100px/4-3-2 kuralını paylaşıyor. */
+  /* madde 2/3 (2026-12-10) — sabit 1100px/margin:auto kaldırıldı (diğer tüm
+     ızgaralarla aynı sebep: container padding ile sol/sağ hizayı koru). */
   margin-top: var(--heading-gap);
-  max-width: 1100px;
-  margin-left: auto;
-  margin-right: auto;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--photo-gap);
@@ -1546,7 +1600,10 @@ main > .container > .breadcrumb:first-child,
    HAKKIMIZDA
    ========================================================================== */
 .about-grid {
-  margin-top: var(--section-gap);
+  /* madde 11 (2026-12-10 müşteri revizyonu) — başlık (h1 "Hakkımızda") ile
+     metin arasındaki boşluk section-gap (80/56px) yerine madde 4'teki
+     title-gap (16px) kuralına uyuyor artık. */
+  margin-top: var(--title-gap);
   display: grid;
   grid-template-columns: 7fr 5fr;
   gap: var(--grid-gap);
@@ -1558,18 +1615,13 @@ main > .container > .breadcrumb:first-child,
 .about-photo { aspect-ratio: 4/5; overflow: hidden; }
 .about-photo img { width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 1023px) {
-  .about-grid { grid-template-columns: 1fr; margin-top: var(--section-gap); }
+  .about-grid { grid-template-columns: 1fr; margin-top: var(--title-gap); }
   .about-grid .img-ph,
   .about-photo { order: -1; margin-bottom: 24px; }
 }
 
 /* Basında Biz (Hakkımızda alt bölümü) */
 .press-section { margin-top: var(--section-gap); }
-/* Showroom mini-galeri (2026-11-19) — press-grid'in aynısı ama 2 fotoğraf
-   olduğu için masaüstünde 2 sütuna sabitlendi (3 sütunlu boş üçüncü hücre
-   garip durmasın diye). */
-.showroom-grid { grid-template-columns: repeat(2, 1fr); max-width: 760px; }
-@media (max-width: 1023px) { .showroom-grid { grid-template-columns: repeat(2, 1fr); } }
 
 /* ==========================================================================
    DÜNYA HARİTASI (madde 4, 2026-11-19) — harita: Al MacDonald "Simple World
