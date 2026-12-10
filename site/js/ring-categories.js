@@ -53,7 +53,13 @@
     { id: 'villa',       tr: 'Villa',             en: 'Villa',             img: 'assets/projeler-web/baku-villa/01-giris.webp',          link: 'projeler/index.html?kategori=villa',  w: 180, h: 120 },
     { id: 'renovation',  tr: 'Renovasyon',        en: 'Renovation',        img: 'assets/projeler-web/proje-h-a/07-yemek-odasi.webp',     link: 'projeler/index.html?kategori=yenileme', w: 180, h: 120 },
     { id: 'residential', tr: 'Konut',             en: 'Residential',       img: 'assets/projeler-web/yenikoy-project/08-salon.webp',     link: 'projeler/index.html?kategori=konut',   w: 180, h: 120 },
-    { id: 'hospitality', tr: 'Otel Projeleri',    en: 'Hospitality',       img: 'assets/projeler-web/kemer-prive/01-merdiven-alti.webp', link: 'projeler/index.html?kategori=otel',    w: 180, h: 120 },
+    /* madde 4 (2026-12-11 müşteri revizyonu) — eski görsel
+       (kemer-prive/01-merdiven-alti.webp) bir KONUT projesinin merdiven
+       fotoğrafıydı, Otel Projeleri ile ilgisi yoktu. Gerçek yeni otel
+       fotoğrafları gelene kadar geçici olarak abant-kosk-otel/01-lounge.webp
+       kullanılıyor (en azından gerçekten bir otel projesi). Yeni fotoğraflar
+       gelince bu satır güncellenecek. */
+    { id: 'hospitality', tr: 'Otel Projeleri',    en: 'Hospitality',       img: 'assets/projeler-web/abant-kosk-otel/01-lounge.webp',    link: 'projeler/index.html?kategori=otel',    w: 180, h: 120 },
     /* Yat & Marin geçici olarak halkadan kaldırıldı (item 10, 2026-12-08) —
        mevcut görsel (yenikoy-project/01-banyo.webp) bu kategoriyle ilgisi
        olmayan bir banyo fotoğrafıydı, gerçek bir yat fotoğrafı henüz yok.
@@ -62,8 +68,15 @@
     { id: 'commercial',  tr: 'Ticari Mekânlar',   en: 'Commercial Spaces', img: 'assets/projeler-web/berkozan/01-toplanti-odasi.webp',   link: 'projeler/index.html?kategori=ticari',  w: 180, h: 120 },
     { id: 'kids-rooms',  tr: 'Çocuk Odaları',     en: "Kids' Rooms",       img: 'assets/cocuk-odalari/maya/01-concept.webp',             link: 'projeler/cocuk-odalari.html',          w: 180, h: 120 },
     { id: 'bespoke',     tr: 'Özel Mobilya',      en: 'Bespoke Furniture', img: 'assets/koleksiyon-web/mobilya/01.webp',                 link: 'koleksiyon/mobilya.html',              w: 180, h: 120 },
+    /* Tekstil ve Sanat geçici olarak halka + ızgara görünümünden kaldırıldı
+       (madde 5, 2026-12-11 müşteri revizyonu) — img:null olduğu için gri boş
+       kutu görünüyordu (Yat & Marin'in yukarıdaki aynı sebeple gizlenmesiyle
+       birebir aynı durum). Gerçek fotoğraflar gelince satırları geri aç.
+       Menüdeki (hamburger) Koleksiyon alt linkleri bu diziden beslenmiyor,
+       düz metin linkler — fotoğrafsız boş görünmüyorlar, o yüzden menüye
+       dokunulmadı.
     { id: 'textiles',    tr: 'Tekstil',           en: 'Textiles',          img: null,                                                     link: 'koleksiyon/tekstil.html',              w: 180, h: 120 },
-    { id: 'art',         tr: 'Sanat',             en: 'Art',               img: null,                                                     link: 'koleksiyon/sanat.html',                w: 180, h: 120 }
+    { id: 'art',         tr: 'Sanat',             en: 'Art',               img: null,                                                     link: 'koleksiyon/sanat.html',                w: 180, h: 120 } */
   ];
 
   global.CORNICHE_RING_CATEGORIES = RING_CATEGORIES;

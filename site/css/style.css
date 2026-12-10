@@ -1146,25 +1146,17 @@ body.menu-open { overflow: hidden; }
   .page-head { margin-top: calc(var(--header-h) + 40px); }
 }
 
-/* madde 1 (2026-12-10, 4. tur müşteri revizyonu) — eski not (3. tur):
-   kategori/koleksiyon listeleme sayfalarında .page-head'in ilk elemanı
-   .detail-back idi, bu yüzden .page-head'in kendi margin-top'u sıfırlanıp
-   boşluk tek başına .detail-back'e bırakılmıştı. Artık geri linki SAYFA
-   SONUNA taşındı (header'daki breadcrumb ile aynı metni tekrarlıyordu —
-   müşteri geri bildirimi: Mobilya'da iki kez "Koleksiyon", Çocuk Odaları'nda
-   iki kez "Projeler") — .page-head artık (koleksiyon ana/hub sayfası hariç)
-   sadece başlığı (h1 + varsa kısa açıklama) içeriyor, standart header-h+40px
-   boşluğu geçerli.
-   Tek istisna: koleksiyon/index.html — bu sayfa bir "alt sayfa" değil,
-   Koleksiyon'un kendi hub/ana sayfası (alt kategoriler burada listeleniyor),
-   geri linki ("← Geri", Ana Sayfa'ya) kasıtlı olarak ÜSTTE bırakıldı çünkü
-   header'daki breadcrumb orada sadece "Koleksiyon" gösteriyor, aynı metni
-   tekrarlamıyor. O sayfanın .page-head'i ayırt edici bir class taşıyor
-   (.page-head--top-back) — margin-top burada da sıfırlanıp boşluk
-   .detail-back--top'un kendi kuralına (header-h+20px) bırakılıyor. */
-.page-head--top-back {
-  margin-top: 0;
-}
+/* madde 1 (2026-12-10, 4. tur müşteri revizyonu) — kategori/koleksiyon
+   listeleme sayfalarında .page-head'in ilk elemanı eskiden .detail-back idi.
+   Geri linki artık SAYFA SONUNA taşındı (header'daki breadcrumb ile aynı
+   metni tekrarlıyordu — müşteri geri bildirimi: Mobilya'da iki kez
+   "Koleksiyon", Çocuk Odaları'nda iki kez "Projeler") — .page-head artık her
+   sayfada sadece başlığı (h1 + varsa kısa açıklama) içeriyor, standart
+   header-h+40px boşluğu geçerli.
+   madde 3 (2026-12-11 müşteri revizyonu) — koleksiyon/index.html hub
+   sayfasındaki istisna (geri linkinin üstte bırakılması) kaldırıldı, o sayfa
+   da artık diğerleriyle birebir aynı (.page-head--top-back/.detail-back--top
+   class'ları kullanılmıyor, silindi). */
 
 /* ==========================================================================
    BREADCRUMB (madde 5, 2026-12-10 müşteri revizyonu) — eski "başlığın
@@ -1308,17 +1300,6 @@ body.menu-open { overflow: hidden; }
 @media (max-width: 1023px) {
   .detail-back { font-size: 15px; }
 }
-/* .detail-back--top — TEK istisna: koleksiyon/index.html, geri linki hâlâ
-   başlığın ÜSTÜNDE (bkz. madde 1 yorumu, .page-head--top-back). Header'a
-   göre eski boşluk (header-h+20px) burada korunuyor; alttaki section-gap
-   kuralının üzerine yazıyor (aynı özgüllük, kaynak sırası sayesinde kazanır). */
-.detail-back--top {
-  margin-top: calc(var(--header-h) + 20px);
-}
-@media (max-width: 1023px) {
-  .detail-back--top { margin-top: calc(var(--header-h) + 20px); }
-}
-
 /* madde 10 (2026-12-08) — kapak fotoğrafı kırpılmıyor: max-height artık
    viewport'un %70'i (eskiden %75), ve kutu artık width:fit-content — dikey/
    dar fotoğraflarda kutunun kendisi görüntünün render genişliğine küçülüyor
