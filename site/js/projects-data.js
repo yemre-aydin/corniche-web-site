@@ -39,7 +39,7 @@
   {
     "id": "berkozan",
     "slug": "berkozan",
-    "name": "Berkozan Ofis Projesi",
+    "name": "Berkosan Ofis Projesi",
     "sourceFolder": "corniche istanbul berkozan — müşterinin kendi verdiği klasör ismi, PDF sayfası yok ama kimlik şüphesi de yok (dragos/proje-02/proje-h-a'dan farklı olarak)",
     "category": "ticari",
     "city": "İstanbul",
@@ -153,52 +153,13 @@
       { "src": "assets/projeler-web/kozan/17-mutfak.webp", "label": "Mutfak" },
       { "src": "assets/projeler-web/kozan/18-salon.webp", "label": "Salon" },
       { "src": "assets/projeler-web/kozan/19-salon.webp", "label": "Salon" },
-      { "src": "assets/projeler-web/kozan/20-salon.webp", "label": "Salon" }
-    ]
-  },
-  {
-    "id": "proje-02",
-    "slug": "proje-02",
-    "name": "Daire Projesi",
-    "sourceFolder": "corniche istanbul proje 02 — kimliği PDF'te yok, müşteriden teyit bekleniyor",
-    "category": "konut",
-    "city": "İstanbul",
-    "subtitle": "İç Mimari Konsept Proje ve Uygulaması",
-    "cover": {
-      "src": "assets/projeler-web/proje-02/06-salon.webp",
-      "label": "Salon"
-    },
-    "gallery": [
-      { "src": "assets/projeler-web/proje-02/01-giris.webp", "label": "Giriş" },
-      { "src": "assets/projeler-web/proje-02/02-giyinme-odasi.webp", "label": "Giyinme odası" },
-      { "src": "assets/projeler-web/proje-02/03-giyinme-odasi.webp", "label": "Giyinme odası" },
-      { "src": "assets/projeler-web/proje-02/04-mutfak.webp", "label": "Mutfak" },
-      { "src": "assets/projeler-web/proje-02/05-mutfak.webp", "label": "Mutfak" },
-      { "src": "assets/projeler-web/proje-02/06-salon.webp", "label": "Salon" },
-      { "src": "assets/projeler-web/proje-02/07-salon.webp", "label": "Salon" }
-    ]
-  },
-  {
-    "id": "proje-h-a",
-    "slug": "proje-h-a",
-    "name": "Daire Projesi",
-    "sourceFolder": "corniche istanbul Proje H.A — kimliği PDF'te yok, müşteriden teyit bekleniyor",
-    "category": "konut",
-    "city": "İstanbul",
-    "subtitle": "İç Mimari Konsept Proje ve Uygulaması",
-    "cover": {
-      "src": "assets/projeler-web/proje-h-a/04-salon.webp",
-      "label": "Salon"
-    },
-    "gallery": [
-      { "src": "assets/projeler-web/proje-h-a/01-calisma-odasi.webp", "label": "Çalışma odası" },
-      { "src": "assets/projeler-web/proje-h-a/02-giyinme-odasi.webp", "label": "Giyinme odası" },
-      { "src": "assets/projeler-web/proje-h-a/03-oturna-alani.webp", "label": "Oturma alanı" },
-      { "src": "assets/projeler-web/proje-h-a/04-salon.webp", "label": "Salon" },
-      { "src": "assets/projeler-web/proje-h-a/05-yatak-odasi.webp", "label": "Yatak odası" },
-      { "src": "assets/projeler-web/proje-h-a/06-yatak-odasi.webp", "label": "Yatak odası" },
-      { "src": "assets/projeler-web/proje-h-a/07-yemek-odasi.webp", "label": "Yemek odası" },
-      { "src": "assets/projeler-web/proje-h-a/08-yemek-odasi.webp", "label": "Yemek odası" }
+      { "src": "assets/projeler-web/kozan/20-salon.webp", "label": "Salon" },
+      { "src": "assets/projeler-web/kozan/21-giris.webp", "label": "Giriş" },
+      { "src": "assets/projeler-web/kozan/22-giyinme-odasi.webp", "label": "Giyinme odası" },
+      { "src": "assets/projeler-web/kozan/23-giyinme-odasi.webp", "label": "Giyinme odası" },
+      { "src": "assets/projeler-web/kozan/24-mutfak.webp", "label": "Mutfak" },
+      { "src": "assets/projeler-web/kozan/25-salon.webp", "label": "Salon" },
+      { "src": "assets/projeler-web/kozan/26-salon.webp", "label": "Salon" }
     ]
   },
   {
@@ -417,7 +378,9 @@
     "gallery": [
       { "src": "assets/projeler-web/hazal-aslan-hukuk-burosu/01-bekleme-alani.webp", "label": "Bekleme alanı" },
       { "src": "assets/projeler-web/hazal-aslan-hukuk-burosu/02-oturma-kosesi.webp", "label": "Oturma köşesi" },
-      { "src": "assets/projeler-web/hazal-aslan-hukuk-burosu/03-ofis.webp", "label": "Ofis" }
+      { "src": "assets/projeler-web/hazal-aslan-hukuk-burosu/03-ofis.webp", "label": "Ofis" },
+      { "src": "assets/projeler-web/hazal-aslan-hukuk-burosu/04-calisma-odasi.webp", "label": "Çalışma odası" },
+      { "src": "assets/projeler-web/hazal-aslan-hukuk-burosu/05-yemek-odasi.webp", "label": "Yemek odası" }
     ]
   }
 ];
