@@ -375,8 +375,21 @@
     var previewImg = ring.querySelector('.ring-preview-img');
     if (!scene || !gallery) return;
 
-    var SEGMENTS = 8;
-    var CURVE_R = 620;     // kartın sarıldığı silindirin yarıçapı
+    // Madde (2026-12-10 müşteri revizyonu — "halkadaki kartlarda fotoğrafın
+    // tamamı görünsün, 3B modeli bozma"): SEGMENTS eskiden 8'di — kart
+    // fotoğrafı CURVE_R yarıçaplı küçük bir silindire "sarılsın" diye 8 dikim
+    // şeride bölünüp her biri ayrı rotateY+translateZ ile fanlanıyordu. Bu
+    // fan matematiği (arc-length yaklaşıklığı + güçlü perspective:1600px
+    // kombinasyonu) segmentler arasında gerçek boşluklar bırakıyordu — kartın
+    // KENDİ elips-üstü rotationY'si sıfır olsa bile (ör. "Villa" kartı),
+    // sorun segment fan'ındaydı, kartın 3B dönüşünde değil. SEGMENTS=1 ile
+    // fotoğraf artık tek düz kare (dilimsiz) — kartın kendisi elips üzerinde
+    // eskisi gibi döner/yer değiştirir (TURN, DEPTH, scale hiçbiri
+    // değişmedi), fotoğraf da kartla birlikte doğal şekilde hafif
+    // öne/arkaya döner (gerçek bir çerçeveli fotoğrafın eğilmesi gibi) —
+    // artık boşluk/şerit yok, kırpılma yok.
+    var SEGMENTS = 1;
+    var CURVE_R = 620;     // kartın sarıldığı silindirin yarıçapı (SEGMENTS=1 iken etkisiz, zararsız)
     var DEPTH = 330;       // halkanın arka tarafı ne kadar geride durur
     var TURN = 22;         // halkanın yanlarındaki kart dönüş açısı
     var LABEL_GAP = 30;
