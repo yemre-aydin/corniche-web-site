@@ -540,7 +540,7 @@
 
         var label = document.createElement('span');
         label.className = 'ring-label';
-        label.textContent = (cat.tr || '').toLocaleUpperCase('en-US');
+        label.textContent = (cat.tr || '').toLocaleUpperCase('tr-TR');
 
         el.appendChild(cardEl);
         el.appendChild(label);
@@ -605,7 +605,7 @@
 
     function setPreview(card) {
       if (!centerWrap) return;
-      if (previewCat) previewCat.textContent = (card.cat.tr || '').toLocaleUpperCase('en-US');
+      if (previewCat) previewCat.textContent = (card.cat.tr || '').toLocaleUpperCase('tr-TR');
       if (previewTitle) previewTitle.textContent = card.cat.tr;
       if (previewLink) previewLink.setAttribute('href', card.cat.link || ('projeler/index.html?kategori=' + card.cat.id));
       // item 11: cat.img varsa fotoğraf fade/scale ile beliriyor; yoksa
@@ -887,7 +887,7 @@
     }
 
     function updatePreview(card) {
-      if (mrpCat) mrpCat.textContent = (card.cat.tr || '').toLocaleUpperCase('en-US');
+      if (mrpCat) mrpCat.textContent = (card.cat.tr || '').toLocaleUpperCase('tr-TR');
       if (mrpTitle) mrpTitle.textContent = card.cat.tr;
       if (mrpImgSpan) mrpImgSpan.textContent = card.cat.tr;
       if (mrpImgWrap) mrpImgWrap.setAttribute('aria-label', 'Corniche İstanbul ' + card.cat.tr + ' fotoğrafı (yakında)');
@@ -1181,7 +1181,7 @@
     var categories = window.CORNICHE_CATEGORIES || [];
     var catObj = categories.filter(function (c) { return c.id === project.category; })[0];
 
-    if (catLabelEl) catLabelEl.textContent = catObj ? catObj.tr.toUpperCase() : '[Kategori]';
+    if (catLabelEl) catLabelEl.textContent = catObj ? catObj.tr.toLocaleUpperCase('tr-TR') : '[Kategori]';
     if (titleEl) titleEl.textContent = project.name;
     if (subtitleEl) subtitleEl.textContent = project.subtitle || '';
     if (cityEl) cityEl.textContent = project.city || '';
