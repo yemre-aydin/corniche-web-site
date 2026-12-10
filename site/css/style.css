@@ -461,8 +461,11 @@ section + section,
 .site-header.theme-dark .menu-burger .bar { background: var(--beyaz); }
 
 @media (max-width: 1023px) {
-  /* Mobilde de aynı 16px kural: (64-32)/2=16px (item 9). */
-  .header-logo img { height: 32px; }
+  /* madde 2 (2026-12-10, 2. tur) — 32px çok küçük kalıyordu (müşteri geri
+     bildirimi), 44px'e büyütüldü. Mobil header 64px (bkz. --header-h), flex
+     align-items:center ile dikey ortalanıyor, (64-44)/2=10px boşluk kalıyor —
+     kırpma riski yok. */
+  .header-logo img { height: 44px; }
 }
 
 /* Ana sayfada (masaüstü) ortada büyük logo olduğu için solda küçük logo yok;
@@ -1131,6 +1134,24 @@ body.menu-open { overflow: hidden; }
 }
 @media (max-width: 1023px) {
   .page-head { margin-top: calc(var(--header-h) + 40px); }
+}
+
+/* madde 3 (2026-12-10, 2. tur) — Kategori/Koleksiyon listeleme sayfalarında
+   (.page-head'in ilk elemanı .detail-back olan sayfalar: projeler/index.html,
+   cocuk-odalari.html, koleksiyon/index.html + 5 alt sayfası) logo ile geri
+   linki arasındaki boşluk hâlâ büyüktü — üstteki .page-head kuralı (header-h+
+   40px) ile .detail-back'in kendi kuralı (header-h+20px, bkz. aşağıda PROJE
+   DETAY bölümü) komşu üst kenar boşlukları olarak ÇAKIŞIYOR (margin
+   collapsing) ve BÜYÜK olan (40px) kazanıyordu. Burada SADECE geri linkli
+   listeleme sayfaları (data-page="projeler"/"koleksiyon") .page-head'i proje
+   detay sayfasıyla (.detail-back, header-h+20px) AYNI boşluğa indiriliyor —
+   Hakkımızda/Hizmetlerimiz/İletişim/Showroom (geri linksiz, sadece h1) kendi
+   .page-head kuralını (header-h+40px) korur, bu seçici onları etkilemiyor;
+   proje DETAY sayfası (proje-detay.html) da .page-head kullanmadığı için
+   kapsam dışı. */
+body[data-page="projeler"] .page-head,
+body[data-page="koleksiyon"] .page-head {
+  margin-top: calc(var(--header-h) + 20px);
 }
 
 /* ==========================================================================
