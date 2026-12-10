@@ -163,10 +163,6 @@
 
 <main>
   <div class="container page-head">
-    <!-- madde 1 (2026-12-10, 2. tur) — history.back() KALDIRILDI: Google'dan
-         doğrudan girişte geçmiş sayfaya değil siteden çıkışa yol açıyordu.
-         Artık her zaman sabit üst sayfaya (Projeler) giden düz statik link. -->
-    <a class="detail-back" href="index.html">← Projeler</a>
     <h1>Çocuk Odaları</h1>
     <p class="child-rooms-intro">Corniche İstanbul'un konut projeleri içinde ayrı bir başlık olarak ele aldığı çocuk odası konsept tasarımları ve uygulamaları.</p>
 
@@ -198,6 +194,13 @@
     <div class="detail-cta">
       <a class="btn-outline-dark" href="../iletisim/index.html" data-desktop-cta>PROJENİZİ KONUŞALIM</a>
     </div>
+
+    <!-- madde 1 (2026-12-10, 4. tur müşteri revizyonu) — geri linki başlığın
+         ÜSTÜNDEN sayfanın EN ALTINA taşındı: header'daki breadcrumb zaten
+         "Projeler" gösteriyordu, ikisi aynı metni tekrarlıyordu (müşteri
+         geri bildirimi). Hedef/metin DEĞİŞMEDİ — her zaman sabit üst sayfaya
+         (Projeler) giden düz statik link (history.back() DEĞİL). -->
+    <a class="detail-back" data-tr="← Projeler" data-en="← Projects" href="index.html">← Projeler</a>
   </div>
 </main>
 

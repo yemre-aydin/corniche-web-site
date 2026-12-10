@@ -171,9 +171,6 @@
 
 <main>
   <div class="container page-head">
-    <!-- madde 1 (2026-12-10, 2. tur) — history.back() KALDIRILDI: koleksiyon
-         alt sayfası her zaman sabit olarak Koleksiyon ana sayfasına döner. -->
-    <a class="detail-back" href="index.html">← Koleksiyon</a>
     <h1>Özel Tasarım Mobilya</h1>
     <p class="product-intro">[Özel Tasarım Mobilya koleksiyonu açıklaması — 2-3 cümlelik metin eklenecek]</p>
     </div>
@@ -205,6 +202,11 @@
       <div class="collection-cta">
         <a class="btn-outline-dark" href="../iletisim/index.html">Showroom'da İnceleyin</a>
       </div>
+      <!-- madde 1 (2026-12-10, 4. tur müşteri revizyonu) — geri linki
+           başlığın ÜSTÜNDEN sayfanın EN ALTINA taşındı: header'daki
+           breadcrumb zaten "Koleksiyon" gösteriyordu, ikisi tekrar
+           ediyordu. Hedef/metin DEĞİŞMEDİ. -->
+      <a class="detail-back" data-tr="← Koleksiyon" data-en="← Collection" href="index.html">← Koleksiyon</a>
     </div>
 </main>
 

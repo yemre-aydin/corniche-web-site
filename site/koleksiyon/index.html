@@ -170,12 +170,16 @@
 </div>
 
 <main>
-  <div class="container page-head">
+  <div class="container page-head page-head--top-back">
     <!-- madde 1 (2026-12-10, 2. tur) — history.back() KALDIRILDI. Bu sayfa
          Koleksiyon'un ana/hub sayfası (alt kategoriler burada LİSTELENİYOR,
          bu sayfa kendisi bir "alt sayfa" değil) — üst sayfası Ana Sayfa,
-         hedef değişmedi, sadece sabit statik link oldu. -->
-    <a class="detail-back" href="../index.html">← Geri</a>
+         hedef değişmedi, sadece sabit statik link oldu.
+         madde 1 (2026-12-10, 4. tur) — diğer tüm alt sayfalarda geri linki
+         sayfa sonuna taşındı (header breadcrumb'ıyla aynı metni tekrarlıyordu),
+         ama BU sayfada (hub) tekrar yok — "← Geri" üstte kalıyor, .page-head--
+         top-back/.detail-back--top class'ları bu istisnayı CSS'e işaretliyor. -->
+    <a class="detail-back detail-back--top" data-tr="← Geri" data-en="← Back" href="../index.html">← Geri</a>
     <h1>Koleksiyon</h1>
     <div class="collection-grid" data-collection-home>
       <article class="collection-card">

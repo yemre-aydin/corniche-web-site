@@ -169,14 +169,6 @@
 
 <main>
   <div class="container page-head">
-    <!-- madde 1 (2026-12-10, 2. tur) — history.back() KALDIRILDI. Bu dosya
-         hem filtresiz "Tüm Projeler" hem de ?kategori=X ile Konut/Villa/Otel/
-         Yat/Ticari/Yenileme görünümlerini aynı sayfada sunduğu için (ayrı bir
-         "konut.html" vb. dosya yok) "← Projeler" linki kendi filtresiz haline
-         (sorgu parametresi olmadan) gidiyor — filtrelenmiş görünümden gelen
-         birinin "üst sayfası" budur; Google doğrudan bu linke girerse artık
-         siteden çıkmak yerine burada kalır. -->
-    <a class="detail-back" href="index.html">← Projeler</a>
     <h1 data-grid-heading>Tüm Projeler</h1>
     <!-- Kategori filtre sekmeleri kaldırıldı (2026-11-15, Emel Hanım talimatı) —
          filtreleme artık sağdaki hamburger menüsünün Projeler alt menüsünden
@@ -184,6 +176,15 @@
          parametresiyle filtreleme main.js'te (initProjectGrid/categoryParam)
          aynen çalışıyor; kaldırılan sadece bu görünür sekme UI'ı. -->
     <div class="project-grid" data-project-grid></div>
+    <!-- madde 1 (2026-12-10, 4. tur müşteri revizyonu) — geri linki başlığın
+         ÜSTÜNDEN sayfanın EN ALTINA taşındı: header'daki breadcrumb (logonun
+         yanında) zaten aynı kategori adını gösteriyordu, ikisi aynı metni
+         tekrarlıyordu (müşteri geri bildirimi). Hedef/metin DEĞİŞMEDİ — bu
+         dosya hem filtresiz "Tüm Projeler" hem de ?kategori=X ile Konut/
+         Villa/Otel/Yat/Ticari/Yenileme görünümlerini aynı sayfada sunduğu
+         için "← Projeler" linki kendi filtresiz haline (sorgu parametresi
+         olmadan) gidiyor. -->
+    <a class="detail-back" data-tr="← Projeler" data-en="← Projects" href="index.html">← Projeler</a>
   </div>
 </main>
 

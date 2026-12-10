@@ -168,8 +168,6 @@
 
 <main data-project-detail>
   <div class="container">
-    <a class="detail-back" href="index.html">← Tüm projeler</a>
-
     <!-- Başlık bandı (madde 4, 2026-12-10 2. tur müşteri revizyonu) — ARTIK
          SADECE 3 satır: kategori+şehir TEK SATIRDA nokta ile ayrılmış
          ("KONUT · İSTANBUL") / proje adı / alt satır. Eskiden kategori ve
@@ -179,8 +177,9 @@
          .detail-meta:has([data-f-city]:empty)). Konum/Yıl/Kapsam satırları
          (eski .info-side, data-f-inforows) hâlâ kaldırılmış durumda. Kapak
          fotoğrafı (detail-hero) item 7 gereği bilgi bandının ALTINDA — sıra:
-         geri linki -> kategori·şehir -> proje adı -> alt satır -> kapak
-         fotoğrafı -> galeri. -->
+         kategori·şehir -> proje adı -> alt satır -> kapak fotoğrafı -> galeri.
+         Geri linki artık burada DEĞİL, sayfanın en altında (madde 1, 2026-12-10
+         4. tur — bkz. aşağıdaki .detail-related'ten sonraki yorum). -->
     <div class="detail-info">
       <p class="detail-meta small-label"><span data-f-category>[Kategori]</span><span class="detail-meta-sep">&nbsp;·&nbsp;</span><span data-f-city></span></p>
       <h1 data-f-title>Proje</h1>
@@ -208,6 +207,16 @@
       <h2>Diğer Projeler</h2>
       <div class="project-grid" data-f-related></div>
     </section>
+
+    <!-- madde 1 (2026-12-10, 4. tur müşteri revizyonu) — geri linki başlığın
+         ÜSTÜNDEN sayfanın EN ALTINA taşındı: header'daki breadcrumb
+         (Projeler / Kategori / Proje adı) zaten aynı kategoriyi gösteriyordu,
+         ikisi tekrar ediyordu. Metin/href main.js'teki initProjectDetail
+         içinde dinamik kalıyor (projenin kendi kategorisine döner, ör.
+         "← Konut"; kategori atanmamışsa "← Tüm projeler") — SADECE DOM
+         konumu değişti, querySelector('.detail-back') nerede olursa olsun
+         buluyor. -->
+    <a class="detail-back" data-tr="← Tüm projeler" data-en="← All Projects" href="index.html">← Tüm projeler</a>
   </div>
 </main>
 

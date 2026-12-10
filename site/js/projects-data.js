@@ -106,7 +106,7 @@
   {
     "id": "kemer-prive",
     "slug": "kemer-prive",
-    "name": "Kemer Prive Daire Projesi",
+    "name": "Kemer Privé Daire Projesi",
     "sourceFolder": "corniche istanbul kemer prive — müşterinin kendi verdiği klasör ismi, PDF sayfası yok ama kimlik şüphesi yok",
     "category": "konut",
     "city": "İstanbul",

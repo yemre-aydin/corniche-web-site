@@ -1093,9 +1093,11 @@
         a.href = 'proje-detay.html?id=' + p.id;
 
         var photoWrap = document.createElement('div');
-        // ratio-4-3 + object-fit:contain (item 5): fotoğraf hiç kırpılmıyor,
-        // dikey fotoğraflarda yanlarda siyah şerit kalıyor (CSS'teki
-        // .project-card .card-photo + img kuralları, bkz. style.css).
+        // ratio-4-3 kutu. madde 3 (2026-12-10 4. tur müşteri revizyonu) —
+        // eskiden object-fit:contain (dikey fotoğraflar yanlarda boşluklu
+        // küçük kalıyordu, müşteri geri bildirimi). Artık CSS'teki
+        // .project-card .card-photo img kuralı object-fit:cover — fotoğraf
+        // kutuyu tamamen dolduruyor, ortadan kırpılıyor (bkz. style.css).
         photoWrap.className = 'card-photo ratio-4-3';
         var img = document.createElement('img');
         img.src = '../' + p.cover.src;
@@ -1198,15 +1200,28 @@
     // madde 11 (2026-12-08) — "← Tüm projeler" artık projenin KENDİ
     // kategorisine dönüyor (ör. "← Konut" -> index.html?kategori=konut).
     // Kategori atanmamışsa eski davranışa (← Tüm projeler) düşülüyor.
+    // madde 1 (2026-12-10, 4. tur) — textContent'i DOĞRUDAN yazmak yerine
+    // data-tr/data-en set ediliyor: initLangSwitch() bu fonksiyondan SONRA
+    // çalışıyor (bkz. DOMContentLoaded sırası) ve applyLang() [data-tr]'li
+    // her elemanı kendi mekanizmasıyla kapsıyor — EN seçiliyse kategori
+    // adının İngilizcesi (categories-data.js'teki catObj.en, ör. "Konut" ->
+    // "Residential") otomatik kullanılıyor, burada metin TEKRAR
+    // uydurulmuyor/hardcode edilmiyor.
     var backLink = document.querySelector('.detail-back');
     if (backLink) {
+      var backTr, backEn;
       if (catObj) {
-        backLink.textContent = '← ' + catObj.tr;
+        backTr = '← ' + catObj.tr;
+        backEn = '← ' + (catObj.en || catObj.tr);
         backLink.setAttribute('href', 'index.html?kategori=' + catObj.id);
       } else {
-        backLink.textContent = '← Tüm projeler';
+        backTr = '← Tüm projeler';
+        backEn = '← All Projects';
         backLink.setAttribute('href', 'index.html');
       }
+      backLink.setAttribute('data-tr', backTr);
+      backLink.setAttribute('data-en', backEn);
+      backLink.textContent = backTr;
     }
 
     // madde 11 — breadcrumb: Ana Sayfa / Projeler / <Kategori> / <Proje adı>.
@@ -1331,9 +1346,10 @@
         related.forEach(function (p) {
           var card = document.createElement('article');
           card.className = 'project-card';
-          // ratio-4-3 + inline cover stili kaldırıldı (item 5) — kırpma artık
-          // CSS'teki .detail-related .card-photo img kuralıyla (object-fit:
-          // contain) yönetiliyor, inline style bunu ezerdi.
+          // inline cover stili kullanılmıyor — kırpma CSS'teki
+          // .detail-related .card-photo img kuralıyla yönetiliyor (madde 3,
+          // 2026-12-10 4. tur: object-fit:cover, bkz. style.css), inline
+          // style bunu ezerdi.
           card.innerHTML = '<a href="proje-detay.html?id=' + p.id + '">' +
             '<div class="card-photo ratio-4-3"><img src="../' + p.cover.src + '" alt="Corniche İstanbul ' + p.name + ' projesi" loading="lazy"></div>' +
             '<span class="small-label">' + (catObj ? catObj.tr : '[Kategori]') + '</span>' +

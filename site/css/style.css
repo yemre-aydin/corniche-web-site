@@ -57,11 +57,23 @@
   /* Fotoğraflar arası boşluk (madde 4) — galeri/koleksiyon/basın ızgaraları
      için tek token, eski 32/16/12 karışıklığının yerine. */
   --photo-gap: 24px;
-  /* Fotoğraf çerçevesi (madde 4) — tek, parlak metalik gümüş 2px çerçeve +
-     6px siyah boşluk; eski kalın --kart (antrasit) bant tamamen kaldırıldı. */
+  /* Fotoğraf çerçevesi (madde 2, 2026-12-10 4. tur müşteri revizyonu) — eski
+     metalik gümüş GRADYAN çerçeve ("neredeyse beyaz" görünüyordu, metal
+     etkisi kaybolmuştu) kaldırıldı. Artık düz 2px çizgi, sitenin zaten var
+     olan --gumus (#C8C8C6) token'ı (ayrı bir renk icat edilmedi, token
+     sistemi büyütülmedi). border-image yerine border-color kullanılıyor —
+     tek renk için border-image'e gerek yok, border: ... solid var(--gumus)
+     yeterli. --frame-gradient token'ı artık hiçbir yerde kullanılmadığı için
+     kaldırıldı.
+     --frame-fill (yeni): çerçeve ile fotoğraf arasındaki 6px boşluğun rengi,
+     eskiden saf siyah (#000) — müşteri "simsiyah kaldı, metal etkisi
+     kayboluyor" dedi. Artık ılık antrasit #33312E (sitenin --kart token'ından
+     KASITLI olarak ayrı/farklı hex — müşteri bu tam değeri verdi, --kart
+     başka bir amaç için başka bir tona güncellenmişti, ikisini karıştırmamak
+     için ayrı token). */
   --frame-border: 2px;
   --frame-gap: 6px;
-  --frame-gradient: linear-gradient(135deg, #E8E8E6 0%, #A9A9A7 50%, #E8E8E6 100%);
+  --frame-fill: #33312E;
 }
 
 @media (max-width: 1023px) {
@@ -209,17 +221,20 @@ section + section,
 .img-ph span { opacity: 0.85; }
 
 /* ==========================================================================
-   FOTOĞRAF ÇERÇEVELERİ — TEK STİL (2026-12-08 müşteri revizyonu, madde 4)
+   FOTOĞRAF ÇERÇEVELERİ — TEK STİL (2026-12-08 müşteri revizyonu, madde 4;
+   2026-12-10 4. tur müşteri revizyonu, madde 2 — çizgi + boşluk rengi)
    Eski kalın antrasit/kahverengi bant (10px/8px) TAMAMEN KALKTI. Artık her
-   gerçek fotoğraf: 2px parlak metalik gümüş çerçeve (border-image gradyanı —
-   açık gümüş → koyu gümüş → açık gümüş, ışık vuran fırçalanmış metal hissi)
-   + fotoğraf ile çerçeve arasında 6px SİYAH boşluk. İkisi de --frame-border/
-   --frame-gap token'larıyla tek yerden yönetiliyor.
-   Teknik: border-image + padding doğrudan <img>'in kendisine uygulanıyor —
-   ayrı bir sarmalayıcı <div> gerekmiyor (img'in box-sizing:border-box
-   content-box'ı otomatik küçülüyor, padding alanı arka plan rengini
-   (siyah) gösteriyor). object-fit:cover/contain kullanan kutularda da aynen
-   çalışır çünkü border+padding, width/height'tan DÜŞÜLÜYOR, taşma olmuyor.
+   gerçek fotoğraf: düz 2px --gumus (#C8C8C6) çizgi (eski border-image
+   gradyanı kaldırıldı — müşteri "neredeyse beyaz görünüyor, metal etkisi
+   kayboluyor" dedi) + fotoğraf ile çerçeve arasında 6px --frame-fill
+   (#33312E, ılık antrasit) boşluk (eski saf SİYAH #000 — müşteri "boşluk
+   simsiyah kalıyor" dedi). İkisi de --frame-border/--frame-gap/--frame-fill
+   token'larıyla tek yerden yönetiliyor.
+   Teknik: border + padding doğrudan <img>'in kendisine uygulanıyor — ayrı
+   bir sarmalayıcı <div> gerekmiyor (img'in box-sizing:border-box content-
+   box'ı otomatik küçülüyor, padding alanı arka plan rengini gösteriyor).
+   object-fit:cover/contain kullanan kutularda da aynen çalışır çünkü
+   border+padding, width/height'tan DÜŞÜLÜYOR, taşma olmuyor.
    Hover: çerçeve biraz parlar + kart %3 büyür, 0.3s yumuşak geçiş — her kart
    tipi için ayrı :hover kuralı aşağıda (her kartın kendi "büyüsün" alanı
    farklı: .project-card, .collection-card, .press-card, .product-photo...).
@@ -237,10 +252,9 @@ section + section,
 .before-after img,
 .gallery-photo img {
   box-sizing: border-box;
-  border: var(--frame-border) solid;
-  border-image: var(--frame-gradient) 1;
+  border: var(--frame-border) solid var(--gumus);
   padding: var(--frame-gap);
-  background: #000;
+  background: var(--frame-fill);
   transition: filter 0.3s ease, transform 0.3s ease;
 }
 .project-card:hover .card-photo img,
@@ -798,10 +812,9 @@ body.menu-open { overflow: hidden; }
      sadece görünen kutu ~16px küçüldüğü için kenarlarda çok hafif bir kırpma
      olur (kart boyutuna göre ihmal edilebilir, CDP ile görsel kontrol et). */
   box-sizing: border-box;
-  border: var(--frame-border) solid;
-  border-image: var(--frame-gradient) 1;
+  border: var(--frame-border) solid var(--gumus);
   padding: var(--frame-gap);
-  background: #000;
+  background: var(--frame-fill);
   transition: filter 300ms ease;
 }
 /* Hover/aktifte çerçeve "biraz parlar" (madde 1) — sitenin diğer fotoğraf
@@ -894,10 +907,9 @@ body.menu-open { overflow: hidden; }
   transform: scale(0.9);
   transition: opacity 0.4s ease, transform 0.4s ease;
   box-sizing: border-box;
-  border: var(--frame-border) solid;
-  border-image: var(--frame-gradient) 1;
+  border: var(--frame-border) solid var(--gumus);
   padding: var(--frame-gap);
-  background: #000;
+  background: var(--frame-fill);
 }
 .ring-center.show-preview .ring-preview-img[src] {
   opacity: 1;
@@ -967,7 +979,7 @@ body.menu-open { overflow: hidden; }
 }
 .ring-grid-card .ring-grid-photo {
   aspect-ratio: 4 / 3;
-  background: #000;
+  background: var(--frame-fill);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -979,10 +991,9 @@ body.menu-open { overflow: hidden; }
 }
 .ring-grid-card .ring-grid-photo img {
   box-sizing: border-box;
-  border: var(--frame-border) solid;
-  border-image: var(--frame-gradient) 1;
+  border: var(--frame-border) solid var(--gumus);
   padding: var(--frame-gap);
-  background: #000;
+  background: var(--frame-fill);
   transition: filter 0.3s ease, transform 0.3s ease;
 }
 .ring-grid-card:hover .ring-grid-photo img { filter: brightness(1.12); transform: scale(1.03); }
@@ -1066,10 +1077,9 @@ body.menu-open { overflow: hidden; }
      YOK) olduğu için padding'i doğru şekilde miras alıyor — ring-card3d'deki
      gibi ayrı bir inset düzeltmesi gerekmiyor. */
   box-sizing: border-box;
-  border: var(--frame-border) solid;
-  border-image: var(--frame-gradient) 1;
+  border: var(--frame-border) solid var(--gumus);
   padding: var(--frame-gap);
-  background: #000;
+  background: var(--frame-fill);
 }
 .mr-card.is-selected {
   box-shadow: 0 10px 22px -14px rgba(0,0,0,0.4);
@@ -1136,22 +1146,23 @@ body.menu-open { overflow: hidden; }
   .page-head { margin-top: calc(var(--header-h) + 40px); }
 }
 
-/* madde 3 (2026-12-10, 3. tur düzeltme) — Kategori/Koleksiyon listeleme
-   sayfalarında (.page-head'in ilk elemanı .detail-back olan sayfalar:
-   projeler/index.html, cocuk-odalari.html, koleksiyon/index.html + 5 alt
-   sayfası) logo ile geri linki arasındaki boşluk hâlâ 2x büyüktü. Önceki not
-   ".detail-back inline-block olduğu için .page-head'in margin-top'uyla hiç
-   ÇAKIŞMIYOR (margin collapsing sadece normal block kutular arasında olur,
-   inline-block kendi kutusunu izole eder)" — yani (header-h+20px, .page-head)
-   + (header-h+20px, .detail-back) ÜST ÜSTE TOPLANIYORDU (ör. 116+116=232px),
-   collapse olup büyüğü kazanmıyordu. Gerçek düzeltme: .page-head'in kendi
-   margin-top'u SIFIRLANIYOR, boşluğu tek başına .detail-back'in kendi kuralı
-   (header-h+20px, bkz. PROJE DETAY bölümü) belirliyor — artık proje detay
-   sayfasıyla birebir aynı boşluk. Hakkımızda/Hizmetlerimiz/İletişim/Showroom
-   (geri linksiz, sadece h1) bu seçicinin kapsamı dışında, kendi
-   .page-head kuralını (header-h+40px) korur. */
-body[data-page="projeler"] .page-head,
-body[data-page="koleksiyon"] .page-head {
+/* madde 1 (2026-12-10, 4. tur müşteri revizyonu) — eski not (3. tur):
+   kategori/koleksiyon listeleme sayfalarında .page-head'in ilk elemanı
+   .detail-back idi, bu yüzden .page-head'in kendi margin-top'u sıfırlanıp
+   boşluk tek başına .detail-back'e bırakılmıştı. Artık geri linki SAYFA
+   SONUNA taşındı (header'daki breadcrumb ile aynı metni tekrarlıyordu —
+   müşteri geri bildirimi: Mobilya'da iki kez "Koleksiyon", Çocuk Odaları'nda
+   iki kez "Projeler") — .page-head artık (koleksiyon ana/hub sayfası hariç)
+   sadece başlığı (h1 + varsa kısa açıklama) içeriyor, standart header-h+40px
+   boşluğu geçerli.
+   Tek istisna: koleksiyon/index.html — bu sayfa bir "alt sayfa" değil,
+   Koleksiyon'un kendi hub/ana sayfası (alt kategoriler burada listeleniyor),
+   geri linki ("← Geri", Ana Sayfa'ya) kasıtlı olarak ÜSTTE bırakıldı çünkü
+   header'daki breadcrumb orada sadece "Koleksiyon" gösteriyor, aynı metni
+   tekrarlamıyor. O sayfanın .page-head'i ayırt edici bir class taşıyor
+   (.page-head--top-back) — margin-top burada da sıfırlanıp boşluk
+   .detail-back--top'un kendi kuralına (header-h+20px) bırakılıyor. */
+.page-head--top-back {
   margin-top: 0;
 }
 
@@ -1161,10 +1172,7 @@ body[data-page="koleksiyon"] .page-head {
    logonun yanında (.header-breadcrumb, bkz. HEADER bölümü). main.js
    (initBreadcrumb) aynı [data-breadcrumb] mount noktasını kullanmaya devam
    ediyor, sadece DOM konumu değişti. Google için BreadcrumbList JSON-LD
-   şeması main.js tarafından sayfa <head>'ine ayrıca ekleniyor (görünmez).
-   Not: artık breadcrumb .detail-back'ten önce gelmiyor (header'a taşındı) —
-   .detail-back page-head'in ilk elemanı oldu, kendi üst boşluğunu aşağıdaki
-   kendi kuralı (.detail-back { margin-top: ... }) yönetiyor. */
+   şeması main.js tarafından sayfa <head>'ine ayrıca ekleniyor (görünmez). */
 
 .cat-tabs {
   margin-top: var(--heading-gap);
@@ -1218,27 +1226,35 @@ body[data-page="koleksiyon"] .page-head {
 @media (max-width: 767px) {
   .project-grid { grid-template-columns: repeat(2, 1fr); gap: var(--photo-gap); }
 }
-/* Proje/kategori önizleme kartları (madde 5) — fotoğraf ASLA kırpılmaz:
-   4:3 kutu + object-fit:contain. Boşluk rengi (madde 3, 2026-12-08) artık
-   saf siyah (#000) DEĞİL, sayfa zeminiyle aynı --zemin (#171717) — bunlar
-   mekânda çekilmiş fotoğraflar, ürün-beyaz-zemin kuralı (#EDEBE8) burada
-   geçerli değil (bkz. .product-photo-inner). main.js artık .ratio-4-3
-   kullanıyor. */
+/* Proje/kategori önizleme kartları — 4:3 kutu. Boşluk rengi (madde 3,
+   2026-12-08) saf siyah (#000) DEĞİL, sayfa zeminiyle aynı --zemin
+   (#171717) — görsel yüklenirken/object-fit:cover kenarında görünebilecek
+   kalan arka plan için (bunlar mekânda çekilmiş fotoğraflar, ürün-beyaz-
+   zemin kuralı #EDEBE8 burada geçerli değil, bkz. .product-photo-inner).
+   main.js .ratio-4-3 kullanıyor.
+   madde 3 (2026-12-10 4. tur müşteri revizyonu) — eskiden object-fit:contain
+   (fotoğraf asla kırpılmaz, dikey/portre kapaklar kutunun ortasında küçük
+   kalıp iki yanda boşluk bırakıyordu — müşteri geri bildirimi: Konut'ta 8
+   karttan 6'sı, Ticari'de Berkozan + Hazal Aslan). Artık object-fit:cover —
+   fotoğraf kartı TAMAMEN dolduruyor, ortadan kırpılıyor. SADECE bu küçük
+   ızgara önizlemeleri için: galeri/lightbox (.gallery-photo img) ve proje
+   detayının kendi kapağı (.detail-hero img) bu değişiklikten AYRI tutuldu,
+   kırpılmadan tam görünmeye devam ediyor (kendi object-fit:contain kuralları
+   başka selector'larda, bu bloğa dahil değiller) — bkz. madde 3 raporu. */
 .project-card .card-photo,
 .detail-related .card-photo {
   background: var(--zemin);
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 .project-card .card-photo img,
 .detail-related .card-photo img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
 }
-
-.project-card .card-photo { overflow: hidden; }
 /* Fotoğraf hover'ı artık ortak çerçeve kuralında (bkz. madde 4 bloğu) —
    burada sadece henüz fotoğrafı olmayan .img-ph placeholder'lar için kalıyor. */
 .project-card .card-photo .img-ph { transition: transform 300ms ease; }
@@ -1274,12 +1290,15 @@ body[data-page="koleksiyon"] .page-head {
 /* ==========================================================================
    PROJE DETAY (koyu tema)
    ========================================================================== */
+/* madde 1 (2026-12-10, 4. tur müşteri revizyonu) — geri linki artık
+   sayfanın/bloğun EN ALTINDA (üstündeki içerikten section-gap kadar ayrık,
+   sola hizalı — inline-block zaten sola hizalı davranır, ekstra bir
+   text-align kuralı gerekmiyor). Footer'ın kendi margin-top'u (--section-gap,
+   bkz. SITE FOOTER) geri linki ile footer arasındaki boşluğu da ayrıca
+   sağlıyor, burada tekrar bir margin-bottom eklemeye gerek yok. */
 .detail-back {
-  /* madde 10 (2026-12-08) — logo/header ile geri linki arasındaki boşluk
-     daraltıldı (eskiden 32px) ki başlık + kapak aynı ekranda scroll'suz
-     sığsın. */
-  margin-top: calc(var(--header-h) + 20px);
   display: inline-block;
+  margin-top: var(--section-gap);
   font-family: 'Jost', sans-serif;
   font-size: 14px;
   color: var(--yazi);
@@ -1287,7 +1306,17 @@ body[data-page="koleksiyon"] .page-head {
   padding-bottom: 2px;
 }
 @media (max-width: 1023px) {
-  .detail-back { margin-top: calc(var(--header-h) + 20px); font-size: 15px; }
+  .detail-back { font-size: 15px; }
+}
+/* .detail-back--top — TEK istisna: koleksiyon/index.html, geri linki hâlâ
+   başlığın ÜSTÜNDE (bkz. madde 1 yorumu, .page-head--top-back). Header'a
+   göre eski boşluk (header-h+20px) burada korunuyor; alttaki section-gap
+   kuralının üzerine yazıyor (aynı özgüllük, kaynak sırası sayesinde kazanır). */
+.detail-back--top {
+  margin-top: calc(var(--header-h) + 20px);
+}
+@media (max-width: 1023px) {
+  .detail-back--top { margin-top: calc(var(--header-h) + 20px); }
 }
 
 /* madde 10 (2026-12-08) — kapak fotoğrafı kırpılmıyor: max-height artık
@@ -1576,7 +1605,7 @@ body[data-page="koleksiyon"] .page-head {
    (Uygulamalarımızdan h2)" geçişi: --desc-gap (56px), --title-gap (16px)
    DEĞİL. */
 .collection-app-section { margin-top: var(--desc-gap); }
-.collection-app-section .gallery-photo img { background: #000; }
+.collection-app-section .gallery-photo img { background: var(--frame-fill); }
 .gallery-photo .img-ph { height: 100%; }
 
 /* madde 4 — "başlık (h1) -> açıklama" geçişi: --title-gap (16px). */
@@ -1601,10 +1630,9 @@ body[data-page="koleksiyon"] .page-head {
 
 .product-photo {
   box-sizing: border-box;
-  border: var(--frame-border) solid;
-  border-image: var(--frame-gradient) 1;
+  border: var(--frame-border) solid var(--gumus);
   padding: var(--frame-gap);
-  background: #000;
+  background: var(--frame-fill);
   transition: filter 0.3s ease, transform 0.3s ease;
 }
 .product-card:hover .product-photo { filter: brightness(1.12); transform: scale(1.03); }
