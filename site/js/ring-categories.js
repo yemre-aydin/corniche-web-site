@@ -25,7 +25,7 @@
        İCAT EDİLMEDİ.
      - Sanat (Art) → koleksiyon/sanat.html. Aynı sebeple img: null — bu
        sayfada da hâlâ gerçek fotoğraf yok, placeholder kullanılıyor.
-   Otel Projeleri, Konut, Yat & Marin, Ticari Mekânlar, Yenileme (ilk 6'nın
+   Otel Projeleri, Konut, Yat & Marin, Ticari Mekanlar, Yenileme (ilk 6'nın
    5'i) aynı kaldı, dokunulmadı. isHotel alanı hâlâ yok — tüm 10 kart aynı
    stilde (gümüş çerçeve), ayrım kavramı geçersiz.
 
@@ -59,7 +59,7 @@
        olmayan bir banyo fotoğrafıydı, gerçek bir yat fotoğrafı henüz yok.
        Yeni fotoğraflar gelince satırı geri aç ve doğru img yolunu ver.
     { id: 'yacht-marine',tr: 'Yat & Marin',       en: 'Yacht & Marine',    img: 'assets/projeler-web/yenikoy-project/01-banyo.webp',     link: 'projeler/index.html?kategori=yat',     w: 180, h: 120 }, */
-    { id: 'commercial',  tr: 'Ticari Mekânlar',   en: 'Commercial Spaces', img: 'assets/projeler-web/berkozan/01-toplanti-odasi.webp',   link: 'projeler/index.html?kategori=ticari',  w: 180, h: 120 },
+    { id: 'commercial',  tr: 'Ticari Mekanlar',   en: 'Commercial Spaces', img: 'assets/projeler-web/berkozan/01-toplanti-odasi.webp',   link: 'projeler/index.html?kategori=ticari',  w: 180, h: 120 },
     { id: 'kids-rooms',  tr: 'Çocuk Odaları',     en: "Kids' Rooms",       img: 'assets/cocuk-odalari/maya/01-concept.webp',             link: 'projeler/cocuk-odalari.html',          w: 180, h: 120 },
     { id: 'bespoke',     tr: 'Özel Mobilya',      en: 'Bespoke Furniture', img: 'assets/koleksiyon-web/mobilya/01.webp',                 link: 'koleksiyon/mobilya.html',              w: 180, h: 120 },
     { id: 'textiles',    tr: 'Tekstil',           en: 'Textiles',          img: null,                                                     link: 'koleksiyon/tekstil.html',              w: 180, h: 120 },

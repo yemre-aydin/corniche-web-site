@@ -7,7 +7,7 @@
     { id: 'villa',   tr: 'Villa',             en: 'Villa',             slug: 'villa',             angle: -30, w: 180, h: 120, isHotel: false, labelPos: 'above' },
     { id: 'konut',   tr: 'Konut',             en: 'Residential',      slug: 'konut',             angle: 30,  w: 180, h: 120, isHotel: false, labelPos: 'below' },
     { id: 'yat',     tr: 'Yat & Marin',       en: 'Yacht & Marine',    slug: 'yat-marin',         angle: 90,  w: 180, h: 120, isHotel: false, labelPos: 'below' },
-    { id: 'ticari',  tr: 'Ticari Mekânlar',   en: 'Commercial Spaces', slug: 'ticari-mekanlar',   angle: 150, w: 180, h: 120, isHotel: false, labelPos: 'below' },
+    { id: 'ticari',  tr: 'Ticari Mekanlar',   en: 'Commercial Spaces', slug: 'ticari-mekanlar',   angle: 150, w: 180, h: 120, isHotel: false, labelPos: 'below' },
     { id: 'yenileme',tr: 'Renovasyon',        en: 'Renovation',        slug: 'yenileme',          angle: 210, w: 180, h: 120, isHotel: false, labelPos: 'above' }
   ];
 
