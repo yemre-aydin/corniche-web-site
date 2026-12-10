@@ -1164,10 +1164,13 @@
 
     document.title = 'Corniche İstanbul — ' + project.name;
 
-    // Başlık bandı — SADECE 4 satır (2026-11-15 ikinci tur, Emel Hanım
-    // talimatı): kategori / proje adı / alt satır / şehir. subtitle/city veri
-    // henüz yok (hepsi null) — boş bırakılırsa CSS (:empty) satırı gizliyor,
-    // sahte içerik yazılmadı. Konum/Yıl/Kapsam (eski info-row) kaldırıldı.
+    // Başlık bandı — madde 4 (2026-12-10, 2. tur) itibariyle SADECE 3 satır:
+    // kategori+şehir tek satırda (.detail-meta, " · " ile ayrılmış) / proje
+    // adı / alt satır. Eskiden (2026-11-15 ikinci tur) kategori ve şehir ayrı
+    // satırdı (4 satır) — artık tek satıra indirildi, kapağa daha fazla dikey
+    // alan kalsın diye. subtitle/city veri olmayan projelerde boş bırakılır,
+    // CSS (:empty) satırı/ayırıcıyı gizler — sahte içerik yazılmadı. Konum/
+    // Yıl/Kapsam (eski info-row) kaldırıldı.
     var catLabelEl = root.querySelector('[data-f-category]');
     var titleEl = root.querySelector('[data-f-title]');
     var subtitleEl = root.querySelector('[data-f-subtitle]');
@@ -1182,7 +1185,8 @@
     if (cityEl) cityEl.textContent = project.city || '';
 
     // madde 8 (2026-12-08) — "Konsept Proje" etiketi, alt satır (subtitle)
-    // ile aynı blokta, şehir satırının altında.
+    // ile aynı blokta, bandın en altında (appendChild ile .detail-info'nun
+    // son elemanı olarak eklenir).
     var detailInfo = root.querySelector('.detail-info');
     if (detailInfo && project.isConcept && !detailInfo.querySelector('.concept-tag')) {
       var detailConcept = document.createElement('span');
@@ -1227,6 +1231,16 @@
       // JS'den ayarlamak — ring'deki fitToViewport() ile aynı mantık. Sadece
       // masaüstünde (>=1024px) uygulanıyor; mobilde doğal akış/scroll zaten
       // bekleniyor, CSS'teki 70vh sabiti orada değişmeden kalıyor.
+      //
+      // madde 4 (2026-12-10, 2. tur) — dikey (portre) kapak fotoğrafları çok
+      // küçük kalıyordu: "available" (header/başlık bandından kalan, scroll'suz
+      // sığdırma payı) başlık bandı uzunsa 240px tabanına kadar düşebiliyordu,
+      // bu da dikey fotoğrafın object-fit:contain ile yükseklik sınırına
+      // takılıp çok dar/küçük render edilmesine yol açıyordu. Artık taban
+      // 240px sabiti DEĞİL, viewport yüksekliğinin EN AZ %60'ı (MIN_VH) —
+      // "available" bundan düşükse müşterinin onayladığı gibi kapağın altı
+      // (galeri vb.) aşağı kayar/sayfa scroll olur, kapak asla %60'ın altına
+      // küçülmez. Üst sınır hâlâ %70 (CAP_VH), fazladan büyümüyor.
       var heroImgEl = heroEl.querySelector('img');
       function fitHeroHeight() {
         if (!window.matchMedia('(min-width: 1024px)').matches) {
@@ -1236,8 +1250,9 @@
         }
         var top = heroEl.getBoundingClientRect().top;
         var cap = window.innerHeight * 0.7;
+        var minH = window.innerHeight * 0.6;
         var available = window.innerHeight - top - 40;
-        var maxH = Math.max(240, Math.min(cap, available));
+        var maxH = Math.min(cap, Math.max(minH, available));
         heroEl.style.maxHeight = maxH + 'px';
         if (heroImgEl) heroImgEl.style.maxHeight = maxH + 'px';
       }

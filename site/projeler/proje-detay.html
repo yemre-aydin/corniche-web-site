@@ -170,19 +170,21 @@
   <div class="container">
     <a class="detail-back" href="index.html">← Tüm projeler</a>
 
-    <!-- Başlık bandı (2026-11-15 ikinci tur, Emel Hanım talimatı) — SADECE 4
-         satır: kategori etiketi / proje adı / alt satır (proje bazında
-         değişen açıklama) / şehir. Konum/Yıl/Kapsam satırları (eski
-         .info-side, data-f-inforows) tamamen kaldırıldı. Alt satır ve şehir
-         veri yoksa (henüz hiçbir projede yok) main.js o satırı basmıyor.
-         Kapak fotoğrafı (detail-hero) item 7 geregi buraya, bilgi bandının
-         ALTINA taşındı (eskiden üstteydi) — sıra artık: geri linki -> kategori
-         etiketi -> proje adı -> alt satır -> şehir -> kapak fotoğrafı -> galeri. -->
+    <!-- Başlık bandı (madde 4, 2026-12-10 2. tur müşteri revizyonu) — ARTIK
+         SADECE 3 satır: kategori+şehir TEK SATIRDA nokta ile ayrılmış
+         ("KONUT · İSTANBUL") / proje adı / alt satır. Eskiden kategori ve
+         şehir ayrı satırlardaydı (4 satır) — başlık bandı kısaltılıp kapağa
+         (detail-hero) daha fazla dikey alan bırakmak için birleştirildi.
+         Şehir veri yoksa main.js ayırıcıyı da (" · ") CSS ile gizliyor (bkz.
+         .detail-meta:has([data-f-city]:empty)). Konum/Yıl/Kapsam satırları
+         (eski .info-side, data-f-inforows) hâlâ kaldırılmış durumda. Kapak
+         fotoğrafı (detail-hero) item 7 gereği bilgi bandının ALTINDA — sıra:
+         geri linki -> kategori·şehir -> proje adı -> alt satır -> kapak
+         fotoğrafı -> galeri. -->
     <div class="detail-info">
-      <span class="small-label" data-f-category>[Kategori]</span>
+      <p class="detail-meta small-label"><span data-f-category>[Kategori]</span><span class="detail-meta-sep">&nbsp;·&nbsp;</span><span data-f-city></span></p>
       <h1 data-f-title>Proje</h1>
       <p class="detail-subtitle" data-f-subtitle></p>
-      <p class="detail-city small-label" data-f-city></p>
     </div>
 
     <div class="detail-hero" data-f-hero></div>

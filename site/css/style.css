@@ -1318,11 +1318,13 @@ body[data-page="koleksiyon"] .page-head {
   .detail-hero { margin-top: 12px; max-width: 100%; }
 }
 
-/* Başlık bandı (2026-11-15 ikinci tur, Emel Hanım talimatı) — artık tek
-   sütun, SADECE 4 satır: kategori etiketi (.small-label) / proje adı (h1) /
-   alt satır (.detail-subtitle) / şehir (.detail-city). Eski 12 kolonlu grid
-   (info-main/info-side, Konum-Yıl-Kapsam için) ve .detail-rule ayırıcısı
-   kaldırıldı. */
+/* Başlık bandı (madde 4, 2026-12-10 2. tur) — tek sütun, SADECE 3 satır:
+   kategori+şehir tek satır (.detail-meta, nokta ile ayrılmış) / proje adı
+   (h1) / alt satır (.detail-subtitle). Eskiden kategori ve şehir (.detail-city)
+   ayrı satırlardı (4 satır) — birleştirilip bandın toplam yüksekliği azaltıldı,
+   kapağa (detail-hero) daha fazla dikey alan kalsın diye. Eski 12 kolonlu grid
+   (info-main/info-side, Konum-Yıl-Kapsam için) ve .detail-rule ayırıcısı zaten
+   kaldırılmıştı. */
 .detail-info {
   /* madde 10 — 64px'ten düşürüldü, proje adı + kapak aynı ekranda sığsın. */
   margin-top: 28px;
@@ -1340,26 +1342,27 @@ body[data-page="koleksiyon"] .page-head {
   letter-spacing: 0.04em;
 }
 .detail-info .concept-tag { margin-top: 10px; font-size: 14px; }
+/* .detail-meta: kategori+şehir — "KONUT · İSTANBUL" (uppercase/letter-spacing
+   zaten .small-label'dan geliyor, metin içeriği JS'den Konut/İstanbul olarak
+   geliyor). Şehir verisi olmayan projelerde main.js [data-f-city]'i boş
+   bırakıyor — ayırıcı (.detail-meta-sep) da :has() ile otomatik gizleniyor,
+   sonunda yalnız kategori kalır, asılı " · " görünmez. */
+.detail-meta { display: block; }
+.detail-meta:has([data-f-city]:empty) .detail-meta-sep { display: none; }
 .detail-info h1 { margin-top: 12px; }
 .detail-subtitle {
   margin-top: 16px;
   font-size: 18px;
   color: var(--yazi);
 }
-.detail-city {
-  margin-top: 10px;
-  display: block;
-}
-/* main.js data-f-subtitle/data-f-city boşsa (henüz veri yok) satırı hiç
-   yazmıyor — DOM'da boş kalan <p> taşımasın diye margin de sıfırlanıyor. */
-.detail-subtitle:empty,
-.detail-city:empty { margin: 0; display: none; }
+/* main.js data-f-subtitle boşsa (henüz veri yok) satırı hiç yazmıyor — DOM'da
+   boş kalan <p> taşımasın diye margin de sıfırlanıyor. */
+.detail-subtitle:empty { margin: 0; display: none; }
 
 @media (max-width: 1023px) {
   .detail-info { margin-top: 28px; }
   .detail-info h1 { margin-top: 10px; }
   .detail-subtitle { margin-top: 12px; font-size: 16px; }
-  .detail-city { margin-top: 8px; }
 }
 
 .detail-gallery, .detail-process {
