@@ -1136,22 +1136,23 @@ body.menu-open { overflow: hidden; }
   .page-head { margin-top: calc(var(--header-h) + 40px); }
 }
 
-/* madde 3 (2026-12-10, 2. tur) — Kategori/Koleksiyon listeleme sayfalarında
-   (.page-head'in ilk elemanı .detail-back olan sayfalar: projeler/index.html,
-   cocuk-odalari.html, koleksiyon/index.html + 5 alt sayfası) logo ile geri
-   linki arasındaki boşluk hâlâ büyüktü — üstteki .page-head kuralı (header-h+
-   40px) ile .detail-back'in kendi kuralı (header-h+20px, bkz. aşağıda PROJE
-   DETAY bölümü) komşu üst kenar boşlukları olarak ÇAKIŞIYOR (margin
-   collapsing) ve BÜYÜK olan (40px) kazanıyordu. Burada SADECE geri linkli
-   listeleme sayfaları (data-page="projeler"/"koleksiyon") .page-head'i proje
-   detay sayfasıyla (.detail-back, header-h+20px) AYNI boşluğa indiriliyor —
-   Hakkımızda/Hizmetlerimiz/İletişim/Showroom (geri linksiz, sadece h1) kendi
-   .page-head kuralını (header-h+40px) korur, bu seçici onları etkilemiyor;
-   proje DETAY sayfası (proje-detay.html) da .page-head kullanmadığı için
-   kapsam dışı. */
+/* madde 3 (2026-12-10, 3. tur düzeltme) — Kategori/Koleksiyon listeleme
+   sayfalarında (.page-head'in ilk elemanı .detail-back olan sayfalar:
+   projeler/index.html, cocuk-odalari.html, koleksiyon/index.html + 5 alt
+   sayfası) logo ile geri linki arasındaki boşluk hâlâ 2x büyüktü. Önceki not
+   ".detail-back inline-block olduğu için .page-head'in margin-top'uyla hiç
+   ÇAKIŞMIYOR (margin collapsing sadece normal block kutular arasında olur,
+   inline-block kendi kutusunu izole eder)" — yani (header-h+20px, .page-head)
+   + (header-h+20px, .detail-back) ÜST ÜSTE TOPLANIYORDU (ör. 116+116=232px),
+   collapse olup büyüğü kazanmıyordu. Gerçek düzeltme: .page-head'in kendi
+   margin-top'u SIFIRLANIYOR, boşluğu tek başına .detail-back'in kendi kuralı
+   (header-h+20px, bkz. PROJE DETAY bölümü) belirliyor — artık proje detay
+   sayfasıyla birebir aynı boşluk. Hakkımızda/Hizmetlerimiz/İletişim/Showroom
+   (geri linksiz, sadece h1) bu seçicinin kapsamı dışında, kendi
+   .page-head kuralını (header-h+40px) korur. */
 body[data-page="projeler"] .page-head,
 body[data-page="koleksiyon"] .page-head {
-  margin-top: calc(var(--header-h) + 20px);
+  margin-top: 0;
 }
 
 /* ==========================================================================
