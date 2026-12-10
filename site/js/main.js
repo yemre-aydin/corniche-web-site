@@ -1595,37 +1595,20 @@
     });
   }
 
-  /* ---------------- madde 6: "bir önceki sayfaya dön" linkleri ----------------
-     Kategori listeleme sayfalarında (ör. projeler/index.html) ve koleksiyon
-     sayfalarında geri linki artık sabit bir hedefe değil, tarayıcı geçmişine
-     gidiyor (history.back()) — proje DETAY sayfasındaki "kendi kategorisine
-     dön" davranışı (initProjectDetail içinde, ayrı) buna dahil değil, o zaten
-     doğru kategoriye gidiyor. Gerçek bir önceki sayfa yoksa (yeni sekme/
-     doğrudan link ile gelindiyse, document.referrer boş) tıklama normal
-     şekilde href'teki sabit yedek adrese gider — hiçbir zaman "hiçbir şey
-     olmaz" durumu kalmaz. */
-  function initHistoryBackLinks() {
-    var links = document.querySelectorAll('[data-back-history]');
-    for (var i = 0; i < links.length; i++) {
-      (function (a) {
-        a.addEventListener('click', function (e) {
-          if (document.referrer && window.history.length > 1) {
-            e.preventDefault();
-            window.history.back();
-          }
-          // document.referrer yoksa (doğrudan erişim) href'teki sabit yedek
-          // adrese normal şekilde gidilir — e.preventDefault() çağrılmadı.
-        });
-      })(links[i]);
-    }
-  }
+  /* ---------------- madde 1 (2026-12-10, 2. tur) ----------------
+     Eski initHistoryBackLinks()/[data-back-history] (history.back() ile geri
+     dönen geri linkleri) TAMAMEN KALDIRILDI — müşteri geri bildirimi:
+     Google'dan doğrudan bir listeleme sayfasına girilince history.back()
+     geçmişte sitenin dışına (ör. arama sonuçlarına) çıkıyordu. Artık tüm
+     listeleme/kategori/koleksiyon geri linkleri düz statik <a href="...">
+     (bkz. ilgili HTML dosyaları) — her zaman aynı sabit üst sayfaya gider,
+     hiçbir JS mekanizmasına ihtiyaç yok. */
 
   document.addEventListener('DOMContentLoaded', function () {
     initHeaderScroll();
     initMobileMenu();
     initActiveNav();
     initBreadcrumb();
-    initHistoryBackLinks();
     initHeroRing();
     initRingGridToggle();
     initCollectionHome();
