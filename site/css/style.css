@@ -1409,10 +1409,19 @@ body.menu-open { overflow: hidden; }
   .detail-subtitle { margin-top: 12px; font-size: 16px; }
 }
 
-.detail-gallery, .detail-process {
+.detail-gallery, .detail-design-process, .detail-process {
   margin-top: var(--section-gap);
 }
-@media (max-width: 1023px) { .detail-gallery, .detail-process { margin-top: var(--section-gap); } }
+@media (max-width: 1023px) { .detail-gallery, .detail-design-process, .detail-process { margin-top: var(--section-gap); } }
+
+/* Foto Paketi 1 (2026-12-11) — "Tasarım Süreci" alt başlıkları (ör. Kemer
+   Privé: Spa Katı / Gym Katı). Her grup kendi .gallery-grid'ine sahip;
+   grid'in kendi margin-top'u (--heading-gap) başlıkla ızgara arasını veriyor.
+   Boyut/font: sitenin mevcut h3 kuralı (24px / mobil 20px), yeni ölçü yok. */
+.design-group-title {
+  margin-top: var(--section-gap);
+}
+.design-process-wrap > .design-group-title:first-child { margin-top: var(--heading-gap); }
 
 /* ==========================================================================
    PROJE DETAY GALERİSİ (2026-12-08 müşteri revizyonu, madde 6) — eski 2

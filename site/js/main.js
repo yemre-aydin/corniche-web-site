@@ -1101,6 +1101,11 @@
         if (activeCat === 'tumu') return true;
         return p.category === activeCat;
       });
+      // Foto Paketi 1 (2026-12-11 müşteri talimatı) — kategori içinde önce
+      // uygulanmış projeler, sonra "Konsept Proje"ler. Array.prototype.sort
+      // modern tarayıcılarda stabil: veri dosyasındaki mevcut sıra korunur,
+      // sadece isConcept:true olanlar sona itilir.
+      list.sort(function (a, b) { return (a.isConcept ? 1 : 0) - (b.isConcept ? 1 : 0); });
       if (list.length === 0) {
         var empty = document.createElement('p');
         empty.textContent = activeCat === 'tumu'
@@ -1185,7 +1190,16 @@
     'İç Mimari Konsept Proje ve Uygulaması': 'Interior Concept Design and Delivery',
     'İç Mimari Konsept Proje': 'Concept Design',
     'Perde Uygulaması': 'Curtain Application',
-    'Renovasyon, İç Mimari Konsept Proje ve Uygulaması': 'Renovation, Interior Concept Design and Delivery'
+    'Renovasyon, İç Mimari Konsept Proje ve Uygulaması': 'Renovation, Interior Concept Design and Delivery',
+    // Foto Paketi 1 (2026-12-11) — Kemer Privé'nin yeni alt satırı.
+    'Sosyal Alanlar: Spa & Gym': 'Social Areas: Spa & Gym'
+  };
+  // Foto Paketi 1 (2026-12-11) — "Tasarım Süreci" bölümündeki alt başlık
+  // gruplarının (projects-data.js designProcess[].group) EN karşılıkları.
+  // Sözlükte olmayan bir grup çıkarsa EN'de TR metne düşülür.
+  var DESIGN_GROUP_EN = {
+    'Spa Katı': 'Spa Floor',
+    'Gym Katı': 'Gym Floor'
   };
   function qParam(name) {
     var m = new RegExp('[?&]' + name + '=([^&]+)').exec(window.location.search);
@@ -1350,33 +1364,82 @@
     var galleryPhotos = project.gallery.filter(function (g) {
       return g.src !== project.cover.src;
     });
+    // Foto Paketi 1 (2026-12-11) — galeri, Tasarım Süreci ve Süreç
+    // bölümlerinin üçü de bu tek yardımcıyı kullanıyor: her fotoğraf TEK
+    // lightboxImgs dizisine sırayla (kapak -> galeri -> tasarım süreci ->
+    // süreç) ekleniyor ve kendi küresel index'ini data-lightbox-idx olarak
+    // alıyor; lightbox'ta ileri/geri bölümler arasında kesintisiz geçiyor.
+    // label boşsa (mekân belli değil) alt metne sondaki ", " eklenmiyor.
+    function addPhoto(container, g, eager) {
+      lightboxImgs.push('../' + g.src);
+      var wrap = document.createElement('div');
+      wrap.className = 'gallery-photo';
+      var img = document.createElement('img');
+      img.src = '../' + g.src;
+      img.alt = 'Corniche İstanbul ' + project.name + ' projesi' + (g.label ? ', ' + g.label : '');
+      img.loading = eager ? 'eager' : 'lazy';
+      img.decoding = 'async';
+      img.setAttribute('data-lightbox-idx', lightboxImgs.length - 1);
+      wrap.appendChild(img);
+      container.appendChild(wrap);
+    }
+    function notCover(g) { return g.src !== project.cover.src; }
+
     if (galleryGrid && galleryPhotos.length) {
       galleryGrid.innerHTML = '';
       galleryPhotos.forEach(function (g, idx) {
-        lightboxImgs.push('../' + g.src);
-        var wrap = document.createElement('div');
-        wrap.className = 'gallery-photo';
-        var img = document.createElement('img');
-        img.src = '../' + g.src;
-        img.alt = 'Corniche İstanbul ' + project.name + ' projesi, ' + g.label;
-        img.loading = idx < 2 ? 'eager' : 'lazy';
-        img.setAttribute('data-lightbox-idx', idx + 1);
-        wrap.appendChild(img);
-        galleryGrid.appendChild(wrap);
+        addPhoto(galleryGrid, g, idx < 2);
       });
     }
 
-    // süreç / öncesi-sonrası
+    // Foto Paketi 1 (2026-12-11) — "Tasarım Süreci / Design Process":
+    // 3D render + sunum panoları (projects-data.js designProcess). Opsiyonel
+    // "group" alanı varsa (ör. Kemer Privé: Spa Katı / Gym Katı) her grup
+    // kendi <h3> alt başlığı + kendi ızgarasıyla çiziliyor. Sadece render'dan
+    // oluşan projelerde render'lar zaten gallery'de duruyor, designProcess
+    // yok -> bölüm gizleniyor. Kapak bu listedeyse (Kemer Privé: havuz)
+    // ikinci kez gösterilmiyor (galeriyle aynı kural).
+    var designWrap = root.querySelector('[data-f-design-process]');
+    if (designWrap) {
+      var designPhotos = (project.designProcess || []).filter(notCover);
+      if (!designPhotos.length) {
+        designWrap.closest('.detail-design-process').style.display = 'none';
+      } else {
+        designWrap.innerHTML = '';
+        var currentGroup = null, currentGrid = null;
+        designPhotos.forEach(function (g) {
+          var grp = g.group || '';
+          if (!currentGrid || grp !== currentGroup) {
+            currentGroup = grp;
+            if (grp) {
+              var h3 = document.createElement('h3');
+              h3.className = 'design-group-title';
+              h3.setAttribute('data-tr', grp);
+              h3.setAttribute('data-en', DESIGN_GROUP_EN[grp] || grp);
+              h3.textContent = grp;
+              designWrap.appendChild(h3);
+            }
+            currentGrid = document.createElement('div');
+            currentGrid.className = 'gallery-grid';
+            designWrap.appendChild(currentGrid);
+          }
+          addPhoto(currentGrid, g, false);
+        });
+      }
+    }
+
+    // süreç — Foto Paketi 1 (2026-12-11): artık sadece GERÇEK uygulama
+    // fotoğrafı (projects-data.js surecPhotos) varsa gösteriliyor. Eskiden
+    // yenileme dışındaki projelerde "[... eklenecek]" placeholder metni
+    // görünüyordu; veri yoksa bölüm artık her kategoride sessizce gizleniyor.
     var processWrap = root.querySelector('[data-f-process]');
     if (processWrap) {
-      if (project.category === 'yenileme') {
-        // Gerçek öncesi/sonrası fotoğrafı YOK (hiçbir Renovasyon projesinde) —
-        // boş gri kutu göstermek yerine bölümün TAMAMI gizleniyor (item 7).
-        // Fotoğraflar gelince: processWrap.closest('.detail-process').style.display
-        // satırı kaldırılıp eski innerHTML ataması geri konabilir.
+      var surecPhotos = (project.surecPhotos || []).filter(notCover);
+      if (!surecPhotos.length) {
         processWrap.closest('.detail-process').style.display = 'none';
       } else {
-        processWrap.innerHTML = '<p>[Şantiye / yapım aşaması fotoğrafları eklenecek]</p>';
+        processWrap.innerHTML = '';
+        surecPhotos.forEach(function (g) { addPhoto(processWrap, g, false); });
       }
     }
 
@@ -1415,9 +1478,13 @@
         curIdx = (i + lightboxImgs.length) % lightboxImgs.length;
         lbImg.src = lightboxImgs[curIdx];
       }
-      galleryGrid.addEventListener('click', function (e) {
+      // Foto Paketi 1 (2026-12-11) — galeri + Tasarım Süreci + Süreç
+      // ızgaralarının hepsi için tek delegasyon dinleyicisi (root üzerinde);
+      // sadece data-lightbox-idx taşıyan görseller lightbox açıyor (kapak
+      // aşağıda kendi dinleyicisiyle, "diğer projeler" kartları hiç açmıyor).
+      root.addEventListener('click', function (e) {
         var t = e.target;
-        if (t.tagName === 'IMG') {
+        if (t.tagName === 'IMG' && t.hasAttribute('data-lightbox-idx')) {
           show(parseInt(t.getAttribute('data-lightbox-idx'), 10));
           lightbox.classList.add('is-open');
         }
