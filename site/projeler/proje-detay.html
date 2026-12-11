@@ -195,16 +195,20 @@
     </section>
 
     <section class="detail-process">
-      <h2>Süreç</h2>
+      <h2 data-tr="Süreç" data-en="Process">Süreç</h2>
       <div class="process-grid" data-f-process></div>
     </section>
 
+    <!-- PAKET 2 madde 4 (2026-12-11 müşteri revizyonu) — buton artık
+         viewport'tan bağımsız HER ZAMAN İletişim sayfasına gidiyor (eskiden
+         mobilde WhatsApp'a gidiyordu, müşteri açıkça "WhatsApp'a değil" dedi) —
+         bkz. aşağıdaki script, data-desktop-cta'nın viewport kontrolü kaldırıldı. -->
     <div class="detail-cta">
-      <a class="btn-outline-dark" href="../iletisim/index.html" data-desktop-cta>PROJENİZİ KONUŞALIM</a>
+      <a class="btn-outline-dark" href="../iletisim/index.html" data-tr="PROJENİZİ KONUŞALIM" data-en="LET&apos;S TALK ABOUT YOUR PROJECT">PROJENİZİ KONUŞALIM</a>
     </div>
 
     <section class="detail-related">
-      <h2>Diğer Projeler</h2>
+      <h2 data-tr="Diğer Projeler" data-en="Other Projects">Diğer Projeler</h2>
       <div class="project-grid" data-f-related></div>
     </section>
 
@@ -273,25 +277,5 @@
 <script src="../js/categories-data.js"></script>
 <script src="../js/projects-data.js"></script>
 <script src="../js/main.js"></script>
-<script>
-  // mobilde buton WhatsApp'a gitsin (Bölüm 2 Madde 7.6), masaüstünde İletişim sayfasına (Bölüm 1 Madde 7.6)
-  (function () {
-    function applyCtaTarget() {
-      var btn = document.querySelector('[data-desktop-cta]');
-      if (!btn) return;
-      if (window.matchMedia('(max-width: 1023px)').matches) {
-        btn.setAttribute('href', 'https://wa.me/905452822609');
-        btn.setAttribute('target', '_blank');
-        btn.setAttribute('rel', 'noopener');
-      } else {
-        btn.setAttribute('href', '../iletisim/index.html');
-        btn.removeAttribute('target');
-        btn.removeAttribute('rel');
-      }
-    }
-    applyCtaTarget();
-    window.addEventListener('resize', applyCtaTarget);
-  })();
-</script>
 </body>
 </html>

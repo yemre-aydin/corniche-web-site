@@ -170,12 +170,27 @@
 <main>
   <div class="container page-head">
     <h1 data-grid-heading>Tüm Projeler</h1>
+    <!-- PAKET 2 madde 1 (2026-12-11 müşteri revizyonu) — kategori tanıtım
+         metni, başlığın altında (categories-data.js'teki introTr/introEn,
+         Çocuk Odaları sayfasındaki .child-rooms-intro ile aynı stil).
+         "Tüm Projeler" görünümünde (kategori yok) ve introTr'si olmayan
+         kategorilerde main.js boş bırakıp CSS (:empty) ile gizliyor. -->
+    <p class="cat-intro" data-grid-intro></p>
     <!-- Kategori filtre sekmeleri kaldırıldı (2026-11-15, Emel Hanım talimatı) —
          filtreleme artık sağdaki hamburger menüsünün Projeler alt menüsünden
          yapılıyor, aynı kategoriler iki yerde tekrar etmesin. ?kategori=X URL
          parametresiyle filtreleme main.js'te (initProjectGrid/categoryParam)
          aynen çalışıyor; kaldırılan sadece bu görünür sekme UI'ı. -->
     <div class="project-grid" data-project-grid></div>
+    <!-- PAKET 2 madde 2 (2026-12-11 müşteri revizyonu) — sadece Otel
+         Projeleri kategorisinde (main.js initProjectGrid içinde
+         active==='otel' kontrolüyle) görünür hâle getiriliyor, diğer
+         kategorilerde/Tüm Projeler'de hidden kalıyor. Liste müşterinin
+         kendi verdiği otel adları, uydurulmadı. -->
+    <section class="hotel-reflist" data-hotel-reflist hidden>
+      <h2 data-tr="Çalıştığımız Oteller" data-en="Hotels We Have Worked With">Çalıştığımız Oteller</h2>
+      <p data-tr="Çeşme Radisson Blu Otel · Abant Palace Otel · Abant Köşk Otel · İstanbul Days Hotel by Wyndham · Armada Hotel · Selectum Belek · Hotel Vranje" data-en="Çeşme Radisson Blu Otel · Abant Palace Otel · Abant Köşk Otel · İstanbul Days Hotel by Wyndham · Armada Hotel · Selectum Belek · Hotel Vranje">Çeşme Radisson Blu Otel · Abant Palace Otel · Abant Köşk Otel · İstanbul Days Hotel by Wyndham · Armada Hotel · Selectum Belek · Hotel Vranje</p>
+    </section>
     <!-- madde 1 (2026-12-10, 4. tur müşteri revizyonu) — geri linki başlığın
          ÜSTÜNDEN sayfanın EN ALTINA taşındı: header'daki breadcrumb (logonun
          yanında) zaten aynı kategori adını gösteriyordu, ikisi aynı metni

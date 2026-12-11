@@ -1063,6 +1063,8 @@
 
     var tabs = document.querySelector('.cat-tabs');
     var heading = document.querySelector('[data-grid-heading]');
+    var intro = document.querySelector('[data-grid-intro]');
+    var hotelReflist = document.querySelector('[data-hotel-reflist]');
     var projects = window.CORNICHE_PROJECTS;
     var categories = window.CORNICHE_CATEGORIES || [];
 
@@ -1070,6 +1072,27 @@
       if (id === 'tumu') return 'Tüm Projeler';
       var c = categories.filter(function (x) { return x.id === id; })[0];
       return c ? c.tr : id;
+    }
+
+    // PAKET 2 madde 1/2 (2026-12-11) — kategori tanıtım metni + otel referans
+    // listesi, aktif kategoriye göre. data-tr/data-en set edilip textContent
+    // TR'ye ayarlanıyor; initLangSwitch() DOMContentLoaded sırasında bu
+    // fonksiyondan SONRA çalışıp EN seçiliyse otomatik çeviriyor (main.js'teki
+    // yerleşik dil mekanizması, bkz. applyLang).
+    function updateCategoryExtras(id) {
+      var c = categories.filter(function (x) { return x.id === id; })[0];
+      if (intro) {
+        if (c && c.introTr) {
+          intro.setAttribute('data-tr', c.introTr);
+          intro.setAttribute('data-en', c.introEn || c.introTr);
+          intro.textContent = c.introTr;
+        } else {
+          intro.removeAttribute('data-tr');
+          intro.removeAttribute('data-en');
+          intro.textContent = '';
+        }
+      }
+      if (hotelReflist) hotelReflist.hidden = id !== 'otel';
     }
 
     function render(activeCat) {
@@ -1130,6 +1153,7 @@
 
     var active = categoryParam();
     if (heading) heading.textContent = catLabel(active);
+    updateCategoryExtras(active);
 
     if (tabs) {
       tabs.querySelectorAll('button').forEach(function (btn) {
@@ -1139,6 +1163,7 @@
           btn.classList.add('is-active');
           active = btn.getAttribute('data-cat');
           if (heading) heading.textContent = catLabel(active);
+          updateCategoryExtras(active);
           render(active);
           var url = new URL(window.location.href);
           url.searchParams.set('kategori', active);
@@ -1151,6 +1176,17 @@
   }
 
   /* ---------------- proje detay sayfası ---------------- */
+  // PAKET 2 madde 3 (2026-12-11 müşteri revizyonu) — proje alt satırlarının
+  // (subtitle) EN karşılıkları, müşterinin verdiği tek standart sözlük.
+  // projects-data.js'teki TÜM subtitle değerleri bu 4 ifadeden biri (artık
+  // Göcek Tekne Projesi de standardize edildi) — kapsanmayan bir ifade
+  // çıkarsa EN'de TR metne düşülüyor (aşağıda, sessizce).
+  var SUBTITLE_EN = {
+    'İç Mimari Konsept Proje ve Uygulaması': 'Interior Concept Design and Delivery',
+    'İç Mimari Konsept Proje': 'Concept Design',
+    'Perde Uygulaması': 'Curtain Application',
+    'Renovasyon, İç Mimari Konsept Proje ve Uygulaması': 'Renovation, Interior Concept Design and Delivery'
+  };
   function qParam(name) {
     var m = new RegExp('[?&]' + name + '=([^&]+)').exec(window.location.search);
     return m ? decodeURIComponent(m[1]) : null;
@@ -1183,7 +1219,17 @@
 
     if (catLabelEl) catLabelEl.textContent = catObj ? catObj.tr.toLocaleUpperCase('tr-TR') : '[Kategori]';
     if (titleEl) titleEl.textContent = project.name;
-    if (subtitleEl) subtitleEl.textContent = project.subtitle || '';
+    if (subtitleEl) {
+      var subTr = project.subtitle || '';
+      if (subTr) {
+        subtitleEl.setAttribute('data-tr', subTr);
+        subtitleEl.setAttribute('data-en', SUBTITLE_EN[subTr] || subTr);
+      } else {
+        subtitleEl.removeAttribute('data-tr');
+        subtitleEl.removeAttribute('data-en');
+      }
+      subtitleEl.textContent = subTr;
+    }
     if (cityEl) cityEl.textContent = project.city || '';
 
     // madde 8 (2026-12-08) — "Konsept Proje" etiketi, alt satır (subtitle)

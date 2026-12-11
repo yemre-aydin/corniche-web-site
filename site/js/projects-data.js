@@ -340,10 +340,10 @@
     "id": "fethiye-gocek-tekne",
     "slug": "fethiye-gocek-tekne",
     "name": "Göcek Tekne Projesi",
-    "sourceFolder": "PDF s.35 — 'Fethiye – Göcek Tekne, İç Mimari Konsept Tasarım ve Uygulama', PDF'teki semt adı geri eklendi",
+    "sourceFolder": "PDF s.35 — 'Fethiye – Göcek Tekne, İç Mimari Konsept Tasarım ve Uygulama', PDF'teki semt adı geri eklendi. subtitle PAKET 2 madde 3 (2026-12-11) ile diğer projelerle aynı standart ifadeye (İç Mimari Konsept Proje ve Uygulaması) güncellendi.",
     "category": "yat",
     "city": "Fethiye",
-    "subtitle": "İç Mimari Konsept Tasarım ve Uygulama",
+    "subtitle": "İç Mimari Konsept Proje ve Uygulaması",
     "cover": { "src": "assets/projeler-web/fethiye-gocek-tekne/01-ic-mekan.webp", "label": "İç mekân" },
     "gallery": [
       { "src": "assets/projeler-web/fethiye-gocek-tekne/01-ic-mekan.webp", "label": "İç mekân" },

@@ -2,13 +2,30 @@
    Yat & Marin teyit bekliyor (Corniche_Web_1_Bilgisayar.md Bölüm 14) —
    onay gelmezse bu kategori kaldırılıp kalan 5 tanesi 72° aralıkla dağıtılacak. */
 (function (global) {
+  // introTr/introEn (2026-12-11 müşteri revizyonu, PAKET 2 madde 1) — kategori
+  // sayfasında başlığın altına çıkan tanıtım metni, müşterinin kendi verdiği
+  // metin birebir (uydurulmadı). Yat & Marin'in metni de eklendi — sayfa/halka
+  // hâlâ gizli (bkz. ring-categories.js), ama metin ileride açılınca hazır
+  // olsun diye şimdiden girildi.
   var CATEGORIES = [
-    { id: 'otel',    tr: 'Otel Projeleri',    en: 'Hospitality',       slug: 'otel-projeleri',    angle: -90, w: 220, h: 146, isHotel: true,  labelPos: 'above' },
-    { id: 'villa',   tr: 'Villa',             en: 'Villa',             slug: 'villa',             angle: -30, w: 180, h: 120, isHotel: false, labelPos: 'above' },
-    { id: 'konut',   tr: 'Konut',             en: 'Residential',      slug: 'konut',             angle: 30,  w: 180, h: 120, isHotel: false, labelPos: 'below' },
-    { id: 'yat',     tr: 'Yat & Marin',       en: 'Yacht & Marine',    slug: 'yat-marin',         angle: 90,  w: 180, h: 120, isHotel: false, labelPos: 'below' },
-    { id: 'ticari',  tr: 'Ticari Mekânlar',   en: 'Commercial Spaces', slug: 'ticari-mekanlar',   angle: 150, w: 180, h: 120, isHotel: false, labelPos: 'below' },
-    { id: 'yenileme',tr: 'Renovasyon',        en: 'Renovation',        slug: 'yenileme',          angle: 210, w: 180, h: 120, isHotel: false, labelPos: 'above' }
+    { id: 'otel',    tr: 'Otel Projeleri',    en: 'Hospitality',       slug: 'otel-projeleri',    angle: -90, w: 220, h: 146, isHotel: true,  labelPos: 'above',
+      introTr: 'Bir otelde misafirin hatırladığı şey, mekânın ona hissettirdiğidir. Lobiden odaya kadar markanın karakterini taşıyan, yoğun kullanıma dayanıklı ve zamansız iç mekânlar tasarlıyor, uyguluyoruz.',
+      introEn: "What guests remember about a hotel is how it made them feel. We design and deliver interiors that carry the character of the brand from lobby to room: timeless, and built for intensive use." },
+    { id: 'villa',   tr: 'Villa',             en: 'Villa',             slug: 'villa',             angle: -30, w: 180, h: 120, isHotel: false, labelPos: 'above',
+      introTr: 'Villa projelerinde mimariyle iç mekânı tek bir bütün olarak ele alıyoruz. Geniş hacimleri sıcak, dengeli ve ailenin yaşam ritmine uygun alanlara dönüştürüyoruz.',
+      introEn: 'In villa projects, we treat architecture and interior as one whole, turning generous volumes into warm, balanced spaces shaped around the family\'s way of life.' },
+    { id: 'konut',   tr: 'Konut',             en: 'Residential',      slug: 'konut',             angle: 30,  w: 180, h: 120, isHotel: false, labelPos: 'below',
+      introTr: 'Bir ev, sahibini anlatmalı. Dairelerden yalı dairelerine kadar her konut projesinde ışığı, manzarayı ve günlük yaşamı merkeze alan, size ait hissettiren iç mekânlar kurguluyoruz.',
+      introEn: 'A home should tell the story of the people who live in it. From apartments to waterfront residences, we create interiors built around light, view and everyday life: spaces that feel like yours.' },
+    { id: 'yat',     tr: 'Yat & Marin',       en: 'Yacht & Marine',    slug: 'yat-marin',         angle: 90,  w: 180, h: 120, isHotel: false, labelPos: 'below',
+      introTr: 'Denizde yaşam, karada olduğu kadar özen ister. Yat iç mekânları için perde, jaluzi, döşeme ve tekstil uygulamalarının yanında, Corniche Mare koleksiyonumuzla nevresimden sofraya kadar denize özel çözümler sunuyoruz.',
+      introEn: 'Life at sea deserves the same care as life on land. Alongside curtains, blinds, upholstery and textiles for yacht interiors, our Corniche Mare collection offers sea-ready pieces from bed linen to tableware.' },
+    { id: 'ticari',  tr: 'Ticari Mekânlar',   en: 'Commercial Spaces', slug: 'ticari-mekanlar',   angle: 150, w: 180, h: 120, isHotel: false, labelPos: 'below',
+      introTr: 'Ofis ve ticari mekânlarda iç mimari, markanın ilk izlenimidir. Çalışanlar için verimli, ziyaretçiler için akılda kalıcı, kurum kimliğini yansıtan mekânlar tasarlıyoruz.',
+      introEn: "In offices and commercial spaces, the interior is a brand's first impression. We design spaces that work for the people inside them, stay with visitors, and reflect the identity of the company." },
+    { id: 'yenileme',tr: 'Renovasyon',        en: 'Renovation',        slug: 'yenileme',          angle: 210, w: 180, h: 120, isHotel: false, labelPos: 'above',
+      introTr: 'Var olan bir mekânın ruhunu koruyarak onu bugünün yaşamına uyarlıyoruz. Tarihi yapılardan yıllanmış dairelere kadar, mekânın hikâyesine saygı duyan yenileme projeleri.',
+      introEn: 'We adapt existing spaces to today\'s life while keeping their spirit. From historic buildings to long-loved apartments, renovations that respect the story of the space.' }
   ];
 
   global.CORNICHE_CATEGORIES = CATEGORIES;
