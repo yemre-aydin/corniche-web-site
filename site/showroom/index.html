@@ -172,22 +172,30 @@
 <main>
   <div class="container page-head">
     <h1>Showroom</h1>
+    <!-- PAKET 4 madde 2 (2026-12-11 müşteri revizyonu) — giriş metni
+         müşterinin kendi verdiği metin birebir. -->
+    <p class="page-intro" data-tr="Corniche İstanbul showroom'u, bir mekânı tamamlayan her şeyi tek bir yerde görebileceğiniz, dokunabileceğiniz ve deneyebileceğiniz bir alan. Kumaşları elinizde hissetmek, ışığın renklere etkisini görmek ve ekibimizle projenizi konuşmak için sizi Levent'e bekliyoruz." data-en="The Corniche Istanbul showroom is a place to see, touch and try everything that completes a space. Come to Levent to feel the fabrics in your hands, see how light changes colour, and talk through your project with our team.">Corniche İstanbul showroom'u, bir mekânı tamamlayan her şeyi tek bir yerde görebileceğiniz, dokunabileceğiniz ve deneyebileceğiniz bir alan. Kumaşları elinizde hissetmek, ışığın renklere etkisini görmek ve ekibimizle projenizi konuşmak için sizi Levent'e bekliyoruz.</p>
     <div class="showroom-hero">
       <div class="img-ph" role="img" aria-label="Corniche İstanbul showroom fotoğrafı (yakında)"><span>Showroom</span></div>
     </div>
     <div class="showroom-info">
       <div class="showroom-address">
         <p><strong>Levent Mah. Ebulula Mardin Cad. No:99, Beşiktaş/İstanbul 34330</strong></p>
-        <p>Hafta içi 09:00–19:00</p>
-        <p>Cumartesi 09:00–18:30</p>
-        <p>Pazar kapalı</p>
+        <p data-tr="Hafta içi 09:00–19:00" data-en="Weekdays 09:00–19:00">Hafta içi 09:00–19:00</p>
+        <p data-tr="Cumartesi 09:00–18:30" data-en="Saturday 09:00–18:30">Cumartesi 09:00–18:30</p>
+        <p data-tr="Pazar kapalı" data-en="Closed on Sundays">Pazar kapalı</p>
       </div>
       <iframe src="https://www.google.com/maps?q=Levent+Mah.+Ebulula+Mardin+Cad.+No:99+Be%C5%9Fikta%C5%9F+%C4%B0stanbul&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Corniche İstanbul konum haritası"></iframe>
     </div>
-    <!-- "Yol tarifi al": Google Maps arama URL'i, API anahtarı gerektirmiyor
-         (item 15). Haritanın ALTINDA, iki sütunu da kapsayan tam genişlikte. -->
+    <!-- "Yol Tarifi Al": GEÇİCİ OLARAK hâlâ adres aramalı Google Maps URL'i
+         kullanıyor — müşteri gerçek Google İşletme Profili (Google Business
+         Profile) linkini/paylaşım adresini henüz vermedi, uydurulmadı; link
+         geldiğinde buraya ve showroom-directions'taki href'e eklenecek.
+         "Randevu Alın" İletişim sayfasına gidiyor (müşteri talimatı: WhatsApp'a
+         değil). Haritanın ALTINDA, iki sütunu da kapsayan tam genişlikte. -->
     <div class="showroom-directions">
-      <a class="btn-outline-dark" href="https://www.google.com/maps/search/?api=1&query=Levent+Mah.+Ebulula+Mardin+Cad.+No:99+Be%C5%9Fikta%C5%9F+%C4%B0stanbul+34330" target="_blank" rel="noopener">Yol tarifi al</a>
+      <a class="btn-outline-dark" href="https://www.google.com/maps/search/?api=1&query=Levent+Mah.+Ebulula+Mardin+Cad.+No:99+Be%C5%9Fikta%C5%9F+%C4%B0stanbul+34330" target="_blank" rel="noopener" data-tr="Yol Tarifi Al" data-en="Get Directions">Yol Tarifi Al</a>
+      <a class="btn-outline-dark" href="../iletisim/index.html" data-tr="Randevu Alın" data-en="Book an Appointment">Randevu Alın</a>
     </div>
   </div>
 </main>

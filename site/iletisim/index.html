@@ -172,6 +172,9 @@
 <main>
   <div class="container page-head">
     <h1>İletişim</h1>
+    <!-- PAKET 4 madde 3 (2026-12-11 müşteri revizyonu) — giriş metni
+         müşterinin kendi verdiği metin birebir. -->
+    <p class="page-intro" data-tr="Projenizi dinlemek isteriz. Bize yazın, arayın ya da showroom'umuza uğrayın." data-en="We'd love to hear about your project. Write to us, call us, or visit our showroom.">Projenizi dinlemek isteriz. Bize yazın, arayın ya da showroom'umuza uğrayın.</p>
 
     <div class="contact-grid">
       <div class="contact-col">
@@ -205,28 +208,42 @@
       </div>
 
       <div class="contact-col">
+        <!-- PAKET 4 madde 3 (2026-12-11 müşteri revizyonu) — form alanları
+             müşterinin verdiği liste/sıra ile güncellendi, "Proje Türü" alanı
+             yeni eklendi. KVKK onay kutusu müşteri talimatıyla KALDIRILDI
+             ("avukat onayından sonra eklenecek, şimdilik koyma") — avukat
+             onayı gelince form-kvkk bloğu geri eklenecek. Form hâlâ gerçek
+             gönderim yapmıyor (main.js initContactForm), sadece görünüm. -->
         <form class="contact-form" data-contact-form novalidate>
           <div class="form-field">
-            <label for="f-name">Ad Soyad</label>
+            <label for="f-name" data-tr="Adınız Soyadınız" data-en="Full Name">Adınız Soyadınız</label>
             <input type="text" id="f-name" name="name" required>
           </div>
           <div class="form-field">
-            <label for="f-phone">Telefon</label>
+            <label for="f-phone" data-tr="Telefon" data-en="Phone">Telefon</label>
             <input type="tel" id="f-phone" name="phone" required>
           </div>
           <div class="form-field">
-            <label for="f-email">E-posta</label>
+            <label for="f-email" data-tr="E-posta" data-en="Email">E-posta</label>
             <input type="email" id="f-email" name="email" required>
           </div>
           <div class="form-field">
-            <label for="f-message">Mesaj</label>
+            <label for="f-type" data-tr="Proje Türü" data-en="Project Type">Proje Türü</label>
+            <select id="f-type" name="project_type" required>
+              <option value="" disabled selected hidden></option>
+              <option value="konut" data-tr="Konut" data-en="Residential">Konut</option>
+              <option value="villa" data-tr="Villa" data-en="Villa">Villa</option>
+              <option value="otel" data-tr="Otel" data-en="Hotel">Otel</option>
+              <option value="ticari" data-tr="Ticari" data-en="Commercial">Ticari</option>
+              <option value="yat" data-tr="Yat" data-en="Yacht">Yat</option>
+              <option value="diger" data-tr="Diğer" data-en="Other">Diğer</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="f-message" data-tr="Mesajınız" data-en="Your Message">Mesajınız</label>
             <textarea id="f-message" name="message" rows="4" required></textarea>
           </div>
-          <label class="form-kvkk">
-            <input type="checkbox" required>
-            <span><a href="#kvkk">KVKK Aydınlatma Metni'ni</a> okudum, onaylıyorum.</span>
-          </label>
-          <button type="submit" class="btn-outline-contact">GÖNDER</button>
+          <button type="submit" class="btn-outline-contact" data-tr="GÖNDER" data-en="SEND">GÖNDER</button>
         </form>
       </div>
     </div>

@@ -1204,6 +1204,17 @@ body.menu-open { overflow: hidden; }
 .cat-intro:empty { display: none; }
 .cat-intro + .project-grid { margin-top: 24px; }
 
+/* PAKET 4 (2026-12-11) — Hizmetlerimiz/Showroom/İletişim başlık altı giriş
+   metni, .cat-intro ile aynı stil, genel/paylaşılan isimle. */
+.page-intro {
+  margin-top: var(--heading-gap);
+  max-width: 640px;
+  color: var(--acikgri);
+}
+.page-intro + .services-list,
+.page-intro + .showroom-hero,
+.page-intro + .contact-grid { margin-top: calc(var(--section-gap) / 2); }
+
 /* PAKET 2 madde 2 (2026-12-11) — otel referans listesi, sadece Otel
    Projeleri kategorisinde main.js'teki [hidden] kontrolüyle görünür. */
 .hotel-reflist { margin-top: var(--section-gap); max-width: 640px; }
@@ -1925,8 +1936,10 @@ body.menu-open { overflow: hidden; }
   .showroom-info { grid-template-columns: 1fr; margin-top: var(--section-gap); }
   .showroom-info iframe { height: 280px; }
 }
-/* "Yol tarifi al" (item 15) — haritanın altında, tam genişlik, ortalı. */
-.showroom-directions { margin-top: 24px; display: flex; justify-content: center; }
+/* "Yol Tarifi Al" (item 15) — haritanın altında, tam genişlik, ortalı.
+   PAKET 4 madde 2 (2026-12-11) — "Randevu Alın" butonu eklendi, ikisi yan
+   yana (mobilde alt alta, gap aynı kalıyor). */
+.showroom-directions { margin-top: 24px; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
 
 /* ==========================================================================
    İLETİŞİM
@@ -1972,6 +1985,7 @@ body.menu-open { overflow: hidden; }
   color: var(--acikgri);
 }
 .form-field input,
+.form-field select,
 .form-field textarea {
   background: transparent;
   border: none;
@@ -1980,9 +1994,11 @@ body.menu-open { overflow: hidden; }
   font-size: 16px;
   color: var(--yazi);
   padding: 0;
+  font-family: inherit;
 }
+.form-field select { appearance: none; -webkit-appearance: none; border-radius: 0; }
 .form-field textarea { height: auto; min-height: 96px; padding-top: 8px; border: 1px solid var(--gumus); }
-.form-field input:focus, .form-field textarea:focus { border-color: var(--gumus); outline: none; }
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: var(--gumus); outline: none; }
 
 .form-kvkk { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; }
 .form-kvkk input { width: 20px; height: 20px; flex: none; margin-top: 2px; }

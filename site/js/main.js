@@ -1660,14 +1660,15 @@
   function initContactForm() {
     var form = document.querySelector('[data-contact-form]');
     if (!form) return;
+    // PAKET 4 madde 3 (2026-12-11 müşteri revizyonu) — KVKK onay kutusu
+    // kaldırıldığı için o kontrol de kaldırıldı. Gönderim sonrası mesaj artık
+    // müşterinin verdiği tek standart ifade, dil anahtarına göre TR/EN
+    // (getLang() aynı dosyada yukarıda tanımlı). Form hâlâ gerçek bir
+    // sunucuya göndermiyor (müşteri talimatı: "sadece görünüm").
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var kvkk = form.querySelector('input[type="checkbox"]');
-      if (kvkk && !kvkk.checked) {
-        alert('Devam etmek için KVKK Aydınlatma Metni onayı gerekiyor.');
-        return;
-      }
-      alert('Mesajınız alındı. En kısa sürede dönüş yapacağız.\n\n(Not: form gönderimi şu an bir sunucuya bağlı değil — backend/CRM entegrasyonu sonraki aşamada eklenecek.)');
+      var isEn = getLang() === 'en';
+      alert(isEn ? "Thank you. We'll get back to you shortly." : 'Teşekkür ederiz. En kısa sürede size dönüş yapacağız.');
       form.reset();
     });
   }
