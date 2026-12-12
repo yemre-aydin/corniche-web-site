@@ -23,12 +23,21 @@
     "id": "aydinlatma",
     "tr": "Aydınlatma",
     "slug": "aydinlatma",
-    /* 2026-12-08 — aynı sorun: 4 fotoğrafın hepsi mekân/showroom fotoğrafı
-       (02/03/04 ayrıca birebir AYNI fotoğrafın tekrarı — ek bir veri hatası,
-       bu nedenle "Uygulamalarımızdan"a taşırken tekrar eden kopya KULLANILMADI,
-       sadece 2 benzersiz görsel — 01 ve 02 — alındı). hasPhotos false. */
-    "hasPhotos": false,
-    "products": []
+    /* Foto Paketi 2 — Aydınlatma (2026-12-12): gerçek kapak fotoğrafı geldi
+       (00_KAPAK_avize-mekanda-065.jpg). hasPhotos:true + TEK kayıt — bu SADECE
+       initCollectionHome()'un Koleksiyon ana sayfasındaki (koleksiyon/index.html)
+       "Aydınlatma" kart kapağını doldurması için kullanılıyor. aydinlatma.html'in
+       KENDİ ızgarası (265 görsel, filtre/sayfalama) bu dizeden değil, ayrı
+       js/aydinlatma-data.js (CORNICHE_AYDINLATMA) dosyasından besleniyor —
+       initProductGrid() aydinlatma için artık çağrılmıyor (bkz. aydinlatma.html,
+       eski data-product-grid="aydinlatma" hook'u kaldırıldı). */
+    "hasPhotos": true,
+    "products": [
+      {
+        "id": "aydinlatma-kapak",
+        "src": "assets/koleksiyon-web/aydinlatma/avize-mekanda-065.webp"
+      }
+    ]
   },
   {
     "id": "tekstil",

@@ -170,37 +170,43 @@
 </div>
 
 <main>
+  <!-- Foto Paketi 2 — Aydınlatma (2026-12-12, OKU_BENI.txt madde 1): "Üstte
+       kapak görseli + mevcut Aydınlatma giriş metni." Kapak src'si hardcode
+       edilmedi, main.js (initAydinlatmaGrid) js/aydinlatma-data.js'teki
+       kapak alanından dolduruyor — boşsa bölüm gizli kalır. -->
+  <div class="container">
+    <div class="aydinlatma-hero" data-aydinlatma-hero></div>
+  </div>
   <div class="container page-head">
     <h1>Aydınlatma</h1>
     <p class="product-intro">[Aydınlatma koleksiyonu açıklaması — 2-3 cümlelik metin eklenecek]</p>
     </div>
 
-    <!-- "Uygulamalarımızdan": gerçek mekânda çekilmiş fotoğraflar, koyu
-         zemin — hangi projedeki hangi fotoğrafın bu koleksiyon kategorisine
-         ait ürünü içerdiği doğrulanmış veri DEĞİL, bu yüzden sahte bir
-         eşleştirme yapılmadı; bölüm şimdilik placeholder ile bırakıldı
-         (item 16). Gerçek fotoğraflar/eşleştirme geldiğinde data-f-gallery
-         benzeri bir hook eklenip main.js'ten doldurulabilir. -->
-    <!-- madde 4 (2026-12-08) — eski "Koleksiyon" bölümünde duran 4 fotoğraf
-         mekân/showroom fotoğrafıydı (ürün değil); 3'ü (02/03/04) ayrıca
-         birebir AYNI görselin tekrarıydı (veri hatası) — sadece 2 benzersiz
-         görsel buraya taşındı, kopya kullanılmadı. -->
-    <div class="container collection-app-section">
-      <h2>Uygulamalarımızdan</h2>
-      <div class="gallery-grid">
-        <div class="gallery-photo"><img src="../assets/koleksiyon-web/aydinlatma/01.webp" alt="Corniche İstanbul showroom, aydınlatma uygulaması" loading="lazy"></div>
-        <div class="gallery-photo"><img src="../assets/koleksiyon-web/aydinlatma/02.webp" alt="Corniche İstanbul showroom, aydınlatma uygulaması" loading="lazy"></div>
-      </div>
-    </div>
-
+    <!-- Foto Paketi 2 — Aydınlatma (2026-12-12 müşteri talimatı, OKU_BENI.txt):
+         Eski "Uygulamalarımızdan" bölümü (başlık + 2 placeholder/showroom
+         fotoğrafı) TAMAMEN KALDIRILDI — müşteri talimatı: "Uygulamalarımızdan"
+         ifadesi artık hiçbir yerde kullanılmayacak, çünkü mekân görsellerinin
+         bir kısmı tedarikçi/marka fotoğrafı (kendi uygulamamız değil). Yerine
+         aşağıdaki dinamik ızgara geldi: ürün kartları + aralarına giren
+         "Mekânda" kartları (main.js initAydinlatmaGrid, veri: aydinlatma-data.js). -->
     <div class="container collection-koleksiyon-section">
-      <h2>Koleksiyon</h2>
-      <div class="product-grid" data-product-grid="aydinlatma"></div>
+      <div class="aydinlatma-filters" data-aydinlatma-filters>
+        <button type="button" data-tur="tumu" data-tr="Tümü" data-en="All" class="is-active">Tümü</button>
+        <button type="button" data-tur="avize" data-tr="Avize" data-en="Chandeliers">Avize</button>
+        <button type="button" data-tur="sarkit" data-tr="Sarkıt" data-en="Pendants">Sarkıt</button>
+        <button type="button" data-tur="plafonyer" data-tr="Plafonyer" data-en="Ceiling Lights">Plafonyer</button>
+        <button type="button" data-tur="aplik" data-tr="Aplik" data-en="Wall Lights">Aplik</button>
+      </div>
+      <div class="aydinlatma-grid" data-aydinlatma-grid></div>
+      <div class="aydinlatma-more-wrap">
+        <button type="button" class="btn-outline-dark" data-aydinlatma-more data-tr="Daha fazla göster" data-en="Show more">Daha fazla göster</button>
+      </div>
     </div>
 
     <div class="container">
       <div class="collection-cta">
-        <a class="btn-outline-dark" href="../iletisim/index.html">Showroom'da İnceleyin</a>
+        <a class="btn-outline-dark" data-tr="Showroom'da İnceleyin" data-en="Visit Our Showroom" href="../showroom/index.html">Showroom'da İnceleyin</a>
+        <a class="btn-outline-dark" data-tr="Katalog Talep Edin" data-en="Request a Catalogue" href="../iletisim/index.html">Katalog Talep Edin</a>
       </div>
       <!-- madde 1 (2026-12-10, 4. tur müşteri revizyonu) — geri linki
            başlığın ÜSTÜNDEN sayfanın EN ALTINA taşındı: header'daki
@@ -208,6 +214,13 @@
            ediyordu. Hedef/metin DEĞİŞMEDİ. -->
       <a class="detail-back" data-tr="← Koleksiyon" data-en="← Collection" href="index.html">← Koleksiyon</a>
     </div>
+
+<div class="lightbox" aria-hidden="true">
+  <button class="lightbox-close" aria-label="Kapat">×</button>
+  <button class="lightbox-nav lightbox-prev" aria-label="Önceki">‹</button>
+  <img src="" alt="">
+  <button class="lightbox-nav lightbox-next" aria-label="Sonraki">›</button>
+</div>
 </main>
 
 <footer class="site-footer">
@@ -254,6 +267,7 @@
 </a>
 
 <script src="../js/products-data.js"></script>
+<script src="../js/aydinlatma-data.js"></script>
 <script src="../js/main.js"></script>
 </body>
 </html>

@@ -1670,7 +1670,143 @@ body.menu-open { overflow: hidden; }
 }
 .product-photo-inner img { width: 100%; height: 100%; object-fit: contain; }
 
-.collection-cta { margin-top: var(--section-gap); display: flex; justify-content: center; }
+/* madde 7 (Foto Paketi 2 — Aydınlatma, 2026-12-12) — tek CTA yerine iki buton
+   ("Showroom'da İnceleyin" + "Katalog Talep Edin"), yan yana + aralarında
+   boşluk. Mobilde (.btn-outline-dark zaten width:100% alıyor) alt alta. */
+.collection-cta { margin-top: var(--section-gap); display: flex; justify-content: center; gap: 24px; }
+@media (max-width: 1023px) {
+  .collection-cta { flex-direction: column; gap: 12px; }
+}
+
+/* ==========================================================================
+   KOLEKSİYON — İlham şeridi (koleksiyon/index.html, Foto Paketi 2, 2026-12-12)
+   Kategori kartlarının üstünde yatay kayan 10 görsellik şerit. Harici
+   kütüphane yok — overflow-x:auto + scroll-snap, touch scroll native. */
+.inspiration-section { margin-top: var(--title-gap); }
+.inspiration-section h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  margin: 0 0 var(--heading-gap);
+}
+.inspiration-strip {
+  display: flex;
+  gap: var(--photo-gap);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+.inspiration-strip::-webkit-scrollbar { display: none; }
+.inspiration-item {
+  flex: 0 0 auto;
+  width: 260px;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  scroll-snap-align: start;
+  background: var(--zemin);
+}
+.inspiration-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 300ms ease;
+}
+.inspiration-item:hover img { transform: scale(1.04); }
+@media (max-width: 1023px) {
+  .inspiration-item { width: 200px; }
+}
+
+/* ==========================================================================
+   AYDINLATMA — filtrelenebilir / sayfalanabilir ızgara (Foto Paketi 2,
+   2026-12-12 müşteri talimatı, OKU_BENI.txt). Ürün kartları .product-card/
+   .product-photo/.product-photo-inner ile AYNI görünümü kullanıyor (JS'den
+   class adı aynen veriliyor); burada sadece filtre düğmeleri, ızgara sütun
+   kuralı, "Mekânda" kartı (2 sütun, koyu zemin) ve "Daha fazla göster"
+   butonu için yeni stiller var. */
+.aydinlatma-filters {
+  margin-top: var(--heading-gap);
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+.aydinlatma-filters button {
+  font-family: 'Jost', sans-serif;
+  font-size: 14px;
+  color: var(--yazi);
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid transparent;
+}
+.aydinlatma-filters button.is-active { color: var(--beyaz); border-color: var(--gumus); }
+@media (max-width: 1023px) {
+  .aydinlatma-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 20px;
+    scrollbar-width: none;
+  }
+  .aydinlatma-filters::-webkit-scrollbar { display: none; }
+  .aydinlatma-filters button { font-size: 15px; white-space: nowrap; }
+}
+
+.aydinlatma-grid {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--photo-gap);
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .aydinlatma-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 767px) {
+  .aydinlatma-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Aydınlatma sayfası üst kapağı (OKU_BENI madde 1) — .detail-hero ile aynı
+   mantık (kırpmasız, object-fit:contain, max 70vh), sayfanın en üstünde. */
+.aydinlatma-hero {
+  margin: 16px auto 0;
+  max-width: 1100px;
+  width: fit-content;
+  max-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--zemin);
+}
+.aydinlatma-hero img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+}
+@media (max-width: 1023px) {
+  .aydinlatma-hero { margin-top: 12px; max-width: 100%; }
+}
+
+/* "Mekânda" kartı — tedarikçi/marka fotoğrafı da olabileceği için başlık/
+   etiket yok (OKU_BENI madde 6/ÖNEMLİ). 2 sütun genişliği; mobilde 2-sütunlu
+   ızgarada zaten tam satırı dolduruyor (ek media query gerekmedi). */
+.aydinlatma-mekanda-card {
+  grid-column: span 2;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  background: #171717;
+}
+.aydinlatma-mekanda-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 300ms ease;
+}
+.aydinlatma-mekanda-card:hover img { transform: scale(1.03); }
+
+.aydinlatma-more-wrap {
+  margin-top: var(--section-gap);
+  display: flex;
+  justify-content: center;
+}
+.aydinlatma-more-wrap[hidden] { display: none; }
 
 /* ==========================================================================
    HAKKIMIZDA

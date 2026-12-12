@@ -68,6 +68,12 @@
     { id: 'commercial',  tr: 'Ticari Mekânlar',   en: 'Commercial Spaces', img: 'assets/projeler-web/berkozan/02-toplanti-odasi.webp',   link: 'projeler/index.html?kategori=ticari',  w: 180, h: 120 },
     { id: 'kids-rooms',  tr: 'Çocuk Odaları',     en: "Kids' Rooms",       img: 'assets/cocuk-odalari/maya/01-concept.webp',             link: 'projeler/cocuk-odalari.html',          w: 180, h: 120 },
     { id: 'bespoke',     tr: 'Özel Mobilya',      en: 'Bespoke Furniture', img: 'assets/koleksiyon-web/mobilya/01.webp',                 link: 'koleksiyon/mobilya.html',              w: 180, h: 120 },
+    /* Foto Paketi 2 — Aydınlatma (2026-12-12 müşteri talimatı, OKU_BENI.txt):
+       halkaya yeni bir Aydınlatma kartı eklendi — kapak görseli 00_KAPAK_
+       dosyasının kendisi (bkz. aydinlatma-data.js kapak alanı). Daha önce bu
+       kategori hiç halkada yoktu (Tekstil/Sanat gibi fotoğraf gelene kadar
+       beklemiyordu, sadece hiç eklenmemişti). */
+    { id: 'lighting',    tr: 'Aydınlatma',        en: 'Lighting',          img: 'assets/koleksiyon-web/aydinlatma/avize-mekanda-065.webp', link: 'koleksiyon/aydinlatma.html',           w: 180, h: 120 },
     /* Tekstil ve Sanat geçici olarak halka + ızgara görünümünden kaldırıldı
        (madde 5, 2026-12-11 müşteri revizyonu) — img:null olduğu için gri boş
        kutu görünüyordu (Yat & Marin'in yukarıdaki aynı sebeple gizlenmesiyle

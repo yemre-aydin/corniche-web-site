@@ -1597,6 +1597,181 @@
     });
   }
 
+  /* ---------------- Aydınlatma ızgarası (Foto Paketi 2, 2026-12-12) ----------------
+     koleksiyon/aydinlatma.html'e özel: generic initProductGrid()'in dışında
+     tutuldu (müşteri talimatı, OKU_BENI.txt) çünkü bu kategori filtre +
+     "Mekânda" ara-kart (8 ürün sonrası 2 sütunluk koyu kart) + sayfalama
+     ("Daha fazla göster") + kendi lightbox'ı istiyor; generic sistemde bunların
+     hiçbiri yok. Veri: js/aydinlatma-data.js (window.CORNICHE_AYDINLATMA).
+     Lightbox deseni initProjectDetail()'daki statik .lightbox + nav/close/
+     escape/swipe kopyalanarak alındı (site'de bu desen ortak yardımcıya
+     çıkarılmıyor, her sayfa kendi kopyasını tutuyor). */
+  function initAydinlatmaGrid() {
+    var gridEl = document.querySelector('[data-aydinlatma-grid]');
+    var data = window.CORNICHE_AYDINLATMA;
+    if (!gridEl || !data) return;
+
+    var PAGE_SIZE = 24;
+    var GROUP_SIZE = 8;
+    var TUR_SLUG = { 'Avize': 'avize', 'Sarkıt': 'sarkit', 'Plafonyer': 'plafonyer', 'Aplik': 'aplik' };
+
+    // Üst kapak (OKU_BENI madde 1) — "00_KAPAK_" dosyası, sahte veri değil.
+    var heroEl = document.querySelector('[data-aydinlatma-hero]');
+    if (heroEl && data.kapak) {
+      heroEl.innerHTML = '<img src="../' + data.kapak.src + '" alt="' + data.kapak.turTr + ' Aydınlatma – Corniche İstanbul" loading="eager" fetchpriority="high">';
+    } else if (heroEl) {
+      heroEl.style.display = 'none';
+    }
+
+    var filtersWrap = document.querySelector('[data-aydinlatma-filters]');
+    var moreWrap = document.querySelector('.aydinlatma-more-wrap');
+    var moreBtn = document.querySelector('[data-aydinlatma-more]');
+    var lightbox = document.querySelector('.lightbox');
+    var lbImg = lightbox ? lightbox.querySelector('img') : null;
+
+    var activeFilter = 'tumu';
+    var cards = [];        // { type: 'urun'|'mekanda', item: {...} } — liste.csv sırası korunur
+    var lightboxImgs = []; // cards ile paralel, aynı sırada
+    var visibleCount = 0;
+    var curIdx = 0;
+
+    function buildCards() {
+      var filtered = data.items.filter(function (it) {
+        if (activeFilter === 'tumu') return true;
+        return TUR_SLUG[it.turTr] === activeFilter;
+      });
+      var urunList = filtered.filter(function (it) { return it.tip === 'urun'; });
+      var mekandaList = filtered.filter(function (it) { return it.tip === 'mekanda'; });
+
+      var list = [];
+      if (urunList.length === 0 && mekandaList.length > 0) {
+        // Aplik özel durumu: hiç "ürün" yok -> ızgara direkt mekânda
+        // görselleriyle, art arda başlar (ayrı başlık/bölüm yok).
+        mekandaList.forEach(function (m) { list.push({ type: 'mekanda', item: m }); });
+      } else {
+        var mPos = 0;
+        urunList.forEach(function (u, idx) {
+          list.push({ type: 'urun', item: u });
+          if ((idx + 1) % GROUP_SIZE === 0 && mPos < mekandaList.length) {
+            list.push({ type: 'mekanda', item: mekandaList[mPos] });
+            mPos++;
+          }
+        });
+      }
+      cards = list;
+      lightboxImgs = cards.map(function (c) { return '../' + c.item.src; });
+    }
+
+    function makeCardEl(card, globalIdx) {
+      var isUrun = card.type === 'urun';
+      var el = document.createElement('article');
+      el.className = isUrun ? 'product-card' : 'aydinlatma-mekanda-card';
+      var img = document.createElement('img');
+      img.src = '../' + card.item.src;
+      // madde 6 (OKU_BENI) — görsel altına yazı yok, alt metin tek format:
+      // "[Tür] Aydınlatma – Corniche İstanbul", ürün/mekânda ayrımı yapılmıyor.
+      img.alt = card.item.turTr + ' Aydınlatma – Corniche İstanbul';
+      img.loading = 'lazy';
+      img.setAttribute('data-lightbox-idx', globalIdx);
+      if (isUrun) {
+        var photo = document.createElement('div');
+        photo.className = 'product-photo ratio-1-1';
+        var inner = document.createElement('div');
+        inner.className = 'product-photo-inner';
+        inner.appendChild(img);
+        photo.appendChild(inner);
+        el.appendChild(photo);
+      } else {
+        el.appendChild(img);
+      }
+      return el;
+    }
+
+    function renderVisible() {
+      gridEl.innerHTML = '';
+      var upto = Math.min(visibleCount, cards.length);
+      for (var i = 0; i < upto; i++) {
+        gridEl.appendChild(makeCardEl(cards[i], i));
+      }
+      if (moreWrap) moreWrap.hidden = upto >= cards.length;
+    }
+
+    function resetAndRender() {
+      buildCards();
+      visibleCount = Math.min(PAGE_SIZE, cards.length);
+      renderVisible();
+    }
+
+    if (filtersWrap) {
+      var btns = filtersWrap.querySelectorAll('button');
+      for (var fi = 0; fi < btns.length; fi++) {
+        btns[fi].addEventListener('click', function () {
+          for (var k = 0; k < btns.length; k++) btns[k].classList.remove('is-active');
+          this.classList.add('is-active');
+          activeFilter = this.getAttribute('data-tur');
+          resetAndRender();
+        });
+      }
+    }
+
+    if (moreBtn) {
+      moreBtn.addEventListener('click', function () {
+        visibleCount = Math.min(visibleCount + PAGE_SIZE, cards.length);
+        renderVisible();
+      });
+    }
+
+    if (lightbox && lbImg) {
+      var show = function (i) {
+        curIdx = (i + lightboxImgs.length) % lightboxImgs.length;
+        lbImg.src = lightboxImgs[curIdx];
+      };
+      gridEl.addEventListener('click', function (e) {
+        var t = e.target;
+        if (t.tagName === 'IMG' && t.hasAttribute('data-lightbox-idx')) {
+          show(parseInt(t.getAttribute('data-lightbox-idx'), 10));
+          lightbox.classList.add('is-open');
+        }
+      });
+      lightbox.querySelector('.lightbox-close').addEventListener('click', function () {
+        lightbox.classList.remove('is-open');
+      });
+      lightbox.addEventListener('click', function (e) {
+        if (e.target === lightbox) lightbox.classList.remove('is-open');
+      });
+      lightbox.querySelector('.lightbox-prev').addEventListener('click', function () { show(curIdx - 1); });
+      lightbox.querySelector('.lightbox-next').addEventListener('click', function () { show(curIdx + 1); });
+      document.addEventListener('keydown', function (e) {
+        if (!lightbox.classList.contains('is-open')) return;
+        if (e.key === 'Escape') lightbox.classList.remove('is-open');
+        if (e.key === 'ArrowLeft') show(curIdx - 1);
+        if (e.key === 'ArrowRight') show(curIdx + 1);
+      });
+      (function () {
+        var startX = 0, startY = 0, tracking = false;
+        lightbox.addEventListener('touchstart', function (e) {
+          if (!e.touches || !e.touches.length) return;
+          tracking = true;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+        }, { passive: true });
+        lightbox.addEventListener('touchend', function (e) {
+          if (!tracking) return;
+          tracking = false;
+          var t = e.changedTouches && e.changedTouches[0];
+          if (!t) return;
+          var dx = t.clientX - startX;
+          var dy = t.clientY - startY;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            if (dx < 0) show(curIdx + 1); else show(curIdx - 1);
+          }
+        }, { passive: true });
+      })();
+    }
+
+    resetAndRender();
+  }
+
   /* ---------------- dünya haritası (Hakkımızda, madde 4) ----------------
      PDF s.5-6 "Faaliyet Gösterdiğimiz Ülke & Şehirler" + Azerbaycan/Bakü.
      href değerleri sadece gerçekten var olan proje sayfalarına gidiyor
@@ -1758,6 +1933,7 @@
     initRingGridToggle();
     initCollectionHome();
     initProductGrid();
+    initAydinlatmaGrid();
     initProjectGrid();
     initProjectDetail();
     initWorldMap();
