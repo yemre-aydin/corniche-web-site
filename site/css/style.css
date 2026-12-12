@@ -1900,10 +1900,11 @@ body.menu-open { overflow: hidden; }
 
 /* "Showroom'umuzdan" bölümü — ana ızgaranın (filtre + ürün + mekânda)
    ALTINDA, filtre düğmelerinden etkilenmeyen ayrı bir bölüm (OKU_BENI
-   madde 4). Bir kısmı telefonla çekilmiş küçük çözünürlüklü fotoğraf —
-   bu yüzden object-fit:contain + açık zemin (kırpma/büyütme YOK, madde
-   "NOT"), .aksesuar-mekanda-card'daki koyu zemin + cover kuralından
-   BİLEREK farklı. */
+   madde 4). 58 fotoğrafın 54'ü dikey (telefon çekimi) — müşteri geri
+   bildirimiyle (2026-12-12) kart oranı 2/3'e, zemin #171717'ye (sayfanın
+   kendi koyu rengi, .aydinlatma-mekanda-card'daki ile aynı değer)
+   çevrildi ki dikey fotoğraflar kartı olabildiğince doldursun, gri kutu
+   görünmesin. object-fit:contain KALDI — hiçbir fotoğraf kırpılmıyor. */
 .aksesuar-showroom-section { margin-top: var(--section-gap); }
 .aksesuar-showroom-grid {
   margin-top: var(--heading-gap);
@@ -1918,9 +1919,9 @@ body.menu-open { overflow: hidden; }
   .aksesuar-showroom-grid { grid-template-columns: repeat(2, 1fr); }
 }
 .aksesuar-showroom-card {
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 2 / 3;
   overflow: hidden;
-  background: var(--frame-fill);
+  background: #171717;
   display: flex;
   align-items: center;
   justify-content: center;
