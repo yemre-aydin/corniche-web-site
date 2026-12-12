@@ -74,6 +74,12 @@
        kategori hiç halkada yoktu (Tekstil/Sanat gibi fotoğraf gelene kadar
        beklemiyordu, sadece hiç eklenmemişti). */
     { id: 'lighting',    tr: 'Aydınlatma',        en: 'Lighting',          img: 'assets/koleksiyon-web/aydinlatma/avize-mekanda-065.webp', link: 'koleksiyon/aydinlatma.html',           w: 180, h: 120 },
+    /* Foto Paketi 3 — Aksesuar (2026-12-12 müşteri talimatı, OKU_BENI.txt):
+       halkaya yeni bir Aksesuar kartı eklendi — KART görseli (00_KART_
+       obje-015, yeşil kristal tepsi), KAPAK DEĞİL (OKU_BENI net: kapak sadece
+       geniş sayfa kapağında, kart/halka için küçük çözünürlüklü KART görseli
+       kullanılacak — bkz. aksesuar-data.js kart alanı). */
+    { id: 'accessories', tr: 'Aksesuar',          en: 'Accessories',       img: 'assets/koleksiyon-web/aksesuar/obje-015.webp',          link: 'koleksiyon/aksesuar.html',             w: 180, h: 120 },
     /* Tekstil ve Sanat geçici olarak halka + ızgara görünümünden kaldırıldı
        (madde 5, 2026-12-11 müşteri revizyonu) — img:null olduğu için gri boş
        kutu görünüyordu (Yat & Marin'in yukarıdaki aynı sebeple gizlenmesiyle

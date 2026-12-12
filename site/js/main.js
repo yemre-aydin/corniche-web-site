@@ -1782,6 +1782,241 @@
     resetAndRender();
   }
 
+  /* ---------------- Aksesuar ızgarası (Foto Paketi 3, 2026-12-12) ----------------
+     initAydinlatmaGrid() ile BİREBİR aynı mimari (OKU_BENI talimatı: "aynı
+     mantık") — filtre + "Mekânda" ara-kartı + sayfalama + lightbox. Tek fark:
+     ızgaranın ALTINDA kendi "daha fazla göster"i olan ayrı bir "Showroom'umuzdan"
+     bölümü var (58 fotoğraf, filtre düğmelerinden etkilenmiyor). Lightbox HER
+     İKİ bölüm için TEK dizi/TEK delegated listener — ana ızgara önce, Showroom
+     sonra, global index. Veri: js/aksesuar-data.js (window.CORNICHE_AKSESUAR). */
+  function initAksesuarGrid() {
+    var gridEl = document.querySelector('[data-aksesuar-grid]');
+    var data = window.CORNICHE_AKSESUAR;
+    if (!gridEl || !data) return;
+
+    var PAGE_SIZE = 24;
+    var SHOWROOM_PAGE_SIZE = 12;
+    var GROUP_SIZE = 8;
+    var TUR_SLUG = { 'Vazo & Çiçeklik': 'vazo', 'Mumluk': 'mumluk', 'Dekoratif Obje': 'dekoratif' };
+
+    // Üst kapak (OKU_BENI KAPAK maddesi) — "00_KAPAK_" dosyası, sahte veri değil.
+    var heroEl = document.querySelector('[data-aksesuar-hero]');
+    if (heroEl && data.kapak) {
+      heroEl.innerHTML = '<img src="../' + data.kapak.src + '" alt="' + data.kapak.grupTr + ' – Corniche İstanbul" loading="eager" fetchpriority="high">';
+    } else if (heroEl) {
+      heroEl.style.display = 'none';
+    }
+
+    var filtersWrap = document.querySelector('[data-aksesuar-filters]');
+    var moreWrap = document.querySelector('.aksesuar-more-wrap');
+    var moreBtn = document.querySelector('[data-aksesuar-more]');
+
+    var showroomGridEl = document.querySelector('[data-aksesuar-showroom-grid]');
+    var showroomMoreWrap = document.querySelector('.aksesuar-showroom-more-wrap');
+    var showroomMoreBtn = document.querySelector('[data-aksesuar-showroom-more]');
+    var showroomItems = data.showroom || [];
+
+    var lightbox = document.querySelector('.lightbox');
+    var lbImg = lightbox ? lightbox.querySelector('img') : null;
+
+    var activeFilter = 'tumu';
+    var mainCards = [];     // { type: 'urun'|'mekanda', item: {...} } — liste.csv sırası korunur
+    var lightboxImgs = [];  // mainCards + showroomItems, bu sırayla, TEK dizi
+    var mainVisible = 0;
+    var showroomVisible = 0;
+    var curIdx = 0;
+
+    function buildMainCards() {
+      var filtered = data.items.filter(function (it) {
+        if (activeFilter === 'tumu') return true;
+        return TUR_SLUG[it.grupTr] === activeFilter;
+      });
+      var urunList = filtered.filter(function (it) { return it.tip === 'urun'; });
+      var mekandaList = filtered.filter(function (it) { return it.tip === 'mekanda'; });
+
+      var list = [];
+      if (urunList.length === 0 && mekandaList.length > 0) {
+        mekandaList.forEach(function (m) { list.push({ type: 'mekanda', item: m }); });
+      } else {
+        var mPos = 0;
+        urunList.forEach(function (u, idx) {
+          list.push({ type: 'urun', item: u });
+          if ((idx + 1) % GROUP_SIZE === 0 && mPos < mekandaList.length) {
+            list.push({ type: 'mekanda', item: mekandaList[mPos] });
+            mPos++;
+          }
+        });
+        // Ürün listesi tükendiğinde kalan mekânda fotoğrafları (hepsi gerçek)
+        // sona ekleniyor, hiçbiri kaybolmuyor — initAydinlatmaGrid ile aynı kural.
+        for (; mPos < mekandaList.length; mPos++) {
+          list.push({ type: 'mekanda', item: mekandaList[mPos] });
+        }
+      }
+      mainCards = list;
+    }
+
+    function rebuildLightboxImgs() {
+      // Mekânda kartları aktif filtrede hiç yoksa (örn. "vazo") TUR_SLUG
+      // eşleşmediği için zaten mainCards'a hiç girmiyor — CDP ile doğrulanmalı.
+      lightboxImgs = mainCards.map(function (c) { return '../' + c.item.src; })
+        .concat(showroomItems.map(function (it) { return '../' + it.src; }));
+    }
+
+    function makeCardEl(card, globalIdx) {
+      var isUrun = card.type === 'urun';
+      var el = document.createElement('article');
+      el.className = isUrun ? 'product-card' : 'aksesuar-mekanda-card';
+      var img = document.createElement('img');
+      img.src = '../' + card.item.src;
+      // OKU_BENI madde 5 — görsel altına yazı yok, alt metin tek format:
+      // "[Grup] – Corniche İstanbul".
+      img.alt = card.item.grupTr + ' – Corniche İstanbul';
+      img.loading = 'lazy';
+      img.setAttribute('data-lightbox-idx', globalIdx);
+      if (isUrun) {
+        var photo = document.createElement('div');
+        photo.className = 'product-photo ratio-1-1';
+        var inner = document.createElement('div');
+        inner.className = 'product-photo-inner';
+        inner.appendChild(img);
+        photo.appendChild(inner);
+        el.appendChild(photo);
+      } else {
+        el.appendChild(img);
+      }
+      return el;
+    }
+
+    function makeShowroomCardEl(item, globalIdx) {
+      var el = document.createElement('article');
+      el.className = 'aksesuar-showroom-card';
+      var img = document.createElement('img');
+      img.src = '../' + item.src;
+      img.alt = item.grupTr + ' – Corniche İstanbul';
+      img.loading = 'lazy';
+      img.setAttribute('data-lightbox-idx', globalIdx);
+      el.appendChild(img);
+      return el;
+    }
+
+    function renderMain() {
+      gridEl.innerHTML = '';
+      var upto = Math.min(mainVisible, mainCards.length);
+      for (var i = 0; i < upto; i++) {
+        gridEl.appendChild(makeCardEl(mainCards[i], i));
+      }
+      if (moreWrap) moreWrap.hidden = upto >= mainCards.length;
+    }
+
+    function renderShowroom() {
+      if (!showroomGridEl) return;
+      showroomGridEl.innerHTML = '';
+      var offset = mainCards.length;
+      var upto = Math.min(showroomVisible, showroomItems.length);
+      for (var i = 0; i < upto; i++) {
+        showroomGridEl.appendChild(makeShowroomCardEl(showroomItems[i], offset + i));
+      }
+      if (showroomMoreWrap) showroomMoreWrap.hidden = upto >= showroomItems.length;
+    }
+
+    function renderAll() {
+      // Ana ızgara her render edildiğinde (filtre değişse de) mainCards.length
+      // değişebilir -> Showroom kartlarının global index offset'i de değişir,
+      // bu yüzden ikisi birlikte yeniden çizilip lightboxImgs TEK seferde
+      // yeniden kuruluyor (madde: "data-lightbox-idx değerleri her zaman
+      // güncel/doğru kalsın").
+      renderMain();
+      renderShowroom();
+      rebuildLightboxImgs();
+    }
+
+    function resetAndRenderMain() {
+      buildMainCards();
+      mainVisible = Math.min(PAGE_SIZE, mainCards.length);
+      renderAll();
+    }
+
+    resetAndRenderMain();
+    showroomVisible = Math.min(SHOWROOM_PAGE_SIZE, showroomItems.length);
+    renderAll();
+
+    if (filtersWrap) {
+      var btns = filtersWrap.querySelectorAll('button');
+      for (var fi = 0; fi < btns.length; fi++) {
+        btns[fi].addEventListener('click', function () {
+          for (var k = 0; k < btns.length; k++) btns[k].classList.remove('is-active');
+          this.classList.add('is-active');
+          activeFilter = this.getAttribute('data-tur');
+          resetAndRenderMain();
+        });
+      }
+    }
+
+    if (moreBtn) {
+      moreBtn.addEventListener('click', function () {
+        mainVisible = Math.min(mainVisible + PAGE_SIZE, mainCards.length);
+        renderAll();
+      });
+    }
+
+    if (showroomMoreBtn) {
+      showroomMoreBtn.addEventListener('click', function () {
+        showroomVisible = Math.min(showroomVisible + SHOWROOM_PAGE_SIZE, showroomItems.length);
+        renderAll();
+      });
+    }
+
+    if (lightbox && lbImg) {
+      var show = function (i) {
+        curIdx = (i + lightboxImgs.length) % lightboxImgs.length;
+        lbImg.src = lightboxImgs[curIdx];
+      };
+      var onGridClick = function (e) {
+        var t = e.target;
+        if (t.tagName === 'IMG' && t.hasAttribute('data-lightbox-idx')) {
+          show(parseInt(t.getAttribute('data-lightbox-idx'), 10));
+          lightbox.classList.add('is-open');
+        }
+      };
+      gridEl.addEventListener('click', onGridClick);
+      if (showroomGridEl) showroomGridEl.addEventListener('click', onGridClick);
+      lightbox.querySelector('.lightbox-close').addEventListener('click', function () {
+        lightbox.classList.remove('is-open');
+      });
+      lightbox.addEventListener('click', function (e) {
+        if (e.target === lightbox) lightbox.classList.remove('is-open');
+      });
+      lightbox.querySelector('.lightbox-prev').addEventListener('click', function () { show(curIdx - 1); });
+      lightbox.querySelector('.lightbox-next').addEventListener('click', function () { show(curIdx + 1); });
+      document.addEventListener('keydown', function (e) {
+        if (!lightbox.classList.contains('is-open')) return;
+        if (e.key === 'Escape') lightbox.classList.remove('is-open');
+        if (e.key === 'ArrowLeft') show(curIdx - 1);
+        if (e.key === 'ArrowRight') show(curIdx + 1);
+      });
+      (function () {
+        var startX = 0, startY = 0, tracking = false;
+        lightbox.addEventListener('touchstart', function (e) {
+          if (!e.touches || !e.touches.length) return;
+          tracking = true;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+        }, { passive: true });
+        lightbox.addEventListener('touchend', function (e) {
+          if (!tracking) return;
+          tracking = false;
+          var t = e.changedTouches && e.changedTouches[0];
+          if (!t) return;
+          var dx = t.clientX - startX;
+          var dy = t.clientY - startY;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            if (dx < 0) show(curIdx + 1); else show(curIdx - 1);
+          }
+        }, { passive: true });
+      })();
+    }
+  }
+
   /* ---------------- dünya haritası (Hakkımızda, madde 4) ----------------
      PDF s.5-6 "Faaliyet Gösterdiğimiz Ülke & Şehirler" + Azerbaycan/Bakü.
      href değerleri sadece gerçekten var olan proje sayfalarına gidiyor
@@ -1944,6 +2179,7 @@
     initCollectionHome();
     initProductGrid();
     initAydinlatmaGrid();
+    initAksesuarGrid();
     initProjectGrid();
     initProjectDetail();
     initWorldMap();

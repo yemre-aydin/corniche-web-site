@@ -175,34 +175,50 @@
     <p class="product-intro" data-tr="Bir mekânı tamamlayan son dokunuşlar. Vazolardan mumluklara, porselenlerden dekoratif objelere kadar özenle seçilmiş parçalar." data-en="The finishing touches that complete a space. Carefully chosen pieces, from vases and candle holders to porcelain and decorative objects.">Bir mekânı tamamlayan son dokunuşlar. Vazolardan mumluklara, porselenlerden dekoratif objelere kadar özenle seçilmiş parçalar.</p>
     </div>
 
-    <!-- "Uygulamalarımızdan" (2026-12-08 ikinci tur ek denetim, madde 4) —
-         ilk geçişte aksesuar "temiz" sanılmıştı (sadece 01/08/16/20 örnek
-         kontrol edilmişti); bu turda 24 görselin TAMAMI tek tek incelendi.
-         05, 20, 21, 22, 23, 24 numaralı dosyalar aslında döşenmiş showroom
-         salon fotoğrafı (ürün değil, mekân) — Koleksiyon'dan çıkarılıp
-         buraya taşındı (bkz. products-data.js'teki aynı tarihli not).
-         Hangi projeye ait olduğu doğrulanmış veri değil, proje adı
-         uydurulmadı, sadece "Showroom" olarak etiketlendi. -->
-    <div class="container collection-app-section">
-      <h2>Uygulamalarımızdan</h2>
-      <div class="gallery-grid">
-        <div class="gallery-photo"><img src="../assets/koleksiyon-web/aksesuar/05.webp" alt="Corniche İstanbul showroom, aksesuar uygulaması" loading="lazy"></div>
-        <div class="gallery-photo"><img src="../assets/koleksiyon-web/aksesuar/20.webp" alt="Corniche İstanbul showroom, aksesuar uygulaması" loading="lazy"></div>
-        <div class="gallery-photo"><img src="../assets/koleksiyon-web/aksesuar/21.webp" alt="Corniche İstanbul showroom, aksesuar uygulaması" loading="lazy"></div>
-        <div class="gallery-photo"><img src="../assets/koleksiyon-web/aksesuar/22.webp" alt="Corniche İstanbul showroom, aksesuar uygulaması" loading="lazy"></div>
-        <div class="gallery-photo"><img src="../assets/koleksiyon-web/aksesuar/23.webp" alt="Corniche İstanbul showroom, aksesuar uygulaması" loading="lazy"></div>
-        <div class="gallery-photo"><img src="../assets/koleksiyon-web/aksesuar/24.webp" alt="Corniche İstanbul showroom, aksesuar uygulaması" loading="lazy"></div>
+    <!-- Foto Paketi 3 — Aksesuar (2026-12-12, OKU_BENI.txt): "Üstte kapak
+         görseli + mevcut Aksesuar giriş metni." Kapak, başlık/giriş metni
+         bandının ALTINDA — Aydınlatma sayfasıyla (.aydinlatma-hero) BİREBİR
+         aynı yerleşim kuralı. Kapak src'si hardcode edilmedi, main.js
+         (initAksesuarGrid) js/aksesuar-data.js'teki kapak alanından
+         dolduruyor — boşsa bölüm gizli kalır. -->
+    <div class="container">
+      <div class="aksesuar-hero" data-aksesuar-hero></div>
+    </div>
+
+    <!-- Foto Paketi 3 — Aksesuar (2026-12-12 müşteri talimatı, OKU_BENI.txt):
+         Eski "Uygulamalarımızdan" galerisi + eski 18 ürünlük statik "Koleksiyon"
+         ızgarası TAMAMEN KALDIRILDI (bu paket mevcut aksesuar içeriğinin
+         YERİNE geçiyor, yanına eklenmiyor). Yerine Aydınlatma'daki ile aynı
+         mimari: filtre + ürün kartları + aralarına giren "Mekânda" kartları
+         (main.js initAksesuarGrid, veri: aksesuar-data.js). -->
+    <div class="container collection-koleksiyon-section">
+      <div class="aksesuar-filters" data-aksesuar-filters>
+        <button type="button" data-tur="tumu" data-tr="Tümü" data-en="All" class="is-active">Tümü</button>
+        <button type="button" data-tur="vazo" data-tr="Vazo & Çiçeklik" data-en="Vases & Planters">Vazo & Çiçeklik</button>
+        <button type="button" data-tur="mumluk" data-tr="Mumluk" data-en="Candle Holders">Mumluk</button>
+        <button type="button" data-tur="dekoratif" data-tr="Dekoratif Obje" data-en="Decorative Objects">Dekoratif Obje</button>
+      </div>
+      <div class="aksesuar-grid" data-aksesuar-grid></div>
+      <div class="aksesuar-more-wrap">
+        <button type="button" class="btn-outline-dark" data-aksesuar-more data-tr="Daha fazla göster" data-en="Show more">Daha fazla göster</button>
       </div>
     </div>
 
-    <div class="container collection-koleksiyon-section">
-      <h2>Koleksiyon</h2>
-      <div class="product-grid" data-product-grid="aksesuar"></div>
+    <!-- "Showroom'umuzdan" (OKU_BENI madde 4) — ana ızgaranın ALTINDA, filtre
+         düğmelerinden ETKİLENMEYEN ayrı bölüm. 58 gerçek showroom fotoğrafı,
+         ilk 12 görünür, kendi "Daha fazla göster"i ile devamı açılır. -->
+    <div class="container aksesuar-showroom-section">
+      <h2 data-tr="Showroom'umuzdan" data-en="From Our Showroom">Showroom'umuzdan</h2>
+      <div class="aksesuar-showroom-grid" data-aksesuar-showroom-grid></div>
+      <div class="aksesuar-showroom-more-wrap">
+        <button type="button" class="btn-outline-dark" data-aksesuar-showroom-more data-tr="Daha fazla göster" data-en="Show more">Daha fazla göster</button>
+      </div>
     </div>
 
     <div class="container">
       <div class="collection-cta">
-        <a class="btn-outline-dark" href="../iletisim/index.html">Showroom'da İnceleyin</a>
+        <a class="btn-outline-dark" data-tr="Showroom'da İnceleyin" data-en="Visit Our Showroom" href="../showroom/index.html">Showroom'da İnceleyin</a>
+        <a class="btn-outline-dark" data-tr="Katalog Talep Edin" data-en="Request a Catalogue" href="../iletisim/index.html">Katalog Talep Edin</a>
       </div>
       <!-- madde 1 (2026-12-10, 4. tur müşteri revizyonu) — geri linki
            başlığın ÜSTÜNDEN sayfanın EN ALTINA taşındı: header'daki
@@ -210,6 +226,13 @@
            ediyordu. Hedef/metin DEĞİŞMEDİ. -->
       <a class="detail-back" data-tr="← Koleksiyon" data-en="← Collection" href="index.html">← Koleksiyon</a>
     </div>
+
+<div class="lightbox" aria-hidden="true">
+  <button class="lightbox-close" aria-label="Kapat">×</button>
+  <button class="lightbox-nav lightbox-prev" aria-label="Önceki">‹</button>
+  <img src="" alt="">
+  <button class="lightbox-nav lightbox-next" aria-label="Sonraki">›</button>
+</div>
 </main>
 
 <footer class="site-footer">
@@ -256,6 +279,7 @@
 </a>
 
 <script src="../js/products-data.js"></script>
+<script src="../js/aksesuar-data.js"></script>
 <script src="../js/main.js"></script>
 </body>
 </html>

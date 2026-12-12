@@ -1809,6 +1809,137 @@ body.menu-open { overflow: hidden; }
 .aydinlatma-more-wrap[hidden] { display: none; }
 
 /* ==========================================================================
+   KOLEKSİYON — Aksesuar (Foto Paketi 3, 2026-12-12)
+   Aydınlatma sayfasıyla birebir aynı mimari (.aydinlatma-* sınıflarının
+   kopyası, isim değişti) — tek fark: ızgaranın altında ayrı bir
+   "Showroom'umuzdan" bölümü var (kendi ızgarası + kendi "Daha fazla göster"i,
+   OKU_BENI madde 4). ========================================================= */
+.aksesuar-filters {
+  margin-top: var(--heading-gap);
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+.aksesuar-filters button {
+  font-family: 'Jost', sans-serif;
+  font-size: 14px;
+  color: var(--yazi);
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid transparent;
+}
+.aksesuar-filters button.is-active { color: var(--beyaz); border-color: var(--gumus); }
+@media (max-width: 1023px) {
+  .aksesuar-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 20px;
+    scrollbar-width: none;
+  }
+  .aksesuar-filters::-webkit-scrollbar { display: none; }
+  .aksesuar-filters button { font-size: 15px; white-space: nowrap; }
+}
+
+.aksesuar-grid {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--photo-gap);
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .aksesuar-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 767px) {
+  .aksesuar-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Sayfa üst kapağı — .aydinlatma-hero ile aynı mantık (kırpmasız,
+   object-fit:contain, max 70vh). */
+.aksesuar-hero {
+  margin: 16px auto 0;
+  max-width: 1100px;
+  width: fit-content;
+  max-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--zemin);
+}
+.aksesuar-hero img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+}
+@media (max-width: 1023px) {
+  .aksesuar-hero { margin-top: 12px; max-width: 100%; }
+}
+
+/* "Mekânda" kartı — ürün gruplarının HİÇBİRİNE ait değil, sadece "Tümü"
+   filtresinde görünür (OKU_BENI). 2 sütun genişliği, koyu zemin. */
+.aksesuar-mekanda-card {
+  grid-column: span 2;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  background: #171717;
+}
+.aksesuar-mekanda-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 300ms ease;
+}
+.aksesuar-mekanda-card:hover img { transform: scale(1.03); }
+
+.aksesuar-more-wrap {
+  margin-top: var(--section-gap);
+  display: flex;
+  justify-content: center;
+}
+.aksesuar-more-wrap[hidden] { display: none; }
+
+/* "Showroom'umuzdan" bölümü — ana ızgaranın (filtre + ürün + mekânda)
+   ALTINDA, filtre düğmelerinden etkilenmeyen ayrı bir bölüm (OKU_BENI
+   madde 4). Bir kısmı telefonla çekilmiş küçük çözünürlüklü fotoğraf —
+   bu yüzden object-fit:contain + açık zemin (kırpma/büyütme YOK, madde
+   "NOT"), .aksesuar-mekanda-card'daki koyu zemin + cover kuralından
+   BİLEREK farklı. */
+.aksesuar-showroom-section { margin-top: var(--section-gap); }
+.aksesuar-showroom-grid {
+  margin-top: var(--heading-gap);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--photo-gap);
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .aksesuar-showroom-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 767px) {
+  .aksesuar-showroom-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.aksesuar-showroom-card {
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--frame-fill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.aksesuar-showroom-card img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.aksesuar-showroom-more-wrap {
+  margin-top: var(--section-gap);
+  display: flex;
+  justify-content: center;
+}
+.aksesuar-showroom-more-wrap[hidden] { display: none; }
+
+/* ==========================================================================
    HAKKIMIZDA
    ========================================================================== */
 .about-grid {
