@@ -2017,6 +2017,166 @@
     }
   }
 
+  /* ---------------- Tekstil koleksiyon kartları (Foto Paketi 4, 2026-12-12) ----------------
+     Aydınlatma/Aksesuar'dan MİMARİ OLARAK FARKLI: düz ızgara+filtre değil,
+     7 "koleksiyon kartı" (klasör = kart, sıra liste.csv/OKU_BENI sırası).
+     Karta tıklanınca o koleksiyonun TÜM görselleri lightbox'ta açılıyor;
+     ok tuşları/swipe ile SADECE o koleksiyon İÇİNDE gezinilir (koleksiyonlar
+     arası geçiş YOK, filtre YOK, "daha fazla göster" YOK — müşteri talimatı).
+     Kumas_Detaylari aralığındaki görsellerde lightbox'ta "Kumaş detayları /
+     Fabric details" başlığı (.lightbox-caption) gösterilir, diğerlerinde
+     gizli. Veri: js/tekstil-data.js (window.CORNICHE_TEKSTIL). */
+  function initTekstilGrid() {
+    var gridEl = document.querySelector('[data-tekstil-grid]');
+    var data = window.CORNICHE_TEKSTIL;
+    if (!gridEl || !data) return;
+
+    // Üst split-hero kapak (müşterinin ek talimatı, OKU_BENI'nin "ortadan
+    // kırp" talimatının YERİNE geçiyor) — "00_KAPAK_" dosyası, sahte veri
+    // değil. Aydınlatma/Aksesuar'daki AYNI veri-güdümlü desen.
+    var heroEl = document.querySelector('[data-tekstil-hero]');
+    if (heroEl && data.kapak) {
+      heroEl.innerHTML = '<img src="../' + data.kapak.src + '" alt="Tekstil – Corniche İstanbul" loading="eager" fetchpriority="high">';
+    } else if (heroEl) {
+      heroEl.style.display = 'none';
+    }
+
+    var collections = data.collections || [];
+
+    // Düz dizi: TÜM koleksiyonların TÜM görselleri, liste.csv sırası
+    // korunarak art arda ekleniyor (data-lightbox-idx bu diziye işaret
+    // ediyor). flatRangeStart/End ve collectionStart paralel diziler —
+    // lightbox'ta ok/swipe gezinmesi sadece kendi koleksiyonunun
+    // [start, end) aralığında wrap ediyor, komşu koleksiyona sızmıyor.
+    var flatImgs = [];
+    var flatIsKumas = [];
+    var flatRangeStart = [];
+    var flatRangeEnd = [];
+    var collectionStart = []; // collections ile paralel, aynı sırada
+
+    collections.forEach(function (col) {
+      var start = flatImgs.length;
+      var kumasCount = col.kumasCount || 0;
+      var kumasStartIdx = col.gallery.length - kumasCount;
+      col.gallery.forEach(function (fname, idx) {
+        flatImgs.push('../assets/koleksiyon-web/tekstil/' + fname);
+        flatIsKumas.push(kumasCount > 0 && idx >= kumasStartIdx);
+      });
+      var end = flatImgs.length;
+      for (var i = start; i < end; i++) {
+        flatRangeStart.push(start);
+        flatRangeEnd.push(end);
+      }
+      collectionStart.push(start);
+    });
+
+    function makeCardEl(col, idx) {
+      var el = document.createElement('article');
+      el.className = 'tekstil-card';
+      var photo = document.createElement('div');
+      photo.className = 'tekstil-card-photo';
+      var img = document.createElement('img');
+      img.src = '../assets/koleksiyon-web/tekstil/' + col.gallery[0];
+      img.alt = col.name + ' – Corniche İstanbul';
+      img.loading = 'lazy';
+      img.setAttribute('data-lightbox-idx', collectionStart[idx]);
+      photo.appendChild(img);
+      el.appendChild(photo);
+      // OKU_BENI açık talimatı — "Kart adı: klasör adı". Sitenin genel
+      // "görsel altına yazı yok" kuralının BİLİNÇLİ istisnası.
+      var name = document.createElement('p');
+      name.className = 'tekstil-card-name';
+      name.textContent = col.name;
+      el.appendChild(name);
+      return el;
+    }
+
+    gridEl.innerHTML = '';
+    collections.forEach(function (col, idx) {
+      gridEl.appendChild(makeCardEl(col, idx));
+    });
+
+    var lightbox = document.querySelector('.lightbox');
+    var lbImg = lightbox ? lightbox.querySelector('img') : null;
+    var lbCaption = lightbox ? lightbox.querySelector('.lightbox-caption') : null;
+    var curIdx = 0;
+
+    if (lightbox && lbImg) {
+      var show = function (i) {
+        curIdx = i;
+        lbImg.src = flatImgs[curIdx];
+        if (lbCaption) {
+          if (flatIsKumas[curIdx]) {
+            lbCaption.setAttribute('data-tr', 'Kumaş detayları');
+            lbCaption.setAttribute('data-en', 'Fabric details');
+            lbCaption.textContent = getLang() === 'en' ? 'Fabric details' : 'Kumaş detayları';
+            lbCaption.style.display = '';
+          } else {
+            lbCaption.setAttribute('data-tr', '');
+            lbCaption.setAttribute('data-en', '');
+            lbCaption.textContent = '';
+            lbCaption.style.display = 'none';
+          }
+        }
+      };
+      var showPrev = function () {
+        var start = flatRangeStart[curIdx];
+        var end = flatRangeEnd[curIdx];
+        var next = curIdx - 1;
+        if (next < start) next = end - 1;
+        show(next);
+      };
+      var showNext = function () {
+        var start = flatRangeStart[curIdx];
+        var end = flatRangeEnd[curIdx];
+        var next = curIdx + 1;
+        if (next >= end) next = start;
+        show(next);
+      };
+      gridEl.addEventListener('click', function (e) {
+        var t = e.target;
+        if (t.tagName === 'IMG' && t.hasAttribute('data-lightbox-idx')) {
+          show(parseInt(t.getAttribute('data-lightbox-idx'), 10));
+          lightbox.classList.add('is-open');
+        }
+      });
+      lightbox.querySelector('.lightbox-close').addEventListener('click', function () {
+        lightbox.classList.remove('is-open');
+      });
+      lightbox.addEventListener('click', function (e) {
+        if (e.target === lightbox) lightbox.classList.remove('is-open');
+      });
+      lightbox.querySelector('.lightbox-prev').addEventListener('click', showPrev);
+      lightbox.querySelector('.lightbox-next').addEventListener('click', showNext);
+      document.addEventListener('keydown', function (e) {
+        if (!lightbox.classList.contains('is-open')) return;
+        if (e.key === 'Escape') lightbox.classList.remove('is-open');
+        if (e.key === 'ArrowLeft') showPrev();
+        if (e.key === 'ArrowRight') showNext();
+      });
+      (function () {
+        var startX = 0, startY = 0, tracking = false;
+        lightbox.addEventListener('touchstart', function (e) {
+          if (!e.touches || !e.touches.length) return;
+          tracking = true;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+        }, { passive: true });
+        lightbox.addEventListener('touchend', function (e) {
+          if (!tracking) return;
+          tracking = false;
+          var t = e.changedTouches && e.changedTouches[0];
+          if (!t) return;
+          var dx = t.clientX - startX;
+          var dy = t.clientY - startY;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            if (dx < 0) showNext(); else showPrev();
+          }
+        }, { passive: true });
+      })();
+    }
+  }
+
   /* ---------------- dünya haritası (Hakkımızda, madde 4) ----------------
      PDF s.5-6 "Faaliyet Gösterdiğimiz Ülke & Şehirler" + Azerbaycan/Bakü.
      href değerleri sadece gerçekten var olan proje sayfalarına gidiyor
@@ -2180,6 +2340,7 @@
     initProductGrid();
     initAydinlatmaGrid();
     initAksesuarGrid();
+    initTekstilGrid();
     initProjectGrid();
     initProjectDetail();
     initWorldMap();

@@ -80,14 +80,19 @@
        geniş sayfa kapağında, kart/halka için küçük çözünürlüklü KART görseli
        kullanılacak — bkz. aksesuar-data.js kart alanı). */
     { id: 'accessories', tr: 'Aksesuar',          en: 'Accessories',       img: 'assets/koleksiyon-web/aksesuar/obje-015.webp',          link: 'koleksiyon/aksesuar.html',             w: 180, h: 120 },
-    /* Tekstil ve Sanat geçici olarak halka + ızgara görünümünden kaldırıldı
-       (madde 5, 2026-12-11 müşteri revizyonu) — img:null olduğu için gri boş
-       kutu görünüyordu (Yat & Marin'in yukarıdaki aynı sebeple gizlenmesiyle
-       birebir aynı durum). Gerçek fotoğraflar gelince satırları geri aç.
-       Menüdeki (hamburger) Koleksiyon alt linkleri bu diziden beslenmiyor,
-       düz metin linkler — fotoğrafsız boş görünmüyorlar, o yüzden menüye
-       dokunulmadı.
-    { id: 'textiles',    tr: 'Tekstil',           en: 'Textiles',          img: null,                                                     link: 'koleksiyon/tekstil.html',              w: 180, h: 120 },
+    /* Foto Paketi 4 — Tekstil (2026-12-12 müşteri talimatı, OKU_BENI.txt):
+       Tekstil kartı halkaya GERİ AÇILDI — kapak görseli 00_KAPAK_halo-01
+       dosyasının kendisi (bkz. tekstil-data.js kapak alanı), Aydınlatma/
+       Aksesuar'ın halkaya eklenme deseniyle aynı. Daha önce img:null olduğu
+       için aşağıdaki yorum bloğunda gizliydi (madde 5, 2026-12-11). */
+    { id: 'textiles',    tr: 'Tekstil',           en: 'Textiles',          img: 'assets/koleksiyon-web/tekstil/halo-01.webp',            link: 'koleksiyon/tekstil.html',              w: 180, h: 120 },
+    /* Sanat hâlâ geçici olarak halka + ızgara görünümünden kaldırılmış
+       durumda (madde 5, 2026-12-11 müşteri revizyonu) — img:null olduğu için
+       gri boş kutu görünüyordu (Yat & Marin'in yukarıdaki aynı sebeple
+       gizlenmesiyle birebir aynı durum). Bu paketin kapsamı dışında, gerçek
+       fotoğraf gelince satır geri açılacak. Menüdeki (hamburger) Koleksiyon
+       alt linkleri bu diziden beslenmiyor, düz metin linkler — fotoğrafsız
+       boş görünmüyorlar, o yüzden menüye dokunulmadı.
     { id: 'art',         tr: 'Sanat',             en: 'Art',               img: null,                                                     link: 'koleksiyon/sanat.html',                w: 180, h: 120 } */
   ];
 

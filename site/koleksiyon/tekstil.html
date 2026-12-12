@@ -170,30 +170,67 @@
 </div>
 
 <main>
-  <div class="container page-head">
-    <h1>Tekstil</h1>
-    <p class="product-intro" data-tr="Nevresimden yatak örtüsüne, yastıktan masa örtüsüne, dokunduğunuzda farkı hissettiren tekstiller. Kumaşları en iyi showroom'umuzda, elinizle hissederek seçersiniz." data-en="From bed linen and coverlets to cushions and table linen, textiles whose quality you feel at first touch. The best way to choose them is in our showroom, by hand.">Nevresimden yatak örtüsüne, yastıktan masa örtüsüne, dokunduğunuzda farkı hissettiren tekstiller. Kumaşları en iyi showroom'umuzda, elinizle hissederek seçersiniz.</p>
-    </div>
+  <!-- Foto Paketi 4 — Tekstil (2026-12-12, OKU_BENI.txt + müşteri ek talimatı):
+       Bu sayfa Aydınlatma/Aksesuar'dan MİMARİ OLARAK FARKLI — düz ızgara+
+       filtre değil, "koleksiyon kartları" modeli (7 kart, her kart kendi
+       kapalı galerisini açıyor, filtre yok). Eski "Koleksiyon" başlığı +
+       data-product-grid="tekstil" hook'u (hiçbir zaman gerçek fotoğrafı
+       olmadığı için boş render oluyordu) TAMAMEN KALDIRILDI.
 
-    <!-- madde 4 (2026-12-08) — "Uygulamalarımızdan" bölümü kaldırıldı: bu
-         kategori için henüz hiç fotoğraf yok, boş placeholder kutuları
-         göstermek yerine (müşteri talimatı) bölüm hiç render edilmiyor. -->
-
-    <div class="container collection-koleksiyon-section">
-      <h2>Koleksiyon</h2>
-      <div class="product-grid" data-product-grid="tekstil"></div>
+       Split-hero (müşterinin OKU_BENI'nin "ortadan kırp" talimatının YERİNE
+       geçen ek talimatı): masaüstünde SOL = başlık+giriş metni (eski
+       .page-head içeriği, metin DEĞİŞMEDİ), SAĞ = kapak fotoğrafı (2_Halo/
+       00_KAPAK_halo-01, dikey 1200x1600) — KIRPMA YOK, object-fit:contain,
+       sayfa açılır açılmaz dikey scroll gerekmeden fotoğrafın TAMAMI
+       görünür (bkz. css .tekstil-hero-split, YENİ desen). DOM sırası metin
+       sonra foto (mobilde doğal akış, alt alta); masaüstünde CSS grid ile
+       yan yana. Kapak görseli main.js (initTekstilGrid) tarafından
+       js/tekstil-data.js'teki kapak alanından dolduruluyor, hardcode değil
+       — boşsa bölüm main.js'te gizlenir. -->
+  <div class="container tekstil-hero-split">
+    <div class="tekstil-hero-text">
+      <h1>Tekstil</h1>
+      <p class="product-intro" data-tr="Nevresimden yatak örtüsüne, yastıktan masa örtüsüne, dokunduğunuzda farkı hissettiren tekstiller. Kumaşları en iyi showroom'umuzda, elinizle hissederek seçersiniz." data-en="From bed linen and coverlets to cushions and table linen, textiles whose quality you feel at first touch. The best way to choose them is in our showroom, by hand.">Nevresimden yatak örtüsüne, yastıktan masa örtüsüne, dokunduğunuzda farkı hissettiren tekstiller. Kumaşları en iyi showroom'umuzda, elinizle hissederek seçersiniz.</p>
     </div>
+    <div class="tekstil-hero-photo" data-tekstil-hero></div>
+  </div>
 
-    <div class="container">
-      <div class="collection-cta">
-        <a class="btn-outline-dark" href="../iletisim/index.html">Showroom'da İnceleyin</a>
-      </div>
-      <!-- madde 1 (2026-12-10, 4. tur müşteri revizyonu) — geri linki
-           başlığın ÜSTÜNDEN sayfanın EN ALTINA taşındı: header'daki
-           breadcrumb zaten "Koleksiyon" gösteriyordu, ikisi tekrar
-           ediyordu. Hedef/metin DEĞİŞMEDİ. -->
-      <a class="detail-back" data-tr="← Koleksiyon" data-en="← Collection" href="index.html">← Koleksiyon</a>
+  <!-- Koleksiyon kartları — 7 kart (Alaia, Halo, Blaire, Roxanne, Ravensmoor,
+       Pike Coverlet, Eastern Accents Seçkisi), sıra liste.csv/OKU_BENI
+       sırasıyla birebir aynı. Kart altındaki koleksiyon adı, sitenin genel
+       "görsel altına yazı yok" kuralının BİLİNÇLİ bir istisnası — OKU_BENI
+       AÇIKÇA talimat verdi ("Kart adı: klasör adı"). Veri: js/tekstil-data.js
+       (window.CORNICHE_TEKSTIL). -->
+  <div class="container tekstil-collection-section">
+    <h2 data-tr="Koleksiyonlar" data-en="Collections">Koleksiyonlar</h2>
+    <div class="tekstil-grid" data-tekstil-grid></div>
+  </div>
+
+  <div class="container">
+    <div class="collection-cta">
+      <a class="btn-outline-dark" data-tr="Showroom'da İnceleyin" data-en="Visit Our Showroom" href="../showroom/index.html">Showroom'da İnceleyin</a>
+      <a class="btn-outline-dark" data-tr="Katalog Talep Edin" data-en="Request a Catalogue" href="../iletisim/index.html">Katalog Talep Edin</a>
     </div>
+    <!-- madde 1 (2026-12-10, 4. tur müşteri revizyonu) — geri linki
+         başlığın ÜSTÜNDEN sayfanın EN ALTINA taşındı: header'daki
+         breadcrumb zaten "Koleksiyon" gösteriyordu, ikisi tekrar
+         ediyordu. Hedef/metin DEĞİŞMEDİ. -->
+    <a class="detail-back" data-tr="← Koleksiyon" data-en="← Collection" href="index.html">← Koleksiyon</a>
+  </div>
+
+  <!-- Statik .lightbox — Aydınlatma/Aksesuar'daki desenin AYNISI (main.js
+       initGenericLightbox() zaten varsa dokunmuyor), EK olarak tek yeni
+       eleman: .lightbox-caption — sadece Kumas_Detaylari aralığındaki
+       görsellerde "Kumaş detayları / Fabric details" göstermek için
+       (initTekstilGrid show() fonksiyonu dolduruyor, diğer görsellerde
+       boş/gizli kalıyor). -->
+  <div class="lightbox" aria-hidden="true">
+    <button class="lightbox-close" aria-label="Kapat">×</button>
+    <button class="lightbox-nav lightbox-prev" aria-label="Önceki">‹</button>
+    <img src="" alt="">
+    <p class="lightbox-caption" data-tr="" data-en=""></p>
+    <button class="lightbox-nav lightbox-next" aria-label="Sonraki">›</button>
+  </div>
 </main>
 
 <footer class="site-footer">
@@ -240,6 +277,7 @@
 </a>
 
 <script src="../js/products-data.js"></script>
+<script src="../js/tekstil-data.js"></script>
 <script src="../js/main.js"></script>
 </body>
 </html>

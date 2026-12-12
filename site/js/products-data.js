@@ -43,8 +43,22 @@
     "id": "tekstil",
     "tr": "Tekstil",
     "slug": "tekstil",
-    "hasPhotos": false,
-    "products": []
+    /* Foto Paketi 4 — Tekstil (2026-12-12): gerçek kapak fotoğrafı geldi
+       (2_Halo/00_KAPAK_halo-01.jpg). hasPhotos:true + TEK kayıt — Aydınlatma/
+       Aksesuar'daki AYNI desen: bu SADECE initCollectionHome()'un Koleksiyon
+       ana sayfasındaki (koleksiyon/index.html) "Tekstil" kart kapağını
+       doldurması için kullanılıyor. tekstil.html'in KENDİ sayfası (7 koleksiyon
+       kartı + kapalı galeri/lightbox, filtre yok) bu diziden değil, ayrı
+       js/tekstil-data.js (CORNICHE_TEKSTIL) dosyasından besleniyor —
+       initProductGrid() tekstil için hiç çağrılmadı (data-product-grid
+       hook'u tekstil.html'den tamamen kaldırıldı). */
+    "hasPhotos": true,
+    "products": [
+      {
+        "id": "tekstil-kapak",
+        "src": "assets/koleksiyon-web/tekstil/halo-01.webp"
+      }
+    ]
   },
   {
     "id": "aksesuar",

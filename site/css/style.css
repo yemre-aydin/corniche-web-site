@@ -1941,6 +1941,128 @@ body.menu-open { overflow: hidden; }
 .aksesuar-showroom-more-wrap[hidden] { display: none; }
 
 /* ==========================================================================
+   TEKSTİL — split-hero kapak + koleksiyon kartları (Foto Paketi 4,
+   2026-12-12). Aydınlatma/Aksesuar'dan MİMARİ OLARAK FARKLI: düz ızgara+
+   filtre değil, 7 "koleksiyon kartı" — her kart kendi kapalı galerisini
+   lightbox'ta açıyor, filtre yok.
+
+   Split-hero: müşterinin OKU_BENI'nin "ortadan kırp" talimatının YERİNE
+   geçen ek talimatı — masaüstünde SOL=başlık+giriş metni, SAĞ=kapak
+   fotoğrafı (2_Halo/00_KAPAK_halo-01, dikey 1200x1600). KIRPMA YOK,
+   object-fit:contain. Bu sitede başka yerde olmayan YENİ bir desen.
+   DOM sırası metin->foto (mobilde doğal akış); masaüstünde grid-column ile
+   yan yana (sıra DOM'dan değil CSS'ten geliyor).
+   Fotoğrafın sayfa açılır açılmaz TAMAMEN (üst+alt kenar) görünmesi, dikey
+   scroll gerektirmemesi için: üst kenar her zaman diğer sayfalardaki
+   .page-head ile aynı çizgide (margin-top: header-h+40px), alt kenar en az
+   ~40px viewport içinde kalacak şekilde max-height hesaplanıyor:
+   100vh - header-h - 40px (üst boşluk) - 40px (alt nefes payı)
+   = 100vh - header-h - 80px. .tekstil-hero-photo align-items:flex-start ile
+   fotoğrafı üst kenara SABİTLİYOR (center/stretch olsaydı üst kenar
+   kaymış olabilirdi, formülün varsayımı bozulurdu). 1440x900 / 1920x1080 /
+   1366x768'de CDP ile doğrulandı (bkz. rapor). Mobilde (<1024px) bu kısıt
+   kaldırılıyor — sayfa doğal şekilde kayıyor (müşteri: "telefonda alt alta
+   olabilir"). ========================================================= */
+.tekstil-hero-split {
+  margin-top: calc(var(--header-h) + 40px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--grid-gap);
+  align-items: start;
+}
+.tekstil-hero-text { grid-column: 1; grid-row: 1; }
+.tekstil-hero-photo {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+.tekstil-hero-photo img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100vh - var(--header-h) - 80px);
+  object-fit: contain;
+}
+@media (max-width: 1023px) {
+  .tekstil-hero-split {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .tekstil-hero-text { grid-column: 1; }
+  .tekstil-hero-photo {
+    grid-column: 1;
+    justify-content: flex-start;
+  }
+  .tekstil-hero-photo img { max-height: none; }
+}
+
+/* Koleksiyon kartları ızgarası — 7 kart, liste.csv sırası. Kartlar katalog
+   boyutu (550-700px) — BÜYÜTME YAPILMIYOR: .aksesuar-showroom-card img ile
+   AYNI mantık (max-width/max-height:100%, width/height:auto, object-fit:
+   contain) — kutu kırpmıyor AMA görseli de hiçbir zaman kendi boyutunun
+   üstüne çekmiyor. Kart adı görsel ALTINDA — sitenin genel "görsel altına
+   yazı yok" kuralının BİLİNÇLİ istisnası (OKU_BENI açık talimat verdi). */
+.tekstil-collection-section { margin-top: var(--section-gap); }
+.tekstil-grid {
+  margin-top: var(--heading-gap);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--photo-gap);
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .tekstil-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 767px) {
+  .tekstil-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.tekstil-card { cursor: pointer; }
+.tekstil-card-photo {
+  aspect-ratio: 4 / 5;
+  box-sizing: border-box;
+  border: var(--frame-border) solid var(--gumus);
+  padding: var(--frame-gap);
+  background: var(--frame-fill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: filter 0.3s ease, transform 0.3s ease;
+}
+.tekstil-card:hover .tekstil-card-photo { filter: brightness(1.12); transform: scale(1.03); }
+.tekstil-card-photo img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.tekstil-card-name {
+  margin-top: 10px;
+  font-family: 'Jost', sans-serif;
+  font-size: 15px;
+  color: var(--yazi);
+  text-align: center;
+}
+
+/* Lightbox "Kumaş detayları / Fabric details" alt başlığı — sadece Tekstil
+   sayfasında kullanılıyor (initTekstilGrid show() dolduruyor), diğer
+   sayfalarda bu eleman DOM'da yok, etkilenmiyorlar. .lightbox'a
+   flex-direction:column eklendi ki img + caption dikey sıralansın (önceki
+   tek-çocuklu (img) sayfalarda row/column farkı görsel olarak etkisizdi,
+   zaten tek eleman ortalanıyordu — bu değişiklik onları bozmuyor). */
+.lightbox { flex-direction: column; }
+.lightbox-caption {
+  margin: 16px 0 0;
+  font-family: 'Jost', sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  color: var(--yazi);
+  text-align: center;
+}
+
+/* ==========================================================================
    HAKKIMIZDA
    ========================================================================== */
 .about-grid {
