@@ -170,16 +170,19 @@
 </div>
 
 <main>
-  <!-- Foto Paketi 2 — Aydınlatma (2026-12-12, OKU_BENI.txt madde 1): "Üstte
-       kapak görseli + mevcut Aydınlatma giriş metni." Kapak src'si hardcode
-       edilmedi, main.js (initAydinlatmaGrid) js/aydinlatma-data.js'teki
-       kapak alanından dolduruyor — boşsa bölüm gizli kalır. -->
-  <div class="container">
-    <div class="aydinlatma-hero" data-aydinlatma-hero></div>
-  </div>
   <div class="container page-head">
     <h1>Aydınlatma</h1>
     <p class="product-intro">[Aydınlatma koleksiyonu açıklaması — 2-3 cümlelik metin eklenecek]</p>
+    </div>
+
+    <!-- Foto Paketi 2 — Aydınlatma (2026-12-12, OKU_BENI.txt madde 1): "Üstte
+         kapak görseli + mevcut Aydınlatma giriş metni." Kapak, başlık/giriş
+         metni bandının ALTINDA — proje detay sayfasındaki yerleşimle aynı
+         kural (item 7, .detail-hero da bilgi bandının altında). Kapak src'si
+         hardcode edilmedi, main.js (initAydinlatmaGrid) js/aydinlatma-data.js'teki
+         kapak alanından dolduruyor — boşsa bölüm gizli kalır. -->
+    <div class="container">
+      <div class="aydinlatma-hero" data-aydinlatma-hero></div>
     </div>
 
     <!-- Foto Paketi 2 — Aydınlatma (2026-12-12 müşteri talimatı, OKU_BENI.txt):

@@ -1657,6 +1657,16 @@
             mPos++;
           }
         });
+        // "8 üründe 1 mekânda" oranı her kategoride havuzun tamamını
+        // tüketmiyor (ör. Plafonyer'de 5 ürün hiç tetiklemiyor, Avize'de
+        // 117 mekândanın sadece 8'i kullanılıyor) — OKU_BENI'nin akış
+        // ritmi bozulmasın diye bu oran korunuyor, ama kalan mekânda
+        // fotoğrafları da (gerçek, tedarikçi onaylı çekimler) "daha fazla
+        // göster" ile sonunda ulaşılabilir olsun diye ürün listesi
+        // bittikten sonra sırayla ekleniyor, hiçbiri kaybolmuyor.
+        for (; mPos < mekandaList.length; mPos++) {
+          list.push({ type: 'mekanda', item: mekandaList[mPos] });
+        }
       }
       cards = list;
       lightboxImgs = cards.map(function (c) { return '../' + c.item.src; });
