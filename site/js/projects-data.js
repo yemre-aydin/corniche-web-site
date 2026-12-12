@@ -439,16 +439,14 @@
     "id": "abant-kosk-otel",
     "slug": "abant-kosk-otel",
     "name": "Abant Köşk Otel",
-    "sourceFolder": "PDF s.30-31 — 'Abant Köşk Otel' + 'Otel İç Mekan Konseptleri' (s.31 konum tekrarlamıyor, aynı spreade bağlı kabul edildi — teyit bekliyor). Ayrıca Referanslar listesinde 'Abant Köşk Otel' olarak geçiyor, PDF'teki özel adı geri eklendi.",
+    "sourceFolder": "PDF s.30-31 — 'Abant Köşk Otel' + 'Otel İç Mekan Konseptleri' (s.31 konum tekrarlamıyor, aynı spreade bağlı kabul edildi — teyit bekliyor). Ayrıca Referanslar listesinde 'Abant Köşk Otel' olarak geçiyor, PDF'teki özel adı geri eklendi. 2026-12-12 müşteri düzeltmesi: eski 03/04-oda-konsepti fotoğrafları (iki yatak odası) Abant'a ait değilmiş, başka bir otelin konseptinden karışmış — kaldırıldı, dosyalar diskten silindi. Hangi otele ait olduğu teyit edilince doğru projeye eklenecek.",
     "category": "otel",
     "city": "Bolu",
     "subtitle": "İç Mimari Konsept Proje ve Uygulaması",
     "cover": { "src": "assets/projeler-web/abant-kosk-otel/01-lounge.webp", "label": "Lounge" },
     "gallery": [
       { "src": "assets/projeler-web/abant-kosk-otel/01-lounge.webp", "label": "Lounge" },
-      { "src": "assets/projeler-web/abant-kosk-otel/02-lounge.webp", "label": "Lounge" },
-      { "src": "assets/projeler-web/abant-kosk-otel/03-oda-konsepti.webp", "label": "Oda konsepti" },
-      { "src": "assets/projeler-web/abant-kosk-otel/04-oda-konsepti.webp", "label": "Oda konsepti" }
+      { "src": "assets/projeler-web/abant-kosk-otel/02-lounge.webp", "label": "Lounge" }
     ]
   },
   {
