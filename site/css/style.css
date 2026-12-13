@@ -845,10 +845,16 @@ body.menu-open { overflow: hidden; }
   white-space: nowrap;
   font-family: 'Jost', sans-serif;
   font-weight: 500;
-  font-size: 13px;
-  letter-spacing: 0.18em;
+  /* madde 1 (2026-12-13 müşteri revizyonu): 13px/açık gri çok silik/zor
+     okunuyordu — 16px/beyaz'a çıkarıldı. letter-spacing 0.18em'den
+     0.12em'e düşürüldü (16px'te taşma riskini azaltmak için, CDP ile
+     768-1920px arası doğrulandı). Bu etiket SADECE masaüstü halkasında
+     (initHeroRingDesktop) var — mobilde (<768px) ayrı bir bölüm
+     (initHeroRingMobile) kullanılıyor, bu kuraldan etkilenmiyor. */
+  font-size: 16px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--acikgri);
+  color: var(--beyaz);
   pointer-events: none;
 }
 
@@ -1761,28 +1767,9 @@ body.menu-open { overflow: hidden; }
   .aydinlatma-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* Aydınlatma sayfası üst kapağı (OKU_BENI madde 1) — .detail-hero ile aynı
-   mantık (kırpmasız, object-fit:contain, max 70vh), sayfanın en üstünde. */
-.aydinlatma-hero {
-  margin: 16px auto 0;
-  max-width: 1100px;
-  width: fit-content;
-  max-height: 70vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--zemin);
-}
-.aydinlatma-hero img {
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 70vh;
-  object-fit: contain;
-}
-@media (max-width: 1023px) {
-  .aydinlatma-hero { margin-top: 12px; max-width: 100%; }
-}
+/* .aydinlatma-hero (eski dikey/tam-genişlik kapak) 2026-12-13 müşteri
+   revizyonu (madde 2) ile kaldırıldı — yerine ORTAK .collection-hero-split
+   deseni geldi (bkz. aşağıdaki "KOLEKSİYON — split-hero kapak" bloğu). */
 
 /* "Mekânda" kartı — tedarikçi/marka fotoğrafı da olabileceği için başlık/
    etiket yok (OKU_BENI madde 6/ÖNEMLİ). 2 sütun genişliği; mobilde 2-sütunlu
@@ -1852,28 +1839,9 @@ body.menu-open { overflow: hidden; }
   .aksesuar-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* Sayfa üst kapağı — .aydinlatma-hero ile aynı mantık (kırpmasız,
-   object-fit:contain, max 70vh). */
-.aksesuar-hero {
-  margin: 16px auto 0;
-  max-width: 1100px;
-  width: fit-content;
-  max-height: 70vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--zemin);
-}
-.aksesuar-hero img {
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 70vh;
-  object-fit: contain;
-}
-@media (max-width: 1023px) {
-  .aksesuar-hero { margin-top: 12px; max-width: 100%; }
-}
+/* .aksesuar-hero (eski dikey/tam-genişlik kapak) 2026-12-13 müşteri
+   revizyonu (madde 2) ile kaldırıldı — yerine ORTAK .collection-hero-split
+   deseni geldi (bkz. "KOLEKSİYON — split-hero kapak" bloğu). */
 
 /* "Mekânda" kartı — ürün gruplarının HİÇBİRİNE ait değil, sadece "Tümü"
    filtresinde görünür (OKU_BENI). 2 sütun genişliği, koyu zemin. */
@@ -1941,44 +1909,44 @@ body.menu-open { overflow: hidden; }
 .aksesuar-showroom-more-wrap[hidden] { display: none; }
 
 /* ==========================================================================
-   TEKSTİL — split-hero kapak + koleksiyon kartları (Foto Paketi 4,
-   2026-12-12). Aydınlatma/Aksesuar'dan MİMARİ OLARAK FARKLI: düz ızgara+
-   filtre değil, 7 "koleksiyon kartı" — her kart kendi kapalı galerisini
-   lightbox'ta açıyor, filtre yok.
+   KOLEKSİYON — split-hero kapak (ORTAK desen, Tekstil/Aydınlatma/Aksesuar).
+   İlk olarak Tekstil için kuruldu (Foto Paketi 4, 2026-12-12, müşterinin
+   OKU_BENI'nin "ortadan kırp" talimatının YERİNE geçen ek talimatı);
+   2026-12-13 müşteri revizyonu (madde 2) ile Aydınlatma ve Aksesuar da
+   aynı sınıfı kullanacak şekilde buraya taşındı (.tekstil-hero-* ortak
+   .collection-hero-* adına yeniden adlandırıldı) — üç sayfa da artık
+   birebir aynı CSS'i paylaşıyor, tekrar yok.
 
-   Split-hero: müşterinin OKU_BENI'nin "ortadan kırp" talimatının YERİNE
-   geçen ek talimatı — masaüstünde SOL=başlık+giriş metni, SAĞ=kapak
-   fotoğrafı (2_Halo/00_KAPAK_halo-01, dikey 1200x1600). KIRPMA YOK,
-   object-fit:contain. Bu sitede başka yerde olmayan YENİ bir desen.
-   DOM sırası metin->foto (mobilde doğal akış); masaüstünde grid-column ile
-   yan yana (sıra DOM'dan değil CSS'ten geliyor).
+   Masaüstünde SOL=başlık+giriş metni, SAĞ=kapak fotoğrafı. KIRPMA YOK,
+   object-fit:contain. DOM sırası metin->foto (mobilde doğal akış);
+   masaüstünde grid-column ile yan yana (sıra DOM'dan değil CSS'ten geliyor).
    Fotoğrafın sayfa açılır açılmaz TAMAMEN (üst+alt kenar) görünmesi, dikey
    scroll gerektirmemesi için: üst kenar her zaman diğer sayfalardaki
    .page-head ile aynı çizgide (margin-top: header-h+40px), alt kenar en az
    ~40px viewport içinde kalacak şekilde max-height hesaplanıyor:
    100vh - header-h - 40px (üst boşluk) - 40px (alt nefes payı)
-   = 100vh - header-h - 80px. .tekstil-hero-photo align-items:flex-start ile
-   fotoğrafı üst kenara SABİTLİYOR (center/stretch olsaydı üst kenar
+   = 100vh - header-h - 80px. .collection-hero-photo align-items:flex-start
+   ile fotoğrafı üst kenara SABİTLİYOR (center/stretch olsaydı üst kenar
    kaymış olabilirdi, formülün varsayımı bozulurdu). 1440x900 / 1920x1080 /
-   1366x768'de CDP ile doğrulandı (bkz. rapor). Mobilde (<1024px) bu kısıt
-   kaldırılıyor — sayfa doğal şekilde kayıyor (müşteri: "telefonda alt alta
-   olabilir"). ========================================================= */
-.tekstil-hero-split {
+   1366x768'de CDP ile doğrulandı (bkz. rapor, her üç sayfa için). Mobilde
+   (<1024px) bu kısıt kaldırılıyor — sayfa doğal şekilde kayıyor (müşteri:
+   "telefonda alt alta olabilir"). ========================================= */
+.collection-hero-split {
   margin-top: calc(var(--header-h) + 40px);
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--grid-gap);
   align-items: start;
 }
-.tekstil-hero-text { grid-column: 1; grid-row: 1; }
-.tekstil-hero-photo {
+.collection-hero-text { grid-column: 1; grid-row: 1; }
+.collection-hero-photo {
   grid-column: 2;
   grid-row: 1;
   display: flex;
   align-items: flex-start;
   justify-content: center;
 }
-.tekstil-hero-photo img {
+.collection-hero-photo img {
   width: auto;
   height: auto;
   max-width: 100%;
@@ -1986,16 +1954,16 @@ body.menu-open { overflow: hidden; }
   object-fit: contain;
 }
 @media (max-width: 1023px) {
-  .tekstil-hero-split {
+  .collection-hero-split {
     grid-template-columns: 1fr;
     gap: 24px;
   }
-  .tekstil-hero-text { grid-column: 1; }
-  .tekstil-hero-photo {
+  .collection-hero-text { grid-column: 1; }
+  .collection-hero-photo {
     grid-column: 1;
     justify-content: flex-start;
   }
-  .tekstil-hero-photo img { max-height: none; }
+  .collection-hero-photo img { max-height: none; }
 }
 
 /* Koleksiyon kartları ızgarası — 7 kart, liste.csv sırası. Kartlar katalog
