@@ -415,6 +415,13 @@
     var items = [];
     var hovered = null;
     var ringRot = 0;
+    // 2026-12-15 müşteri revizyonu (madde 2b) — halka kendiliğinden döner.
+    // Tam tur ~90 saniye (AUTO_ROTATE_DEG_PER_SEC = 360/90). Kaydırmayla
+    // ilgisi yok (15 Kasım'da kaldırılan eski scroll-bağlı dönüşten farklı).
+    var AUTO_ROTATE_DEG_PER_SEC = 360 / 90;
+    var AUTO_ROTATE_RESUME_DELAY = 3000; // ms — fare/dokunma bırakılınca bekleme
+    var autoRotatePaused = false;
+    var autoRotateResumeTimer = null;
 
     function buildArcTable() {
       arcTable = new Float64Array(ARC_STEPS + 1);
@@ -552,7 +559,9 @@
 
     // Kart görsellerinin parlaklığı: varsayılan hepsi eşit oranda hafif soluk
     // (DIM_DEFAULT), hover/aktifte tam parlaklık (DIM_ACTIVE) — bkz. place().
-    var DIM_DEFAULT = 0.8, SAT_DEFAULT = 0.9;
+    // 2026-12-15 müşteri revizyonu (madde 2a) — arkadaki kartlar/başlıkları
+    // neredeyse kayboluyordu, eski 0.8 -> 0.9.
+    var DIM_DEFAULT = 0.9, SAT_DEFAULT = 0.9;
     var DIM_ACTIVE = 1, SAT_ACTIVE = 1;
 
     // animate=true (hover değişimi) hareketi 300ms'de yumuşatır (gsap.to);
@@ -572,7 +581,9 @@
         var lifted = card === hovered;
         // Hover'da hovered olmayan kartlar hafifçe ek soluklaşır (2026-11-15
         // ikinci tur, Emel Hanım talimatı: "diğer kartlar hafif soluklaşır").
-        var opacity = 0.42 + near * 0.58;
+        // 2026-12-15 müşteri revizyonu (madde 2a) — arka kartlar çok silikti,
+        // eski 0.42 + near*0.58 -> 0.7 + near*0.3 (uzak kartlar da görünür).
+        var opacity = 0.7 + near * 0.3;
         if (hovered && !lifted) opacity *= SIBLING_DIM;
 
         tween(card.el, {
@@ -763,6 +774,40 @@
       }
     }
 
+    /* ---- kendiliğinden dönüş (madde 2b) ----
+       Fare halkanın üstüne gelince (ring pointerenter) durur, çıkınca
+       (pointerleave) 3 saniye sonra devam eder. Tekerlekle döndürme zaten
+       sadece fare ringin üstündeyken tetiklendiği için bu durumda da
+       otomatik olarak duraklamış oluyor — iki mekanizma çakışmıyor. Sekme
+       arka plandayken (document.hidden) ve prefers-reduced-motion'da hiç
+       çalışmıyor (bu ikincisi çağıran if bloğunda zaten engelleniyor). */
+    function pauseAutoRotate() {
+      autoRotatePaused = true;
+      if (autoRotateResumeTimer) { clearTimeout(autoRotateResumeTimer); autoRotateResumeTimer = null; }
+    }
+    function scheduleAutoRotateResume() {
+      if (autoRotateResumeTimer) clearTimeout(autoRotateResumeTimer);
+      autoRotateResumeTimer = setTimeout(function () {
+        autoRotatePaused = false;
+        autoRotateResumeTimer = null;
+      }, AUTO_ROTATE_RESUME_DELAY);
+    }
+    function initAutoRotate() {
+      ring.addEventListener('pointerenter', pauseAutoRotate);
+      ring.addEventListener('pointerleave', scheduleAutoRotateResume);
+      var lastTs = null;
+      requestAnimationFrame(function tick(ts) {
+        if (lastTs == null) lastTs = ts;
+        var dt = ts - lastTs;
+        lastTs = ts;
+        if (!autoRotatePaused && !document.hidden) {
+          ringRot += AUTO_ROTATE_DEG_PER_SEC * (dt / 1000);
+          place();
+        }
+        requestAnimationFrame(tick);
+      });
+    }
+
     geometry();
     build();
     place();
@@ -772,6 +817,7 @@
     if (!prefersReducedMotion) {
       initWheelRotate();
       initParallax();
+      initAutoRotate();
     }
 
     var rt;
@@ -818,6 +864,28 @@
     var ellRx = 120, ringRot = 0, currentRotation = 0, targetRotation = 0, velocity = 0, dragging = false;
     var items = [];
     var selected = null;
+
+    // 2026-12-15 müşteri revizyonu (madde 2b) — masaüstü halkasındakiyle aynı
+    // kendiliğinden dönüş: tam tur ~90 saniye, dokununca durur, bırakınca 3
+    // saniye sonra devam eder (sürükleme/eylemsizlik fiziğine dokunulmadı —
+    // otomatik dönüş sadece sürükleme yokken ve eylemsizlik sıfırlanınca
+    // devreye giriyor).
+    var AUTO_ROTATE_DEG_PER_SEC = 360 / 90;
+    var AUTO_ROTATE_RESUME_DELAY = 3000;
+    var autoRotatePaused = false;
+    var autoRotateResumeTimer = null;
+    function pauseAutoRotate() {
+      autoRotatePaused = true;
+      if (autoRotateResumeTimer) { clearTimeout(autoRotateResumeTimer); autoRotateResumeTimer = null; }
+    }
+    function scheduleAutoRotateResume() {
+      if (autoRotateResumeTimer) clearTimeout(autoRotateResumeTimer);
+      autoRotateResumeTimer = setTimeout(function () {
+        autoRotatePaused = false;
+        autoRotateResumeTimer = null;
+      }, AUTO_ROTATE_RESUME_DELAY);
+    }
+    var lastTickTs = null;
 
     function build() {
       cardsWrap.innerHTML = '';
@@ -903,11 +971,16 @@
       updatePreview(card);
     }
 
-    function tick() {
+    function tick(ts) {
+      var dt = lastTickTs == null ? 16 : ts - lastTickTs;
+      lastTickTs = ts;
       if (!dragging) {
         targetRotation += velocity;
         velocity *= 0.92;
         if (Math.abs(velocity) < 0.01) velocity = 0;
+        if (velocity === 0 && !autoRotatePaused && !document.hidden) {
+          targetRotation += AUTO_ROTATE_DEG_PER_SEC * (dt / 1000);
+        }
       }
       currentRotation += (targetRotation - currentRotation) * 0.18;
       ringRot = currentRotation;
@@ -920,6 +993,7 @@
       var lastX = 0;
       hitbox.addEventListener('pointerdown', function (e) {
         dragging = true; velocity = 0; lastX = e.clientX;
+        pauseAutoRotate();
         try { hitbox.setPointerCapture(e.pointerId); } catch (err) {}
       });
       hitbox.addEventListener('pointermove', function (e) {
@@ -933,6 +1007,7 @@
       function endDrag(e) {
         if (!dragging) return;
         dragging = false;
+        scheduleAutoRotateResume();
         try { if (hitbox.hasPointerCapture(e.pointerId)) hitbox.releasePointerCapture(e.pointerId); } catch (err) {}
       }
       hitbox.addEventListener('pointerup', endDrag);

@@ -188,13 +188,34 @@
     </div>
   </div>
 
-  <!-- "Showroom'da" (2026-12-14 müşteri revizyonu, madde 6b) — kapağın
-       altına, adres bölümünden önce yeni tanıtım bölümü. -->
+  <!-- "Showroom'da" (2026-12-14 müşteri revizyonu madde 6b; 2026-12-15
+       müşteri revizyonu madde 1 — sıra düzeltmesi) — kapağın altına, tek
+       bölüm: başlık + paragraf + paragrafın hemen altında galeri (eskiden
+       ayrı "Showroom'dan" başlıklı bölümdü, kaldırıldı). Adres bölümü artık
+       en altta. -->
   <div class="container showroom-at-section">
     <h2 data-tr="Showroom'da" data-en="At the Showroom">Showroom'da</h2>
     <p class="page-intro" data-tr="Perde ve döşemelik kumaşlardan duvar kağıdına, aynalardan duvar çıtalarına, aydınlatmadan aksesuara kadar bir mekânı tamamlayan her şey burada. Numuneleri yan yana koyar, birbirleriyle nasıl uyum sağladıklarını birlikte görürüz. Kararsız kaldığınız yerde fikir verir, ölçüden uygulamaya kadar her adımda yanınızda oluruz." data-en="Everything that completes a space is here: curtain and upholstery fabrics, wallpaper, mirrors, wall mouldings, lighting and accessories. We put samples side by side and see together how they work with each other. Where you are unsure, we offer ideas, and we stay with you at every step, from measurement to installation.">Perde ve döşemelik kumaşlardan duvar kağıdına, aynalardan duvar çıtalarına, aydınlatmadan aksesuara kadar bir mekânı tamamlayan her şey burada. Numuneleri yan yana koyar, birbirleriyle nasıl uyum sağladıklarını birlikte görürüz. Kararsız kaldığınız yerde fikir verir, ölçüden uygulamaya kadar her adımda yanınızda oluruz.</p>
+    <!-- Galeri: 540px'lik görselleri yarım sayfa genişliğine büyütüp
+         bulanıklaştıran eski 2 sütunlu düzenden, Mobilya'daki
+         Uygulamalarımızdan ile AYNI .gallery-grid/.gallery-photo kart
+         boyutuna (4 sütun) geçildi — bu boyutta görseller kutudan küçük
+         olduğundan büyütme olmuyor. 4 gerçek showroom fotoğrafı eklendi
+         (sitede zaten var, assets/koleksiyon-web/aksesuar/ — Aksesuar
+         sayfasındaki "Showroom'umuzdan" galerisiyle aynı kaynak görseller).
+         Tıklayınca lightbox açılıyor (main.js initShowroomGallery). -->
+    <div class="gallery-grid" data-showroom-gallery>
+      <div class="gallery-photo"><img src="../assets/koleksiyon-web/showroom/showroom-vitrin.webp" alt="Corniche İstanbul showroom vitrini" loading="lazy" data-lightbox-idx="0"></div>
+      <div class="gallery-photo"><img src="../assets/koleksiyon-web/showroom/showroom-kumas.webp" alt="Corniche İstanbul showroom, kumaş örnekleri" loading="lazy" data-lightbox-idx="1"></div>
+      <div class="gallery-photo"><img src="../assets/koleksiyon-web/aksesuar/showroom-033.webp" alt="Corniche İstanbul showroom" loading="lazy" data-lightbox-idx="2"></div>
+      <div class="gallery-photo"><img src="../assets/koleksiyon-web/aksesuar/showroom-036.webp" alt="Corniche İstanbul showroom" loading="lazy" data-lightbox-idx="3"></div>
+      <div class="gallery-photo"><img src="../assets/koleksiyon-web/aksesuar/showroom-041.webp" alt="Corniche İstanbul showroom" loading="lazy" data-lightbox-idx="4"></div>
+      <div class="gallery-photo"><img src="../assets/koleksiyon-web/aksesuar/showroom-054.webp" alt="Corniche İstanbul showroom" loading="lazy" data-lightbox-idx="5"></div>
+    </div>
   </div>
 
+  <!-- Adres/saatler/harita + yol tarifi butonları — 2026-12-15 müşteri
+       revizyonu madde 1c ile en alta taşındı, içerik değişmedi. -->
   <div class="container">
     <div class="showroom-info">
       <div class="showroom-address">
@@ -213,27 +234,6 @@
     <div class="showroom-directions">
       <a class="btn-outline-dark" href="https://www.google.com/search?kgmid=/g/11nn34mffv&q=Corniche+%C4%B0stanbul" target="_blank" rel="noopener" data-tr="Yol Tarifi Al" data-en="Get Directions">Yol Tarifi Al</a>
       <a class="btn-outline-dark" href="../iletisim/index.html" data-tr="Randevu Alın" data-en="Book an Appointment">Randevu Alın</a>
-    </div>
-  </div>
-
-  <!-- "Showroom'dan" (2026-12-13 Foto Paketi 5 madde 2b; 2026-12-14 müşteri
-       revizyonu madde 3) — eski 2 sütunlu "kendi boyutunda" küçük galeri,
-       540px'lik görselleri yarım sayfa genişliğine büyütüp bulanıklaştırdığı
-       için Mobilya'daki Uygulamalarımızdan ile AYNI .gallery-grid/
-       .gallery-photo kart boyutuna (4 sütun) geçti — bu boyutta görseller
-       kutudan küçük olduğundan büyütme olmuyor. 4 gerçek showroom fotoğrafı
-       eklendi (sitede zaten var, assets/koleksiyon-web/aksesuar/ — Aksesuar
-       sayfasındaki "Showroom'umuzdan" galerisiyle aynı kaynak görseller).
-       Tıklayınca lightbox açılıyor (main.js initShowroomGallery). -->
-  <div class="container showroom-gallery-section">
-    <h2 data-tr="Showroom'dan" data-en="From the Showroom">Showroom'dan</h2>
-    <div class="gallery-grid" data-showroom-gallery>
-      <div class="gallery-photo"><img src="../assets/koleksiyon-web/showroom/showroom-vitrin.webp" alt="Corniche İstanbul showroom vitrini" loading="lazy" data-lightbox-idx="0"></div>
-      <div class="gallery-photo"><img src="../assets/koleksiyon-web/showroom/showroom-kumas.webp" alt="Corniche İstanbul showroom, kumaş örnekleri" loading="lazy" data-lightbox-idx="1"></div>
-      <div class="gallery-photo"><img src="../assets/koleksiyon-web/aksesuar/showroom-033.webp" alt="Corniche İstanbul showroom" loading="lazy" data-lightbox-idx="2"></div>
-      <div class="gallery-photo"><img src="../assets/koleksiyon-web/aksesuar/showroom-036.webp" alt="Corniche İstanbul showroom" loading="lazy" data-lightbox-idx="3"></div>
-      <div class="gallery-photo"><img src="../assets/koleksiyon-web/aksesuar/showroom-041.webp" alt="Corniche İstanbul showroom" loading="lazy" data-lightbox-idx="4"></div>
-      <div class="gallery-photo"><img src="../assets/koleksiyon-web/aksesuar/showroom-054.webp" alt="Corniche İstanbul showroom" loading="lazy" data-lightbox-idx="5"></div>
     </div>
   </div>
 

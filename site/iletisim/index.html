@@ -215,29 +215,36 @@
              onayı gelince form-kvkk bloğu geri eklenecek. Form hâlâ gerçek
              gönderim yapmıyor (main.js initContactForm), sadece görünüm. -->
         <form class="contact-form" data-contact-form novalidate>
-          <div class="form-field">
-            <label for="f-name" data-tr="Adınız Soyadınız" data-en="Full Name">Adınız Soyadınız</label>
-            <input type="text" id="f-name" name="name" required>
+          <!-- 2026-12-15 müşteri revizyonu (madde 3) — Ad Soyad+Telefon ve
+               E-posta+Proje Türü ikişerli satırlarda (telefonda alt alta,
+               bkz. .form-row). -->
+          <div class="form-row">
+            <div class="form-field">
+              <label for="f-name" data-tr="Adınız Soyadınız" data-en="Full Name">Adınız Soyadınız</label>
+              <input type="text" id="f-name" name="name" required>
+            </div>
+            <div class="form-field">
+              <label for="f-phone" data-tr="Telefon" data-en="Phone">Telefon</label>
+              <input type="tel" id="f-phone" name="phone" required>
+            </div>
           </div>
-          <div class="form-field">
-            <label for="f-phone" data-tr="Telefon" data-en="Phone">Telefon</label>
-            <input type="tel" id="f-phone" name="phone" required>
-          </div>
-          <div class="form-field">
-            <label for="f-email" data-tr="E-posta" data-en="Email">E-posta</label>
-            <input type="email" id="f-email" name="email" required>
-          </div>
-          <div class="form-field">
-            <label for="f-type" data-tr="Proje Türü" data-en="Project Type">Proje Türü</label>
-            <select id="f-type" name="project_type" required>
-              <option value="" disabled selected hidden></option>
-              <option value="konut" data-tr="Konut" data-en="Residential">Konut</option>
-              <option value="villa" data-tr="Villa" data-en="Villa">Villa</option>
-              <option value="otel" data-tr="Otel" data-en="Hotel">Otel</option>
-              <option value="ticari" data-tr="Ticari" data-en="Commercial">Ticari</option>
-              <option value="yat" data-tr="Yat" data-en="Yacht">Yat</option>
-              <option value="diger" data-tr="Diğer" data-en="Other">Diğer</option>
-            </select>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="f-email" data-tr="E-posta" data-en="Email">E-posta</label>
+              <input type="email" id="f-email" name="email" required>
+            </div>
+            <div class="form-field">
+              <label for="f-type" data-tr="Proje Türü" data-en="Project Type">Proje Türü</label>
+              <select id="f-type" name="project_type" required>
+                <option value="" disabled selected hidden></option>
+                <option value="konut" data-tr="Konut" data-en="Residential">Konut</option>
+                <option value="villa" data-tr="Villa" data-en="Villa">Villa</option>
+                <option value="otel" data-tr="Otel" data-en="Hotel">Otel</option>
+                <option value="ticari" data-tr="Ticari" data-en="Commercial">Ticari</option>
+                <option value="yat" data-tr="Yat" data-en="Yacht">Yat</option>
+                <option value="diger" data-tr="Diğer" data-en="Other">Diğer</option>
+              </select>
+            </div>
           </div>
           <div class="form-field">
             <label for="f-message" data-tr="Mesajınız" data-en="Your Message">Mesajınız</label>
