@@ -170,19 +170,31 @@
 </div>
 
 <main>
-  <div class="container page-head">
-    <h1>Özel Tasarım Mobilya</h1>
-    <p class="product-intro" data-tr="Mekâna göre ölçülen, ihtiyaca göre tasarlanan mobilyalar. Güvendiğimiz atölyelerle ürettiğimiz özel tasarım parçaları ve seçkin markaların koleksiyonlarını showroom'umuzda bir araya getiriyoruz." data-en="Furniture measured for the space and designed for the way you live. Our showroom brings together bespoke pieces made with trusted workshops and collections from distinguished brands.">Mekâna göre ölçülen, ihtiyaca göre tasarlanan mobilyalar. Güvendiğimiz atölyelerle ürettiğimiz özel tasarım parçaları ve seçkin markaların koleksiyonlarını showroom'umuzda bir araya getiriyoruz.</p>
+  <!-- 2026-12-13 müşteri revizyonu (Foto Paketi 5, madde 1c): eski dikey
+       yerleşim Tekstil/Aydınlatma/Aksesuar'daki split-hero düzeniyle
+       DEĞİŞTİRİLDİ — ORTAK .collection-hero-split sınıfı (bkz. style.css).
+       Kapak src'si hardcode edilmedi, main.js (initMobilyaKoleksiyonGrid)
+       js/mobilya-data.js'teki kapak alanından dolduruyor. -->
+  <div class="container collection-hero-split">
+    <div class="collection-hero-text">
+      <h1>Özel Tasarım Mobilya</h1>
+      <p class="product-intro" data-tr="Mekâna göre ölçülen, ihtiyaca göre tasarlanan mobilyalar. Güvendiğimiz atölyelerle ürettiğimiz özel tasarım parçaları ve seçkin markaların koleksiyonlarını showroom'umuzda bir araya getiriyoruz." data-en="Furniture measured for the space and designed for the way you live. Our showroom brings together bespoke pieces made with trusted workshops and collections from distinguished brands.">Mekâna göre ölçülen, ihtiyaca göre tasarlanan mobilyalar. Güvendiğimiz atölyelerle ürettiğimiz özel tasarım parçaları ve seçkin markaların koleksiyonlarını showroom'umuzda bir araya getiriyoruz.</p>
     </div>
+    <div class="collection-hero-photo" data-mobilya-hero></div>
+  </div>
 
     <!-- "Uygulamalarımızdan" (2026-12-08 müşteri revizyonu, madde 4) — eskiden
          "Koleksiyon" bölümünde duran 7 fotoğraf aslında döşenmiş showroom
          salon fotoğrafıydı (ürün değil, mekân) — buraya taşındı. Hangi
          projeye ait olduğu doğrulanmış veri değil, bu yüzden proje adı/
-         eşleştirme uydurulmadı, sadece "Showroom" olarak etiketlendi. -->
+         eşleştirme uydurulmadı, sadece "Showroom" olarak etiketlendi.
+         2026-12-13 müşteri revizyonu (Foto Paketi 5, madde 1a): gerçek
+         uygulama fotoğrafı (mobilya-uygulama-08) galerinin EN BAŞINA
+         eklendi, mevcut 01-07 aynen kaldı. -->
     <div class="container collection-app-section">
       <h2>Uygulamalarımızdan</h2>
       <div class="gallery-grid">
+        <div class="gallery-photo"><img src="../assets/koleksiyon-web/mobilya/uygulama-08.webp" alt="Corniche İstanbul showroom, özel tasarım mobilya uygulaması" loading="lazy"></div>
         <div class="gallery-photo"><img src="../assets/koleksiyon-web/mobilya/01.webp" alt="Corniche İstanbul showroom, özel tasarım mobilya uygulaması" loading="lazy"></div>
         <div class="gallery-photo"><img src="../assets/koleksiyon-web/mobilya/02.webp" alt="Corniche İstanbul showroom, özel tasarım mobilya uygulaması" loading="lazy"></div>
         <div class="gallery-photo"><img src="../assets/koleksiyon-web/mobilya/03.webp" alt="Corniche İstanbul showroom, özel tasarım mobilya uygulaması" loading="lazy"></div>
@@ -193,9 +205,14 @@
       </div>
     </div>
 
+    <!-- "Koleksiyondan" (2026-12-13 müşteri revizyonu, Foto Paketi 5 madde 1b)
+         — eski boş/gizli "Koleksiyon" bölümünün YERİNE geçti. 9 mobilya takımı
+         görseli (render, screenshot çerçeveleri kırpıldı), altlarına yazı
+         konmuyor, tıklayınca lightbox açılıyor. Veri: js/mobilya-data.js
+         (main.js initMobilyaKoleksiyonGrid). -->
     <div class="container collection-koleksiyon-section">
-      <h2>Koleksiyon</h2>
-      <div class="product-grid" data-product-grid="mobilya"></div>
+      <h2 data-tr="Koleksiyondan" data-en="From the Collection">Koleksiyondan</h2>
+      <div class="mobilya-koleksiyon-grid" data-mobilya-koleksiyon-grid></div>
     </div>
 
     <div class="container">
@@ -208,6 +225,13 @@
            ediyordu. Hedef/metin DEĞİŞMEDİ. -->
       <a class="detail-back" data-tr="← Koleksiyon" data-en="← Collection" href="index.html">← Koleksiyon</a>
     </div>
+
+<div class="lightbox" aria-hidden="true">
+  <button class="lightbox-close" aria-label="Kapat">×</button>
+  <button class="lightbox-nav lightbox-prev" aria-label="Önceki">‹</button>
+  <img src="" alt="">
+  <button class="lightbox-nav lightbox-next" aria-label="Sonraki">›</button>
+</div>
 </main>
 
 <footer class="site-footer">
@@ -254,6 +278,7 @@
 </a>
 
 <script src="../js/products-data.js"></script>
+<script src="../js/mobilya-data.js"></script>
 <script src="../js/main.js"></script>
 </body>
 </html>

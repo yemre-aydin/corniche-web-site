@@ -248,6 +248,7 @@ section + section,
 .about-grid img,
 .about-photo img,
 .showroom-hero img,
+.showroom-gallery-photo img,
 .detail-hero img,
 .before-after img,
 .gallery-photo img {
@@ -2014,6 +2015,45 @@ body.menu-open { overflow: hidden; }
   text-align: center;
 }
 
+/* Mobilya "Koleksiyondan" ızgarası (Foto Paketi 5, 2026-12-13) — Tekstil
+   kart/kutu düzeniyle AYNI (katalog boyutu render'lar, büyütme yok,
+   object-fit:contain), tek fark: altına yazı YOK (müşteri talimatı) ve
+   tek koleksiyon olduğu için kart tıklanınca direkt lightbox açılıyor
+   (bkz. main.js initMobilyaKoleksiyonGrid). */
+.mobilya-koleksiyon-grid {
+  margin-top: var(--heading-gap);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--photo-gap);
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .mobilya-koleksiyon-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 767px) {
+  .mobilya-koleksiyon-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.mobilya-koleksiyon-card { cursor: pointer; }
+.mobilya-koleksiyon-photo {
+  aspect-ratio: 4 / 5;
+  box-sizing: border-box;
+  border: var(--frame-border) solid var(--gumus);
+  padding: var(--frame-gap);
+  background: var(--frame-fill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: filter 0.3s ease, transform 0.3s ease;
+}
+.mobilya-koleksiyon-card:hover .mobilya-koleksiyon-photo { filter: brightness(1.12); transform: scale(1.03); }
+.mobilya-koleksiyon-photo img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
 /* Lightbox "Kumaş detayları / Fabric details" alt başlığı — sadece Tekstil
    sayfasında kullanılıyor (initTekstilGrid show() dolduruyor), diğer
    sayfalarda bu eleman DOM'da yok, etkilenmiyorlar. .lightbox'a
@@ -2288,9 +2328,14 @@ body.menu-open { overflow: hidden; }
 /* ==========================================================================
    SHOWROOM
    ========================================================================== */
-.showroom-hero { margin-top: var(--section-gap); height: 600px; }
-.showroom-hero .img-ph { height: 100%; }
-@media (max-width: 1023px) { .showroom-hero { margin-top: var(--section-gap); height: auto; aspect-ratio: 4/5; } }
+/* Foto Paketi 5 (2026-12-13) — gerçek cephe fotoğrafı geldi, eski sabit
+   600px'lik boş .img-ph kutusunun yerini aldı. Kaynak görsel küçük (540px) —
+   eski fixed-height kutu onu zorla büyütüp bulanıklaştırırdı, bu yüzden
+   kutu artık görsele göre şekilleniyor: width/height:auto + max-height ile
+   kendi boyutunda gösteriliyor, kapakta yükseklik sınırlanıyor, büyütme yok. */
+.showroom-hero { margin-top: var(--section-gap); display: flex; justify-content: center; }
+.showroom-hero img { width: auto; height: auto; max-width: 100%; max-height: 540px; object-fit: contain; }
+@media (max-width: 1023px) { .showroom-hero { margin-top: var(--section-gap); } .showroom-hero img { max-height: 420px; } }
 
 .showroom-info {
   margin-top: var(--section-gap);
@@ -2307,6 +2352,28 @@ body.menu-open { overflow: hidden; }
    PAKET 4 madde 2 (2026-12-11) — "Randevu Alın" butonu eklendi, ikisi yan
    yana (mobilde alt alta, gap aynı kalıyor). */
 .showroom-directions { margin-top: 24px; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+
+/* "Showroom'dan" (Foto Paketi 5, 2026-12-13) — adres/yol tarifi altında 2
+   sütunlu küçük galeri, 2 gerçek fotoğraf. Görseller küçük (540px) —
+   .collection-hero-photo ile AYNI mantık: width/height:auto + max-width:100%,
+   object-fit:contain, büyütme yok. */
+.showroom-gallery-section { margin-top: var(--section-gap); }
+.showroom-gallery-grid {
+  margin-top: var(--heading-gap);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--grid-gap);
+}
+.showroom-gallery-photo { display: flex; justify-content: center; }
+.showroom-gallery-photo img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+@media (max-width: 767px) {
+  .showroom-gallery-grid { grid-template-columns: 1fr; }
+}
 
 /* ==========================================================================
    İLETİŞİM

@@ -10,14 +10,23 @@
     "id": "mobilya",
     "tr": "Özel Tasarım Mobilya",
     "slug": "mobilya",
-    /* 2026-12-08 müşteri revizyonu (madde 4) — bu 7 fotoğrafın HEPSİ aslında
-       döşenmiş showroom/salon fotoğrafı (mekân fotoğrafı), beyaz/nötr zeminli
-       tekil ürün fotoğrafı DEĞİL (görsel olarak doğrulandı) — "Koleksiyon"
-       bölümünden çıkarılıp mobilya.html'deki "Uygulamalarımızdan" galerisine
-       taşındı (statik HTML, bkz. koleksiyon/mobilya.html). hasPhotos artık
-       false, bölüm main.js (initProductGrid) tarafından tamamen gizleniyor. */
-    "hasPhotos": false,
-    "products": []
+    /* Foto Paketi 5 — Mobilya (2026-12-13): gerçek kapak fotoğrafı geldi
+       (2_Koleksiyondan/00_KAPAK_mobilya-takimi-01.jpg). hasPhotos:true +
+       TEK kayıt — Aydınlatma/Tekstil/Aksesuar'daki AYNI desen: bu SADECE
+       initCollectionHome()'un Koleksiyon ana sayfasındaki (koleksiyon/index.html)
+       "Mobilya" kart kapağını doldurması için kullanılıyor. mobilya.html'in
+       KENDİ "Koleksiyondan" galerisi (9 görsel + lightbox) bu diziden değil,
+       ayrı js/mobilya-data.js (CORNICHE_MOBILYA) dosyasından besleniyor —
+       initProductGrid() mobilya için artık çağrılmıyor (eski
+       data-product-grid="mobilya" hook'u mobilya.html'den kaldırıldı).
+       Halkadaki "Özel Mobilya" kartı DEĞİŞMEDİ (ayrı veri, ring-categories.js). */
+    "hasPhotos": true,
+    "products": [
+      {
+        "id": "mobilya-kapak",
+        "src": "assets/koleksiyon-web/mobilya/mobilya-takimi-01.webp"
+      }
+    ]
   },
   {
     "id": "aydinlatma",
