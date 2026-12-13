@@ -170,18 +170,32 @@
 </div>
 
 <main>
-  <div class="container page-head">
-    <h1>Showroom</h1>
-    <!-- PAKET 4 madde 2 (2026-12-11 müşteri revizyonu) — giriş metni
-         müşterinin kendi verdiği metin birebir. -->
-    <p class="page-intro" data-tr="Corniche İstanbul showroom'u, bir mekânı tamamlayan her şeyi tek bir yerde görebileceğiniz, dokunabileceğiniz ve deneyebileceğiniz bir alan. Kumaşları elinizde hissetmek, ışığın renklere etkisini görmek ve ekibimizle projenizi konuşmak için sizi Levent'e bekliyoruz." data-en="The Corniche Istanbul showroom is a place to see, touch and try everything that completes a space. Come to Levent to feel the fabrics in your hands, see how light changes colour, and talk through your project with our team.">Corniche İstanbul showroom'u, bir mekânı tamamlayan her şeyi tek bir yerde görebileceğiniz, dokunabileceğiniz ve deneyebileceğiniz bir alan. Kumaşları elinizde hissetmek, ışığın renklere etkisini görmek ve ekibimizle projenizi konuşmak için sizi Levent'e bekliyoruz.</p>
-    <!-- 2026-12-13 müşteri revizyonu (Foto Paketi 5, madde 2a) — gerçek cephe
-         fotoğrafı geldi, eski boş/placeholder kutunun yerine geçti. Görsel
-         540px (küçük) — büyütülmüyor, kendi boyutunda gösteriliyor, kapakta
-         yükseklik sınırlanıyor (bkz. style.css .showroom-hero img). -->
-    <div class="showroom-hero">
+  <!-- 2026-12-14 müşteri revizyonu (madde 2) — eski dikey yerleşim (başlık/
+       metin bandı, altında kapak metnin ALTINDA kalıp 100%'de ekran dışına
+       taşıyordu) diğer koleksiyon sayfalarındaki ORTAK .collection-hero-split
+       ile DEĞİŞTİRİLDİ: masaüstünde SOL=başlık+giriş metni, SAĞ=kapak
+       fotoğrafı, kırpma/büyütme yok, sayfa açılır açılmaz kaydırmadan
+       tamamen görünür. Telefonda alt alta. -->
+  <div class="container collection-hero-split">
+    <div class="collection-hero-text">
+      <h1>Showroom</h1>
+      <!-- 2026-12-14 müşteri revizyonu (madde 6a) — giriş metni müşterinin
+           yeni verdiği metinle değiştirildi (birebir). -->
+      <p class="page-intro" data-tr="Levent'teki showroom'umuz, hayalinizdeki mekânın ilk kez somutlaştığı yer. Kahvenizi içerken kumaşlara dokunuyor, renkleri gün ışığında görüyor, seçenekleri ekibimizle birlikte yan yana koyuyoruz." data-en="Our showroom in Levent is where the space you have in mind first takes shape. Over a cup of coffee, you can touch the fabrics, see colours in daylight and lay out the options side by side with our team.">Levent'teki showroom'umuz, hayalinizdeki mekânın ilk kez somutlaştığı yer. Kahvenizi içerken kumaşlara dokunuyor, renkleri gün ışığında görüyor, seçenekleri ekibimizle birlikte yan yana koyuyoruz.</p>
+    </div>
+    <div class="collection-hero-photo">
       <img src="../assets/koleksiyon-web/showroom/showroom-cephe.webp" alt="Corniche İstanbul showroom cephesi" loading="eager" fetchpriority="high">
     </div>
+  </div>
+
+  <!-- "Showroom'da" (2026-12-14 müşteri revizyonu, madde 6b) — kapağın
+       altına, adres bölümünden önce yeni tanıtım bölümü. -->
+  <div class="container showroom-at-section">
+    <h2 data-tr="Showroom'da" data-en="At the Showroom">Showroom'da</h2>
+    <p class="page-intro" data-tr="Perde ve döşemelik kumaşlardan duvar kağıdına, aynalardan duvar çıtalarına, aydınlatmadan aksesuara kadar bir mekânı tamamlayan her şey burada. Numuneleri yan yana koyar, birbirleriyle nasıl uyum sağladıklarını birlikte görürüz. Kararsız kaldığınız yerde fikir verir, ölçüden uygulamaya kadar her adımda yanınızda oluruz." data-en="Everything that completes a space is here: curtain and upholstery fabrics, wallpaper, mirrors, wall mouldings, lighting and accessories. We put samples side by side and see together how they work with each other. Where you are unsure, we offer ideas, and we stay with you at every step, from measurement to installation.">Perde ve döşemelik kumaşlardan duvar kağıdına, aynalardan duvar çıtalarına, aydınlatmadan aksesuara kadar bir mekânı tamamlayan her şey burada. Numuneleri yan yana koyar, birbirleriyle nasıl uyum sağladıklarını birlikte görürüz. Kararsız kaldığınız yerde fikir verir, ölçüden uygulamaya kadar her adımda yanınızda oluruz.</p>
+  </div>
+
+  <div class="container">
     <div class="showroom-info">
       <div class="showroom-address">
         <p><strong>Levent Mah. Ebulula Mardin Cad. No:99, Beşiktaş/İstanbul 34330</strong></p>
@@ -202,17 +216,33 @@
     </div>
   </div>
 
-  <!-- "Showroom'dan" (2026-12-13 müşteri revizyonu, Foto Paketi 5 madde 2b) —
-       adres/yol tarifi bölümünün altına 2 sütunlu küçük galeri, 2 gerçek
-       showroom fotoğrafı. Görseller 540px (küçük) — büyütülmüyor, kendi
-       boyutunda gösteriliyor (bkz. style.css .showroom-gallery-grid img). -->
+  <!-- "Showroom'dan" (2026-12-13 Foto Paketi 5 madde 2b; 2026-12-14 müşteri
+       revizyonu madde 3) — eski 2 sütunlu "kendi boyutunda" küçük galeri,
+       540px'lik görselleri yarım sayfa genişliğine büyütüp bulanıklaştırdığı
+       için Mobilya'daki Uygulamalarımızdan ile AYNI .gallery-grid/
+       .gallery-photo kart boyutuna (4 sütun) geçti — bu boyutta görseller
+       kutudan küçük olduğundan büyütme olmuyor. 4 gerçek showroom fotoğrafı
+       eklendi (sitede zaten var, assets/koleksiyon-web/aksesuar/ — Aksesuar
+       sayfasındaki "Showroom'umuzdan" galerisiyle aynı kaynak görseller).
+       Tıklayınca lightbox açılıyor (main.js initShowroomGallery). -->
   <div class="container showroom-gallery-section">
     <h2 data-tr="Showroom'dan" data-en="From the Showroom">Showroom'dan</h2>
-    <div class="showroom-gallery-grid">
-      <div class="showroom-gallery-photo"><img src="../assets/koleksiyon-web/showroom/showroom-vitrin.webp" alt="Corniche İstanbul showroom vitrini" loading="lazy"></div>
-      <div class="showroom-gallery-photo"><img src="../assets/koleksiyon-web/showroom/showroom-kumas.webp" alt="Corniche İstanbul showroom, kumaş örnekleri" loading="lazy"></div>
+    <div class="gallery-grid" data-showroom-gallery>
+      <div class="gallery-photo"><img src="../assets/koleksiyon-web/showroom/showroom-vitrin.webp" alt="Corniche İstanbul showroom vitrini" loading="lazy" data-lightbox-idx="0"></div>
+      <div class="gallery-photo"><img src="../assets/koleksiyon-web/showroom/showroom-kumas.webp" alt="Corniche İstanbul showroom, kumaş örnekleri" loading="lazy" data-lightbox-idx="1"></div>
+      <div class="gallery-photo"><img src="../assets/koleksiyon-web/aksesuar/showroom-033.webp" alt="Corniche İstanbul showroom" loading="lazy" data-lightbox-idx="2"></div>
+      <div class="gallery-photo"><img src="../assets/koleksiyon-web/aksesuar/showroom-036.webp" alt="Corniche İstanbul showroom" loading="lazy" data-lightbox-idx="3"></div>
+      <div class="gallery-photo"><img src="../assets/koleksiyon-web/aksesuar/showroom-041.webp" alt="Corniche İstanbul showroom" loading="lazy" data-lightbox-idx="4"></div>
+      <div class="gallery-photo"><img src="../assets/koleksiyon-web/aksesuar/showroom-054.webp" alt="Corniche İstanbul showroom" loading="lazy" data-lightbox-idx="5"></div>
     </div>
   </div>
+
+<div class="lightbox" aria-hidden="true">
+  <button class="lightbox-close" aria-label="Kapat">×</button>
+  <button class="lightbox-nav lightbox-prev" aria-label="Önceki">‹</button>
+  <img src="" alt="">
+  <button class="lightbox-nav lightbox-next" aria-label="Sonraki">›</button>
+</div>
 </main>
 
 <footer class="site-footer">
@@ -240,6 +270,9 @@
           </a>
           <a href="https://www.facebook.com/profile.php?id=61595702484032" target="_blank" rel="noopener" aria-label="Facebook">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8.5h2.85l.43-3.3H13.5V8c0-.96.27-1.6 1.64-1.6h1.75V3.46C16.56 3.32 15.52 3.2 14.3 3.2c-2.44 0-4.1 1.49-4.1 4.22v2.78H7.35v3.3h2.85V22h3.3z"/></svg>
+          </a>
+          <a href="https://wa.me/905452822609" target="_blank" rel="noopener" aria-label="WhatsApp">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.5-.1-.6.1-.2.3-.7.9-.9 1-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.1.2-.3.3-.4.1-.2 0-.3 0-.5 0-.1-.6-1.5-.8-2-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.1 0 1.2.9 2.4 1 2.6.1.2 1.8 2.8 4.4 3.8.6.3 1.1.4 1.5.5.6.2 1.2.2 1.6.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.5-.3z"/><path d="M12 2a10 10 0 0 0-8.6 15l-1.1 4 4.1-1.1A10 10 0 1 0 12 2zm0 1.8a8.2 8.2 0 0 1 7 12.5l-.2.3.7 2.5-2.6-.7-.3.2A8.2 8.2 0 1 1 12 3.8z"/></svg>
           </a>
         </div>
       </div>

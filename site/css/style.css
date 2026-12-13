@@ -149,7 +149,9 @@ h3 { font-size: 24px; line-height: 1.25; }
   font-weight: 400;
   font-size: 20px;
   line-height: 1.4;
-  color: var(--acikgri);
+  /* 2026-12-14 müşteri revizyonu (madde 4) — koyu zemin üzerinde gri zor
+     okunuyordu, var(--yazi) (neredeyse beyaz) yapıldı. */
+  color: var(--yazi);
 }
 .intro-line .tagline-en {
   display: block;
@@ -247,8 +249,6 @@ section + section,
 .press-card .cover-photo img,
 .about-grid img,
 .about-photo img,
-.showroom-hero img,
-.showroom-gallery-photo img,
 .detail-hero img,
 .before-after img,
 .gallery-photo img {
@@ -1206,7 +1206,9 @@ body.menu-open { overflow: hidden; }
 .cat-intro {
   margin-top: var(--heading-gap);
   max-width: 640px;
-  color: var(--acikgri);
+  /* 2026-12-14 müşteri revizyonu (madde 4) — koyu zemin üzerinde gri zor
+     okunuyordu, var(--yazi) yapıldı. */
+  color: var(--yazi);
 }
 .cat-intro:empty { display: none; }
 .cat-intro + .project-grid { margin-top: 24px; }
@@ -1216,10 +1218,14 @@ body.menu-open { overflow: hidden; }
 .page-intro {
   margin-top: var(--heading-gap);
   max-width: 640px;
-  color: var(--acikgri);
+  /* 2026-12-14 müşteri revizyonu (madde 4) — koyu zemin üzerinde gri zor
+     okunuyordu, var(--yazi) yapıldı. */
+  color: var(--yazi);
 }
+/* .page-intro + .showroom-hero kuralı 2026-12-14 müşteri revizyonu (madde 2)
+   ile kaldırıldı — showroom/index.html artık .collection-hero-split
+   kullanıyor, .showroom-hero elemanı yok. */
 .page-intro + .services-list,
-.page-intro + .showroom-hero,
 .page-intro + .contact-grid { margin-top: calc(var(--section-gap) / 2); }
 
 /* PAKET 2 madde 2 (2026-12-11) — otel referans listesi, sadece Otel
@@ -1230,7 +1236,9 @@ body.menu-open { overflow: hidden; }
   font-size: 22px;
   margin: 0 0 12px;
 }
-.hotel-reflist p { color: var(--acikgri); margin: 0; }
+/* 2026-12-14 müşteri revizyonu (madde 4) — koyu zemin üzerinde gri zor
+   okunuyordu, var(--yazi) yapıldı. */
+.hotel-reflist p { color: var(--yazi); margin: 0; }
 
 .project-grid {
   /* Eskiden var(--section-gap) (120px masaüstü) — filtre sekmeleri ile ilk
@@ -2015,43 +2023,22 @@ body.menu-open { overflow: hidden; }
   text-align: center;
 }
 
-/* Mobilya "Koleksiyondan" ızgarası (Foto Paketi 5, 2026-12-13) — Tekstil
-   kart/kutu düzeniyle AYNI (katalog boyutu render'lar, büyütme yok,
-   object-fit:contain), tek fark: altına yazı YOK (müşteri talimatı) ve
-   tek koleksiyon olduğu için kart tıklanınca direkt lightbox açılıyor
-   (bkz. main.js initMobilyaKoleksiyonGrid). */
-.mobilya-koleksiyon-grid {
-  margin-top: var(--heading-gap);
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--photo-gap);
+/* Mobilya "Koleksiyondan" ızgarası (Foto Paketi 5, 2026-12-13; 2026-12-14
+   müşteri revizyonu madde 1) — görseller yatay (~16:9), ilk sürümdeki dikey
+   4:5 kutu üstte/altta büyük gri boşluk bırakıyordu. Artık Uygulamalarımızdan
+   galerisiyle (.gallery-grid/.gallery-photo) BİREBİR AYNI desen — çerçeve
+   stili dahil — kullanılıyor, tek fark sütun sayısı (3/2/1, görseller kare
+   olmadığı için 4 yerine 3) ve kutu oranı (16:9). main.js
+   (initMobilyaKoleksiyonGrid) kartları .gallery-photo olarak üretiyor. */
+.mobilya-koleksiyon-grid.gallery-grid {
+  grid-template-columns: repeat(3, 1fr);
 }
+.mobilya-koleksiyon-grid .gallery-photo { aspect-ratio: 16 / 9; }
 @media (min-width: 768px) and (max-width: 1023px) {
-  .mobilya-koleksiyon-grid { grid-template-columns: repeat(3, 1fr); }
+  .mobilya-koleksiyon-grid.gallery-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 767px) {
-  .mobilya-koleksiyon-grid { grid-template-columns: repeat(2, 1fr); }
-}
-.mobilya-koleksiyon-card { cursor: pointer; }
-.mobilya-koleksiyon-photo {
-  aspect-ratio: 4 / 5;
-  box-sizing: border-box;
-  border: var(--frame-border) solid var(--gumus);
-  padding: var(--frame-gap);
-  background: var(--frame-fill);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  transition: filter 0.3s ease, transform 0.3s ease;
-}
-.mobilya-koleksiyon-card:hover .mobilya-koleksiyon-photo { filter: brightness(1.12); transform: scale(1.03); }
-.mobilya-koleksiyon-photo img {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-  object-fit: contain;
+  .mobilya-koleksiyon-grid.gallery-grid { grid-template-columns: 1fr; }
 }
 
 /* Lightbox "Kumaş detayları / Fabric details" alt başlığı — sadece Tekstil
@@ -2279,7 +2266,9 @@ body.menu-open { overflow: hidden; }
 .child-rooms-intro {
   margin-top: var(--heading-gap);
   max-width: 640px;
-  color: var(--acikgri);
+  /* 2026-12-14 müşteri revizyonu (madde 4) — koyu zemin üzerinde gri zor
+     okunuyordu, var(--yazi) yapıldı. */
+  color: var(--yazi);
 }
 .child-room-section h2 { margin: 0; }
 /* item 8: intro paragrafı ile ilk proje başlığı arasındaki boşluk özellikle
@@ -2328,14 +2317,11 @@ body.menu-open { overflow: hidden; }
 /* ==========================================================================
    SHOWROOM
    ========================================================================== */
-/* Foto Paketi 5 (2026-12-13) — gerçek cephe fotoğrafı geldi, eski sabit
-   600px'lik boş .img-ph kutusunun yerini aldı. Kaynak görsel küçük (540px) —
-   eski fixed-height kutu onu zorla büyütüp bulanıklaştırırdı, bu yüzden
-   kutu artık görsele göre şekilleniyor: width/height:auto + max-height ile
-   kendi boyutunda gösteriliyor, kapakta yükseklik sınırlanıyor, büyütme yok. */
-.showroom-hero { margin-top: var(--section-gap); display: flex; justify-content: center; }
-.showroom-hero img { width: auto; height: auto; max-width: 100%; max-height: 540px; object-fit: contain; }
-@media (max-width: 1023px) { .showroom-hero { margin-top: var(--section-gap); } .showroom-hero img { max-height: 420px; } }
+/* 2026-12-14 müşteri revizyonu (madde 2) — eski .showroom-hero (kapak metnin
+   ALTINDA, 100%'de ekran dışına taşıyordu) TAMAMEN KALDIRILDI, yerine ORTAK
+   .collection-hero-split geldi (bkz. yukarıdaki KOLEKSİYON bölümü — Tekstil/
+   Aydınlatma/Aksesuar/Mobilya ile aynı sınıf). */
+.showroom-at-section { margin-top: var(--section-gap); }
 
 .showroom-info {
   margin-top: var(--section-gap);
@@ -2353,27 +2339,13 @@ body.menu-open { overflow: hidden; }
    yana (mobilde alt alta, gap aynı kalıyor). */
 .showroom-directions { margin-top: 24px; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
 
-/* "Showroom'dan" (Foto Paketi 5, 2026-12-13) — adres/yol tarifi altında 2
-   sütunlu küçük galeri, 2 gerçek fotoğraf. Görseller küçük (540px) —
-   .collection-hero-photo ile AYNI mantık: width/height:auto + max-width:100%,
-   object-fit:contain, büyütme yok. */
+/* "Showroom'dan" (Foto Paketi 5, 2026-12-13; 2026-12-14 müşteri revizyonu
+   madde 3) — eski özel "kendi boyutunda" 2 sütunlu galeri 540px'lik
+   görselleri yarım sayfa genişliğine büyütüp bulanıklaştırıyordu. Artık
+   Mobilya'daki Uygulamalarımızdan ile AYNI .gallery-grid/.gallery-photo
+   kartı (4 sütun, object-fit:cover) — bu boyutta görseller kutudan büyük
+   olmadığından büyütme olmuyor. Lightbox main.js initShowroomGallery(). */
 .showroom-gallery-section { margin-top: var(--section-gap); }
-.showroom-gallery-grid {
-  margin-top: var(--heading-gap);
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--grid-gap);
-}
-.showroom-gallery-photo { display: flex; justify-content: center; }
-.showroom-gallery-photo img {
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  object-fit: contain;
-}
-@media (max-width: 767px) {
-  .showroom-gallery-grid { grid-template-columns: 1fr; }
-}
 
 /* ==========================================================================
    İLETİŞİM
@@ -2416,7 +2388,9 @@ body.menu-open { overflow: hidden; }
   font-family: 'Jost', sans-serif;
   font-size: 12px;
   text-transform: uppercase;
-  color: var(--acikgri);
+  /* 2026-12-14 müşteri revizyonu (madde 4) — koyu zemin üzerinde gri zor
+     okunuyordu, var(--yazi) yapıldı. */
+  color: var(--yazi);
 }
 .form-field input,
 .form-field select,

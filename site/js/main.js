@@ -280,7 +280,7 @@
      dokunmuyor, onlar olduğu gibi ilgili sayfaya/PDF'e gitmeye devam ediyor. */
   function initGenericLightbox() {
     if (document.querySelector('.lightbox')) return; // zaten var (özel sayfa)
-    var selector = '.about-photo img, .showroom-hero img, .product-photo-inner img';
+    var selector = '.about-photo img, .product-photo-inner img';
     var candidates = Array.prototype.slice.call(document.querySelectorAll(selector)).filter(function (img) {
       return !img.closest('a');
     });
@@ -2178,11 +2178,14 @@
   }
 
   /* ---------------- Mobilya "Koleksiyondan" ızgarası (Foto Paketi 5,
-     2026-12-13) ----------------
+     2026-12-13; 2026-12-14 müşteri revizyonu madde 1) ----------------
      koleksiyon/mobilya.html'e özel: Tekstil'deki lightbox desenini KOPYALAR
      ama tek koleksiyon (9 görsel) olduğu için flatten/aralık mantığı yok —
      lightbox prev/next tüm dizi içinde wrap ediyor. Altına yazı KONMUYOR
-     (müşteri talimatı), caption elemanı da yok. Veri: js/mobilya-data.js
+     (müşteri talimatı), caption elemanı da yok. Kartlar artık
+     Uygulamalarımızdan ile AYNI .gallery-photo deseni (16:9, object-fit:
+     cover, çerçeve stili aynı) — görseller yatay olduğu için eski dikey 4:5
+     kutudaki büyük boşluklar kalktı. Veri: js/mobilya-data.js
      (window.CORNICHE_MOBILYA). */
   function initMobilyaKoleksiyonGrid() {
     var heroEl = document.querySelector('[data-mobilya-hero]');
@@ -2202,18 +2205,15 @@
 
     gridEl.innerHTML = '';
     items.forEach(function (fname, idx) {
-      var card = document.createElement('article');
-      card.className = 'mobilya-koleksiyon-card';
       var photo = document.createElement('div');
-      photo.className = 'mobilya-koleksiyon-photo';
+      photo.className = 'gallery-photo';
       var img = document.createElement('img');
       img.src = '../assets/koleksiyon-web/mobilya/' + fname;
       img.alt = 'Mobilya takımı – Corniche İstanbul';
       img.loading = 'lazy';
       img.setAttribute('data-lightbox-idx', idx);
       photo.appendChild(img);
-      card.appendChild(photo);
-      gridEl.appendChild(card);
+      gridEl.appendChild(photo);
     });
 
     var lightbox = document.querySelector('.lightbox');
@@ -2221,6 +2221,83 @@
     var curIdx = 0;
 
     if (lightbox && lbImg) {
+      var show = function (i) {
+        curIdx = i;
+        lbImg.src = imgs[curIdx];
+      };
+      var showPrev = function () {
+        var next = curIdx - 1;
+        if (next < 0) next = imgs.length - 1;
+        show(next);
+      };
+      var showNext = function () {
+        var next = curIdx + 1;
+        if (next >= imgs.length) next = 0;
+        show(next);
+      };
+      gridEl.addEventListener('click', function (e) {
+        var t = e.target;
+        if (t.tagName === 'IMG' && t.hasAttribute('data-lightbox-idx')) {
+          show(parseInt(t.getAttribute('data-lightbox-idx'), 10));
+          lightbox.classList.add('is-open');
+        }
+      });
+      lightbox.querySelector('.lightbox-close').addEventListener('click', function () {
+        lightbox.classList.remove('is-open');
+      });
+      lightbox.addEventListener('click', function (e) {
+        if (e.target === lightbox) lightbox.classList.remove('is-open');
+      });
+      lightbox.querySelector('.lightbox-prev').addEventListener('click', showPrev);
+      lightbox.querySelector('.lightbox-next').addEventListener('click', showNext);
+      document.addEventListener('keydown', function (e) {
+        if (!lightbox.classList.contains('is-open')) return;
+        if (e.key === 'Escape') lightbox.classList.remove('is-open');
+        if (e.key === 'ArrowLeft') showPrev();
+        if (e.key === 'ArrowRight') showNext();
+      });
+      (function () {
+        var startX = 0, startY = 0, tracking = false;
+        lightbox.addEventListener('touchstart', function (e) {
+          if (!e.touches || !e.touches.length) return;
+          tracking = true;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+        }, { passive: true });
+        lightbox.addEventListener('touchend', function (e) {
+          if (!tracking) return;
+          tracking = false;
+          var t = e.changedTouches && e.changedTouches[0];
+          if (!t) return;
+          var dx = t.clientX - startX;
+          var dy = t.clientY - startY;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            if (dx < 0) showNext(); else showPrev();
+          }
+        }, { passive: true });
+      })();
+    }
+  }
+
+  /* ---------------- Showroom "Showroom'dan" galerisi (2026-12-14 müşteri
+     revizyonu, madde 3) ----------------
+     showroom/index.html'e özel: statik HTML'deki 6 .gallery-photo img'inin
+     (vitrin, kumaş, + 4 aksesuar showroom fotoğrafı) data-lightbox-idx
+     değerlerini kullanıp paylaşılan .lightbox'ı açıyor — initMobilyaKoleksiyonGrid
+     ile AYNI basit wrap mantığı (tek düz dizi, flatten/aralık yok). Görseller
+     JS'te yeniden ÜRETİLMİYOR (statik HTML'de zaten var), sadece lightbox
+     tıklama/gezinme eklendi. */
+  function initShowroomGallery() {
+    var gridEl = document.querySelector('[data-showroom-gallery]');
+    if (!gridEl) return;
+    var imgEls = Array.prototype.slice.call(gridEl.querySelectorAll('img[data-lightbox-idx]'));
+    var imgs = imgEls.map(function (img) { return img.getAttribute('src'); });
+
+    var lightbox = document.querySelector('.lightbox');
+    var lbImg = lightbox ? lightbox.querySelector('img') : null;
+    var curIdx = 0;
+
+    if (lightbox && lbImg && imgs.length) {
       var show = function (i) {
         curIdx = i;
         lbImg.src = imgs[curIdx];
@@ -2444,6 +2521,7 @@
     initAksesuarGrid();
     initTekstilGrid();
     initMobilyaKoleksiyonGrid();
+    initShowroomGallery();
     initProjectGrid();
     initProjectDetail();
     initWorldMap();
