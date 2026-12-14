@@ -18,6 +18,11 @@
       introTr: 'Bir ev, sahibini anlatmalı. Dairelerden yalı dairelerine kadar her konut projesinde ışığı, manzarayı ve günlük yaşamı merkeze alan, size ait hissettiren iç mekânlar kurguluyoruz.',
       introEn: 'A home should tell the story of the people who live in it. From apartments to waterfront residences, we create interiors built around light, view and everyday life: spaces that feel like yours.' },
     { id: 'yat',     tr: 'Yat & Marin',       en: 'Yacht & Marine',    slug: 'yat-marin',         angle: 90,  w: 180, h: 120, isHotel: false, labelPos: 'below',
+      // link (Foto Paketi 6, 2026-12-14) — CORNICHE_RING_CATEGORIES zaten
+      // kendi link'ini veriyor, bu alan sadece ring-categories.js eksik/
+      // yüklenmemiş olsaydı devreye girecek yedek (main.js: cat.link ||
+      // 'projeler/index.html?kategori=' + cat.id).
+      link: 'projeler/yat-marin.html',
       introTr: 'Denizde yaşam, karada olduğu kadar özen ister. Yat iç mekânları için perde, jaluzi, döşeme ve tekstil uygulamalarının yanında, Corniche Mare koleksiyonumuzla nevresimden sofraya kadar denize özel çözümler sunuyoruz.',
       introEn: 'Life at sea deserves the same care as life on land. Alongside curtains, blinds, upholstery and textiles for yacht interiors, our Corniche Mare collection offers sea-ready pieces from bed linen to tableware.' },
     { id: 'ticari',  tr: 'Ticari Mekânlar',   en: 'Commercial Spaces', slug: 'ticari-mekanlar',   angle: 150, w: 180, h: 120, isHotel: false, labelPos: 'below',

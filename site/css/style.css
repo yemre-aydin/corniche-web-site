@@ -1923,6 +1923,71 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
 .aksesuar-showroom-more-wrap[hidden] { display: none; }
 
 /* ==========================================================================
+   PROJELER — Yat & Marin (Corniche Mare) katalog sayfası (Foto Paketi 6,
+   2026-12-14 müşteri talimatı, OKU_BENI.txt). Aydınlatma/Aksesuar ile AYNI
+   filtre+ızgara mimarisi (.product-card/.product-photo paylaşılıyor) — tek
+   fark: "Mekânda" ara-kart yok, sayfalama ("Daha fazla göster") yok (filtre
+   seçilince tüm sonuçlar tek seferde basılıyor), kart altında liste.csv'deki
+   küçük ürün etiketi var (.small-label), filtre seçilince o grubun tanıtım
+   metni ızgaranın üstünde görünüyor. ========================================= */
+.yat-marin-filters {
+  margin-top: var(--heading-gap);
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+.yat-marin-filters button {
+  font-family: 'Jost', sans-serif;
+  font-size: 14px;
+  color: var(--yazi);
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid transparent;
+}
+.yat-marin-filters button.is-active { color: var(--beyaz); border-color: var(--gumus); }
+@media (max-width: 1023px) {
+  .yat-marin-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 20px;
+    scrollbar-width: none;
+  }
+  .yat-marin-filters::-webkit-scrollbar { display: none; }
+  .yat-marin-filters button { font-size: 15px; white-space: nowrap; }
+}
+
+/* Filtre seçilince ızgaranın üstünde çıkan grup başlığı+metni — JS doldurup
+   gösteriyor (main.js initYatMarinGrid). "Tümü"de boş/[hidden] kalıyor,
+   sadece üstteki sayfa giriş metni (.product-intro) görünür. */
+.yat-marin-intro { margin-top: var(--heading-gap); }
+.yat-marin-intro[hidden] { display: none; }
+.yat-marin-intro h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  margin: 0 0 10px;
+}
+.yat-marin-intro p { max-width: 720px; }
+
+.yat-marin-grid {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--photo-gap);
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .yat-marin-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 767px) {
+  .yat-marin-grid { grid-template-columns: repeat(2, 1fr); }
+}
+/* Kart altı küçük etiket (liste.csv, ör. "Laverno", "Buz Kovası") —
+   .small-label stilini kullanıyor, boşluk .project-card .small-label ile
+   aynı kural (16px masaüstü / 12px mobil). */
+.yat-marin-grid .product-card-label { margin-top: 16px; display: block; }
+@media (max-width: 1023px) {
+  .yat-marin-grid .product-card-label { margin-top: 12px; }
+}
+
+/* ==========================================================================
    KOLEKSİYON — split-hero kapak (ORTAK desen, Tekstil/Aydınlatma/Aksesuar).
    İlk olarak Tekstil için kuruldu (Foto Paketi 4, 2026-12-12, müşterinin
    OKU_BENI'nin "ortadan kırp" talimatının YERİNE geçen ek talimatı);

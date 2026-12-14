@@ -2092,6 +2092,192 @@
     }
   }
 
+  /* ---------------- Yat & Marin ızgarası (Foto Paketi 6, 2026-12-14) ----------------
+     projeler/yat-marin.html'e özel: Aydınlatma/Aksesuar'la AYNI filtre+ızgara
+     mimarisi (.product-card/.product-photo paylaşılıyor) ama OKU_BENI daha
+     basit istedi — "Mekânda" ara-kartı yok, sayfalama ("Daha fazla göster")
+     yok, filtrelenen tüm kartlar tek seferde basılıyor. İki ek özellik:
+     1) her kartın altında liste.csv'deki küçük ürün etiketi (.small-label),
+     2) filtre seçilince o grubun tanıtım metni ızgaranın üstünde görünüyor
+     ("Tümü"de boş/gizli — sadece üstteki sayfa giriş metni kalıyor). Veri:
+     js/yat-marin-data.js (window.CORNICHE_YAT_MARIN). */
+  function initYatMarinGrid() {
+    var gridEl = document.querySelector('[data-yat-marin-grid]');
+    var data = window.CORNICHE_YAT_MARIN;
+    if (!gridEl || !data) return;
+
+    var heroEl = document.querySelector('[data-yat-marin-hero]');
+    if (heroEl && data.kapak) {
+      heroEl.innerHTML = '<img src="../' + data.kapak.src + '" alt="Corniche Mare – Corniche İstanbul" loading="eager" fetchpriority="high">';
+    } else if (heroEl) {
+      heroEl.style.display = 'none';
+    }
+
+    var filtersWrap = document.querySelector('[data-yat-marin-filters]');
+    var introEl = document.querySelector('[data-yat-marin-intro]');
+    var lightbox = document.querySelector('.lightbox');
+    var lbImg = lightbox ? lightbox.querySelector('img') : null;
+
+    // Metinler müşterinin kendi verdiği metin (OKU_BENI talimatı), birebir —
+    // uydurulmadı. "yat-ic-mekani" filtresinin görünen adı ("Yat İç Mekânı")
+    // ile ızgara üstündeki bölüm başlığı FARKLI (müşteri talimatı, OKU_BENI
+    // madde 17): filtre düğmesi "Yat İç Mekânı", başlık "Duvar Kağıdı, Perde,
+    // Halı ve Mobilya".
+    var FILTER_META = {
+      'nevresim-havlu': {
+        tr: 'Nevresim & Havlu', en: 'Bed & Bath',
+        textTr: "Laverno'nun zincir nakışından Bari'nin ince çizgilerine, her koleksiyon denizin sakin zarafetini kabine taşıyor. Nevresim takımları çift kişilik ve king size, havlu setleri mini, yüz, vücut ve paspas olarak hazırlanıyor. Güverte için plaj havlusu ve peştemal de koleksiyonda.",
+        textEn: "From Laverno's chain embroidery to Bari's fine lines, each collection brings the calm elegance of the sea into the cabin. Bed linen sets come in double and king size; towel sets include mini, face, bath and bath mat. Beach towels and peshtemals complete the collection for the deck."
+      },
+      'sofra': {
+        tr: 'Sofra', en: 'Table',
+        textTr: 'Denizde kurulan sofra, karada kurulandan daha özenli olmayı hak eder. Zincir nakışlı masa örtüsü takımlarımız ve mercandan deniz kabuğuna uzanan motifleriyle Amerikan servislerimiz, her öğünü bir davete dönüştürüyor.',
+        textEn: 'A table set at sea deserves even more care than one on land. Our chain-embroidered table linen sets and placemats with motifs from coral to seashells turn every meal into an occasion.'
+      },
+      'aksesuar': {
+        tr: 'Aksesuar', en: 'Accessories',
+        textTr: 'Tepsilerden termoslara, buz kovalarından mumlara kadar her parça hem şık hem kullanışlı. Deri dokulu yüzeyler ve metal detaylar teknenin karakterine eşlik ederken, deniz motifli kırlentler güverteye renk katıyor.',
+        textEn: 'From trays and thermoses to ice buckets and candles, every piece is both refined and practical. Leather-textured surfaces and metal details suit the character of the yacht, while sea-inspired cushions bring colour to the deck.'
+      },
+      'yat-ic-mekani': {
+        tr: 'Duvar Kağıdı, Perde, Halı ve Mobilya', en: 'Wallpaper, Curtains, Rugs and Furniture',
+        textTr: "Bir teknenin iç mekânı, evdeki kadar konforlu ama denizin koşullarına uygun olmalı. Duvar kağıdından perdeye, halıdan mobilyaya kadar yatınızın iç mekânını bütüncül bir tasarımla ele alıyoruz.",
+        textEn: "A yacht's interior should be as comfortable as a home, yet suited to life at sea. From wallpaper and curtains to rugs and furniture, we approach your yacht's interior as one complete design."
+      }
+    };
+
+    var activeFilter = 'tumu';
+    var cards = [];        // liste.csv sırası korunur
+    var lightboxImgs = []; // cards ile paralel, aynı sırada
+    var curIdx = 0;
+
+    function updateIntro() {
+      if (!introEl) return;
+      introEl.innerHTML = '';
+      var meta = FILTER_META[activeFilter];
+      if (!meta) { introEl.hidden = true; return; }
+      introEl.hidden = false;
+      var h2 = document.createElement('h2');
+      h2.setAttribute('data-tr', meta.tr);
+      h2.setAttribute('data-en', meta.en);
+      h2.textContent = meta.tr;
+      var p = document.createElement('p');
+      p.setAttribute('data-tr', meta.textTr);
+      p.setAttribute('data-en', meta.textEn);
+      p.textContent = meta.textTr;
+      introEl.appendChild(h2);
+      introEl.appendChild(p);
+    }
+
+    function buildCards() {
+      cards = data.items.filter(function (it) {
+        return activeFilter === 'tumu' || it.slug === activeFilter;
+      });
+      lightboxImgs = cards.map(function (c) { return '../' + c.src; });
+    }
+
+    function makeCardEl(item, globalIdx) {
+      var el = document.createElement('article');
+      el.className = 'product-card';
+      var photo = document.createElement('div');
+      photo.className = 'product-photo ratio-1-1';
+      var inner = document.createElement('div');
+      inner.className = 'product-photo-inner';
+      var img = document.createElement('img');
+      img.src = '../' + item.src;
+      img.alt = item.etiketTr + ' – Corniche Mare – Corniche İstanbul';
+      img.loading = 'lazy';
+      img.setAttribute('data-lightbox-idx', globalIdx);
+      inner.appendChild(img);
+      photo.appendChild(inner);
+      el.appendChild(photo);
+      if (item.etiketTr) {
+        var label = document.createElement('span');
+        label.className = 'small-label product-card-label';
+        label.setAttribute('data-tr', item.etiketTr);
+        label.setAttribute('data-en', item.etiketEn || item.etiketTr);
+        label.textContent = item.etiketTr;
+        el.appendChild(label);
+      }
+      return el;
+    }
+
+    function render() {
+      gridEl.innerHTML = '';
+      for (var i = 0; i < cards.length; i++) {
+        gridEl.appendChild(makeCardEl(cards[i], i));
+      }
+    }
+
+    function resetAndRender() {
+      buildCards();
+      updateIntro();
+      render();
+    }
+
+    if (filtersWrap) {
+      var btns = filtersWrap.querySelectorAll('button');
+      for (var fi = 0; fi < btns.length; fi++) {
+        btns[fi].addEventListener('click', function () {
+          for (var k = 0; k < btns.length; k++) btns[k].classList.remove('is-active');
+          this.classList.add('is-active');
+          activeFilter = this.getAttribute('data-tur');
+          resetAndRender();
+        });
+      }
+    }
+
+    if (lightbox && lbImg) {
+      var show = function (i) {
+        curIdx = (i + lightboxImgs.length) % lightboxImgs.length;
+        lbImg.src = lightboxImgs[curIdx];
+      };
+      gridEl.addEventListener('click', function (e) {
+        var t = e.target;
+        if (t.tagName === 'IMG' && t.hasAttribute('data-lightbox-idx')) {
+          show(parseInt(t.getAttribute('data-lightbox-idx'), 10));
+          lightbox.classList.add('is-open');
+        }
+      });
+      lightbox.querySelector('.lightbox-close').addEventListener('click', function () {
+        lightbox.classList.remove('is-open');
+      });
+      lightbox.addEventListener('click', function (e) {
+        if (e.target === lightbox) lightbox.classList.remove('is-open');
+      });
+      lightbox.querySelector('.lightbox-prev').addEventListener('click', function () { show(curIdx - 1); });
+      lightbox.querySelector('.lightbox-next').addEventListener('click', function () { show(curIdx + 1); });
+      document.addEventListener('keydown', function (e) {
+        if (!lightbox.classList.contains('is-open')) return;
+        if (e.key === 'Escape') lightbox.classList.remove('is-open');
+        if (e.key === 'ArrowLeft') show(curIdx - 1);
+        if (e.key === 'ArrowRight') show(curIdx + 1);
+      });
+      (function () {
+        var startX = 0, startY = 0, tracking = false;
+        lightbox.addEventListener('touchstart', function (e) {
+          if (!e.touches || !e.touches.length) return;
+          tracking = true;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+        }, { passive: true });
+        lightbox.addEventListener('touchend', function (e) {
+          if (!tracking) return;
+          tracking = false;
+          var t = e.changedTouches && e.changedTouches[0];
+          if (!t) return;
+          var dx = t.clientX - startX;
+          var dy = t.clientY - startY;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            if (dx < 0) show(curIdx + 1); else show(curIdx - 1);
+          }
+        }, { passive: true });
+      })();
+    }
+
+    resetAndRender();
+  }
+
   /* ---------------- Tekstil koleksiyon kartları (Foto Paketi 4, 2026-12-12) ----------------
      Aydınlatma/Aksesuar'dan MİMARİ OLARAK FARKLI: düz ızgara+filtre değil,
      7 "koleksiyon kartı" (klasör = kart, sıra liste.csv/OKU_BENI sırası).
@@ -2594,6 +2780,7 @@
     initProductGrid();
     initAydinlatmaGrid();
     initAksesuarGrid();
+    initYatMarinGrid();
     initTekstilGrid();
     initMobilyaKoleksiyonGrid();
     initShowroomGallery();

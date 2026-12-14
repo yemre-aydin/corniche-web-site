@@ -60,11 +60,15 @@
        kullanılıyor (en azından gerçekten bir otel projesi). Yeni fotoğraflar
        gelince bu satır güncellenecek. */
     { id: 'hospitality', tr: 'Otel Projeleri',    en: 'Hospitality',       img: 'assets/projeler-web/abant-kosk-otel/01-lounge.webp',    link: 'projeler/index.html?kategori=otel',    w: 180, h: 120 },
-    /* Yat & Marin geçici olarak halkadan kaldırıldı (item 10, 2026-12-08) —
-       mevcut görsel (yenikoy-project/01-banyo.webp) bu kategoriyle ilgisi
-       olmayan bir banyo fotoğrafıydı, gerçek bir yat fotoğrafı henüz yok.
-       Yeni fotoğraflar gelince satırı geri aç ve doğru img yolunu ver.
-    { id: 'yacht-marine',tr: 'Yat & Marin',       en: 'Yacht & Marine',    img: 'assets/projeler-web/yenikoy-project/01-banyo.webp',     link: 'projeler/index.html?kategori=yat',     w: 180, h: 120 }, */
+    /* Yat & Marin halkaya geri açıldı (Foto Paketi 6, 2026-12-14 müşteri
+       talimatı) — eski yenikoy-project/01-banyo.webp (ilgisiz bir banyo
+       fotoğrafı) kaldırıldı, yerine yeni projeler/yat-marin.html sayfasının
+       kendi kapak görseli geldi (Aydınlatma/Aksesuar/Tekstil'in kapak
+       görselini halka kartında da yeniden kullanma deseniyle aynı). Link
+       artık projeler/index.html?kategori=yat DEĞİL, doğrudan yeni statik
+       sayfaya gidiyor (müşteri talimatı: "Menüdeki ve ana sayfadaki 'Yat &
+       Marin' bağlantıları bu sayfaya gitsin"). */
+    { id: 'yacht-marine',tr: 'Yat & Marin',       en: 'Yacht & Marine',    img: 'assets/koleksiyon-web/yat-marin/kapak.webp',            link: 'projeler/yat-marin.html',              w: 180, h: 120 },
     { id: 'commercial',  tr: 'Ticari Mekânlar',   en: 'Commercial Spaces', img: 'assets/projeler-web/berkozan/02-toplanti-odasi.webp',   link: 'projeler/index.html?kategori=ticari',  w: 180, h: 120 },
     { id: 'kids-rooms',  tr: 'Çocuk Odaları',     en: "Kids' Rooms",       img: 'assets/cocuk-odalari/maya/01-concept.webp',             link: 'projeler/cocuk-odalari.html',          w: 180, h: 120 },
     { id: 'bespoke',     tr: 'Özel Mobilya',      en: 'Bespoke Furniture', img: 'assets/koleksiyon-web/mobilya/01.webp',                 link: 'koleksiyon/mobilya.html',              w: 180, h: 120 },

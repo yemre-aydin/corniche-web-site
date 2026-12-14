@@ -418,7 +418,7 @@
     "category": "yenileme",
     "city": "İstanbul",
     "subtitle": "Perde Uygulaması",
-    "cover": { "src": "assets/projeler-web/kalender-kasri/01-perde-uygulamasi.webp", "label": "Perde uygulaması" },
+    "cover": { "src": "assets/projeler-web/kalender-kasri/02-perde-uygulamasi.webp", "label": "Perde uygulaması" },
     "gallery": [
       { "src": "assets/projeler-web/kalender-kasri/01-perde-uygulamasi.webp", "label": "Perde uygulaması" },
       { "src": "assets/projeler-web/kalender-kasri/02-perde-uygulamasi.webp", "label": "Perde uygulaması" }
