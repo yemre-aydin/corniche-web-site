@@ -1225,8 +1225,13 @@ body.menu-open { overflow: hidden; }
 /* .page-intro + .showroom-hero kuralı 2026-12-14 müşteri revizyonu (madde 2)
    ile kaldırıldı — showroom/index.html artık .collection-hero-split
    kullanıyor, .showroom-hero elemanı yok. */
-.page-intro + .services-list,
-.page-intro + .contact-grid { margin-top: calc(var(--section-gap) / 2); }
+.page-intro + .services-list { margin-top: calc(var(--section-gap) / 2); }
+/* 2026-12-14 müşteri revizyonu (ikinci tur, madde 1) — İletişim'de .page-intro artık
+   .contact-grid'in İÇİNDE (sol sütunun ilk elemanı), .contact-grid'in
+   kendisinin sibling'i değil; h1 doğrudan contact-grid'e bağlanıyor (bkz.
+   aşağıda h1 + .contact-grid), eski ".page-intro + .contact-grid" kuralı bu
+   yüzden kaldırıldı. */
+h1 + .contact-grid { margin-top: var(--heading-gap); }
 
 /* PAKET 2 madde 2 (2026-12-11) — otel referans listesi, sadece Otel
    Projeleri kategorisinde main.js'teki [hidden] kontrolüyle görünür. */
@@ -2357,6 +2362,14 @@ body.menu-open { overflow: hidden; }
   .contact-grid { grid-template-columns: 1fr; margin-top: var(--section-gap); gap: 40px; }
 }
 
+/* 2026-12-14 müşteri revizyonu (ikinci tur, madde 1) — .page-intro artık sol sütunun
+   ilk elemanı: kendi varsayılan margin-top'u (var(--heading-gap), h1'in
+   hemen altına oturması için tasarlanmıştı) burada sıfırlanıyor ki sağ
+   sütundaki formun ilk satırıyla AYNI hizada başlasın; altındaki
+   .contact-info-list kendi boşluğunu bu kuraldan alıyor. */
+.contact-col > .page-intro { margin-top: 0; }
+.page-intro + .contact-info-list { margin-top: var(--heading-gap); }
+
 .contact-info-list { display: flex; flex-direction: column; gap: 28px; }
 .contact-info-item .small-label { display: block; }
 .contact-info-item .value { margin-top: 8px; display: block; font-size: 17px; color: var(--yazi); }
@@ -2383,7 +2396,9 @@ body.menu-open { overflow: hidden; }
    kaplayıp alanlar çok yüksek/aralıklı duruyordu: max-width eklendi, alan
    yüksekliği/aralıkları daraltıldı, Ad Soyad+Telefon ve E-posta+Proje Türü
    ikili satırlara alındı (bkz. .form-row, aşağıda). */
-.contact-form { display: flex; flex-direction: column; gap: 18px; max-width: 480px; }
+/* 2026-12-14 müşteri revizyonu (ikinci tur, madde 2) — form bir tık daha
+   küçüldü: eski max-width 480px. */
+.contact-form { display: flex; flex-direction: column; gap: 18px; max-width: 440px; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 @media (max-width: 767px) {
   .form-row { grid-template-columns: 1fr; }
@@ -2405,14 +2420,16 @@ body.menu-open { overflow: hidden; }
   background: transparent;
   border: none;
   border-bottom: 1px solid var(--gumus);
-  height: 40px;
+  /* 2026-12-14 müşteri revizyonu (ikinci tur, madde 2) — eski 40px. */
+  height: 36px;
   font-size: 16px;
   color: var(--yazi);
   padding: 0;
   font-family: inherit;
 }
 .form-field select { appearance: none; -webkit-appearance: none; border-radius: 0; }
-.form-field textarea { height: auto; min-height: 96px; padding-top: 8px; border: 1px solid var(--gumus); }
+/* 2026-12-14 müşteri revizyonu (ikinci tur, madde 2) — eski min-height 96px. */
+.form-field textarea { height: auto; min-height: 80px; padding-top: 8px; border: 1px solid var(--gumus); }
 .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: var(--gumus); outline: none; }
 
 .form-kvkk { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; }
@@ -2423,16 +2440,19 @@ body.menu-open { overflow: hidden; }
 }
 
 .btn-outline-contact {
-  align-self: flex-start;
+  /* 2026-12-14 müşteri revizyonu (ikinci tur, madde 3) — formun sağ kenarına
+     hizalanıyor (eski: flex-start). */
+  align-self: flex-end;
   /* 2026-12-15 müşteri revizyonu (madde 3) — eski 280px, daraltılmış forma
-     göre çok genişti. */
-  width: 200px; height: 56px;
+     göre çok genişti. 2026-12-14 ikinci tur madde 3 — eski 200px/56px. */
+  width: 160px; height: 44px;
   display: flex; align-items: center; justify-content: center;
   border: 1px solid var(--gumus);
   background: transparent;
   color: var(--yazi);
   font-family: 'Jost', sans-serif;
-  font-size: 14px;
+  /* 2026-12-14 müşteri revizyonu (ikinci tur, madde 3) — eski 14px. */
+  font-size: 13px;
   letter-spacing: 0.1em;
   transition: background-color 200ms ease, color 200ms ease;
 }
