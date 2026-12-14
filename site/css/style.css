@@ -2399,6 +2399,15 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
 /* 2026-12-14 müşteri revizyonu (ikinci tur, madde 2) — form bir tık daha
    küçüldü: eski max-width 480px. */
 .contact-form { display: flex; flex-direction: column; gap: 18px; max-width: 440px; }
+/* 2026-12-14 müşteri revizyonu (üçüncü tur) — form sağa yaslandı, sağ kenarı
+   .container'ın (header'daki TR/EN ile aynı) sağ kenarıyla hizalı; böylece
+   iletişim bilgileriyle arada daha geniş boşluk kalıyor. Genişlik/iç düzen
+   değişmedi (margin-left:auto, max-width aynen 440px). Sadece .contact-grid
+   iki sütunlu olduğu genişlikte (>=1024px, bkz. .contact-grid'in 1023px
+   stacking breakpoint'i) — telefonda/tablette hiç dokunulmadı. */
+@media (min-width: 1024px) {
+  .contact-form { margin-left: auto; }
+}
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 @media (max-width: 767px) {
   .form-row { grid-template-columns: 1fr; }
