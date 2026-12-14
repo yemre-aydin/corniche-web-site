@@ -188,10 +188,17 @@
      ayrı bir <script type="application/ld+json"> olarak <head>'e ekleniyor —
      sayfada görünmez, sadece yapılandırılmış veri. */
   function renderBreadcrumb(mount, crumbs) {
+    // madde 3 (2026-12-14, 2. tur müşteri talimatı) — EN seçiliyse breadcrumb
+    // artık c.tr'de sabit kalmıyor: her crumb data-tr/data-en ile basılıyor,
+    // initLangSwitch() bu fonksiyondan SONRA çalıştığı için (bkz.
+    // DOMContentLoaded sırası) applyLang() [data-tr]'li her elemanı zaten
+    // kapsıyor — ayrıca bir dil-değiştirme kancası eklemeye gerek yok. c.en
+    // verilmemişse (ör. proje adı gibi özel isimler) TR'de kalır.
     var html = crumbs.map(function (c, i) {
       var isLast = i === crumbs.length - 1;
-      if (c.href && !isLast) return '<a href="' + c.href + '">' + c.tr + '</a>';
-      return '<span class="bc-current">' + c.tr + '</span>';
+      var en = c.en || c.tr;
+      if (c.href && !isLast) return '<a href="' + c.href + '" data-tr="' + c.tr + '" data-en="' + en + '">' + c.tr + '</a>';
+      return '<span class="bc-current" data-tr="' + c.tr + '" data-en="' + en + '">' + c.tr + '</span>';
     }).join('<span class="bc-sep">/</span>');
     mount.innerHTML = html;
   }
@@ -222,7 +229,7 @@
   function initBreadcrumb(customCrumbs) {
     var mount = document.querySelector('[data-breadcrumb]');
     if (!mount) return;
-    var crumbs = [{ tr: 'Ana Sayfa', href: '../index.html' }];
+    var crumbs = [{ tr: 'Ana Sayfa', en: 'Home', href: '../index.html' }];
     if (customCrumbs) {
       crumbs = crumbs.concat(customCrumbs);
       renderBreadcrumb(mount, crumbs.slice(1));
@@ -236,32 +243,45 @@
     var page = document.body.getAttribute('data-page');
     var bcLabel = document.body.getAttribute('data-bc-label');
     var staticMap = {
-      hakkimizda: 'Hakkımızda',
-      hizmetlerimiz: 'Hizmetlerimiz',
-      showroom: 'Showroom',
-      iletisim: 'İletişim'
+      hakkimizda: { tr: 'Hakkımızda', en: 'About Us' },
+      hizmetlerimiz: { tr: 'Hizmetlerimiz', en: 'Services' },
+      showroom: { tr: 'Showroom', en: 'Showroom' },
+      iletisim: { tr: 'İletişim', en: 'Contact' },
+      markalar: { tr: 'Çalıştığımız Markalar', en: 'Our Brands' }
+    };
+    // bcLabel sadece TR geliyor (data-bc-label) — İngilizcesi burada aranıyor.
+    // Site genelinde zaten kurulu EN karşılıklarıyla AYNI (ring-categories.js/
+    // hizmetlerimiz h3), yeni çeviri uydurulmadı.
+    var BC_LABEL_EN = {
+      'Aksesuar': 'Accessories',
+      'Aydınlatma': 'Lighting',
+      'Özel Tasarım Mobilya': 'Bespoke Furniture',
+      'Sanat': 'Art',
+      'Tekstil': 'Textiles',
+      'Çocuk Odaları': "Kids' Rooms",
+      'Yat & Marin': 'Yacht & Marine'
     };
 
     if (page === 'koleksiyon') {
-      crumbs.push({ tr: 'Koleksiyon', href: '../koleksiyon/index.html' });
-      if (bcLabel) crumbs.push({ tr: bcLabel });
+      crumbs.push({ tr: 'Koleksiyon', en: 'Collection', href: '../koleksiyon/index.html' });
+      if (bcLabel) crumbs.push({ tr: bcLabel, en: BC_LABEL_EN[bcLabel] });
     } else if (page === 'projeler') {
       if (bcLabel) {
         // ör. Çocuk Odaları — kendi sayfası, Projeler'in altında.
-        crumbs.push({ tr: 'Projeler', href: '../projeler/index.html' });
-        crumbs.push({ tr: bcLabel });
+        crumbs.push({ tr: 'Projeler', en: 'Projects', href: '../projeler/index.html' });
+        crumbs.push({ tr: bcLabel, en: BC_LABEL_EN[bcLabel] });
       } else {
         var kat = categoryParam();
         if (kat && kat !== 'tumu') {
           var cat = (window.CORNICHE_CATEGORIES || []).filter(function (c) { return c.id === kat; })[0];
-          crumbs.push({ tr: 'Projeler', href: '../projeler/index.html' });
-          if (cat) crumbs.push({ tr: cat.tr });
+          crumbs.push({ tr: 'Projeler', en: 'Projects', href: '../projeler/index.html' });
+          if (cat) crumbs.push({ tr: cat.tr, en: cat.en });
         } else {
-          crumbs.push({ tr: 'Projeler' });
+          crumbs.push({ tr: 'Projeler', en: 'Projects' });
         }
       }
     } else if (staticMap[page]) {
-      crumbs.push({ tr: staticMap[page] });
+      crumbs.push(staticMap[page]);
     } else {
       return; // bilinmeyen sayfa tipi — breadcrumb basılmıyor.
     }
@@ -1361,8 +1381,8 @@
 
     // madde 11 — breadcrumb: Ana Sayfa / Projeler / <Kategori> / <Proje adı>.
     initBreadcrumb([
-      { tr: 'Projeler', href: '../projeler/index.html' },
-      catObj ? { tr: catObj.tr, href: '../projeler/index.html?kategori=' + catObj.id } : null,
+      { tr: 'Projeler', en: 'Projects', href: '../projeler/index.html' },
+      catObj ? { tr: catObj.tr, en: catObj.en, href: '../projeler/index.html?kategori=' + catObj.id } : null,
       { tr: project.name }
     ].filter(Boolean));
 
@@ -2092,19 +2112,27 @@
     }
   }
 
-  /* ---------------- Yat & Marin ızgarası (Foto Paketi 6, 2026-12-14) ----------------
-     projeler/yat-marin.html'e özel: Aydınlatma/Aksesuar'la AYNI filtre+ızgara
-     mimarisi (.product-card/.product-photo paylaşılıyor) ama OKU_BENI daha
-     basit istedi — "Mekânda" ara-kartı yok, sayfalama ("Daha fazla göster")
-     yok, filtrelenen tüm kartlar tek seferde basılıyor. İki ek özellik:
-     1) her kartın altında liste.csv'deki küçük ürün etiketi (.small-label),
-     2) filtre seçilince o grubun tanıtım metni ızgaranın üstünde görünüyor
-     ("Tümü"de boş/gizli — sadece üstteki sayfa giriş metni kalıyor). Veri:
-     js/yat-marin-data.js (window.CORNICHE_YAT_MARIN). */
+  /* ---------------- Yat & Marin ızgarası (Foto Paketi 6, 2026-12-14;
+     "Tümü" bölümlere ayrıldı — Foto Paketi 7 ekiyle gelen 2. tur müşteri
+     talimatı, 2026-12-14) ----------------
+     projeler/yat-marin.html'e özel. "Mekânda" ara-kartı yok, sayfalama
+     ("Daha fazla göster") yok. "Tümü" görünümü artık TEK düz ızgara değil,
+     dört ayrı BÖLÜM (section): her bölümün kendi başlığı+tanıtım metni+
+     (varsa) ara başlıkları var. Sıra: Yat İç Mekânı (en başta, masaüstünde
+     2 sütun — "büyük") → Nevresim & Havlu → Sofra → Aksesuar (4 sütun).
+     Bir filtre seçilince sadece o bölüm (aynı başlık/metin/ara başlıklarla)
+     görünüyor. Ara başlıklar liste.csv'deki etiketTr/etiketEn alanına göre
+     (üç bölümde ardışık aynı etiket = tek grup) — bu yüzden kartların
+     altındaki eski küçük etiket (.product-card-label) kaldırıldı, bilgi artık
+     ara başlıkta. Nevresim & Havlu'nun grup adları (Laverno, Bari, ...)
+     etiketTr ile birebir aynı; Sofra/Aksesuar'da müşteri ara başlık için
+     ayrıca ÇOĞUL başlık verdi (ör. "Tepsi" etiketi → "Tepsiler" başlığı) —
+     SUBGROUP_LABEL_OVERRIDE eşlemesi bunun için. Veri: js/yat-marin-data.js
+     (window.CORNICHE_YAT_MARIN). */
   function initYatMarinGrid() {
-    var gridEl = document.querySelector('[data-yat-marin-grid]');
+    var sectionsEl = document.querySelector('[data-yat-marin-sections]');
     var data = window.CORNICHE_YAT_MARIN;
-    if (!gridEl || !data) return;
+    if (!sectionsEl || !data) return;
 
     var heroEl = document.querySelector('[data-yat-marin-hero]');
     if (heroEl && data.kapak) {
@@ -2114,16 +2142,15 @@
     }
 
     var filtersWrap = document.querySelector('[data-yat-marin-filters]');
-    var introEl = document.querySelector('[data-yat-marin-intro]');
     var lightbox = document.querySelector('.lightbox');
     var lbImg = lightbox ? lightbox.querySelector('img') : null;
 
     // Metinler müşterinin kendi verdiği metin (OKU_BENI talimatı), birebir —
     // uydurulmadı. "yat-ic-mekani" filtresinin görünen adı ("Yat İç Mekânı")
-    // ile ızgara üstündeki bölüm başlığı FARKLI (müşteri talimatı, OKU_BENI
-    // madde 17): filtre düğmesi "Yat İç Mekânı", başlık "Duvar Kağıdı, Perde,
-    // Halı ve Mobilya".
-    var FILTER_META = {
+    // ile bölüm başlığı FARKLI (müşteri talimatı): filtre düğmesi "Yat İç
+    // Mekânı", başlık "Duvar Kağıdı, Perde, Halı ve Mobilya".
+    var SECTION_ORDER = ['yat-ic-mekani', 'nevresim-havlu', 'sofra', 'aksesuar'];
+    var SECTION_META = {
       'nevresim-havlu': {
         tr: 'Nevresim & Havlu', en: 'Bed & Bath',
         textTr: "Laverno'nun zincir nakışından Bari'nin ince çizgilerine, her koleksiyon denizin sakin zarafetini kabine taşıyor. Nevresim takımları çift kişilik ve king size, havlu setleri mini, yüz, vücut ve paspas olarak hazırlanıyor. Güverte için plaj havlusu ve peştemal de koleksiyonda.",
@@ -2145,36 +2172,24 @@
         textEn: "A yacht's interior should be as comfortable as a home, yet suited to life at sea. From wallpaper and curtains to rugs and furniture, we approach your yacht's interior as one complete design."
       }
     };
+    // Ara başlık ÇOĞUL eşlemesi (müşteri talimatı) — anahtar etiketTr (tekil).
+    // Burada olmayan etiketler (Nevresim & Havlu'nun hepsi) kendi etiketTr/
+    // etiketEn'i aynen ara başlık olarak kullanır.
+    var SUBGROUP_LABEL_OVERRIDE = {
+      'Masa Örtüsü Takımı': { tr: 'Masa Örtüsü Takımları', en: 'Table Linen Sets' },
+      'Amerikan Servis': { tr: 'Amerikan Servisler', en: 'Placemat Sets' },
+      'Tepsi': { tr: 'Tepsiler', en: 'Trays' },
+      'Set': { tr: 'Setler', en: 'Sets' },
+      'Termos': { tr: 'Termoslar', en: 'Thermoses' },
+      'Buz Kovası': { tr: 'Buz Kovaları', en: 'Ice Buckets' },
+      'Mum': { tr: 'Mumlar', en: 'Candles' },
+      'Dekoratif Aksesuar': { tr: 'Dekoratif Aksesuarlar', en: 'Decorative Accessories' },
+      'Kırlent': { tr: 'Kırlentler', en: 'Cushions' }
+    };
 
     var activeFilter = 'tumu';
-    var cards = [];        // liste.csv sırası korunur
-    var lightboxImgs = []; // cards ile paralel, aynı sırada
+    var lightboxImgs = []; // o an görünen TÜM kartlar, görüntülenme sırasında
     var curIdx = 0;
-
-    function updateIntro() {
-      if (!introEl) return;
-      introEl.innerHTML = '';
-      var meta = FILTER_META[activeFilter];
-      if (!meta) { introEl.hidden = true; return; }
-      introEl.hidden = false;
-      var h2 = document.createElement('h2');
-      h2.setAttribute('data-tr', meta.tr);
-      h2.setAttribute('data-en', meta.en);
-      h2.textContent = meta.tr;
-      var p = document.createElement('p');
-      p.setAttribute('data-tr', meta.textTr);
-      p.setAttribute('data-en', meta.textEn);
-      p.textContent = meta.textTr;
-      introEl.appendChild(h2);
-      introEl.appendChild(p);
-    }
-
-    function buildCards() {
-      cards = data.items.filter(function (it) {
-        return activeFilter === 'tumu' || it.slug === activeFilter;
-      });
-      lightboxImgs = cards.map(function (c) { return '../' + c.src; });
-    }
 
     function makeCardEl(item, globalIdx) {
       var el = document.createElement('article');
@@ -2191,28 +2206,64 @@
       inner.appendChild(img);
       photo.appendChild(inner);
       el.appendChild(photo);
-      if (item.etiketTr) {
-        var label = document.createElement('span');
-        label.className = 'small-label product-card-label';
-        label.setAttribute('data-tr', item.etiketTr);
-        label.setAttribute('data-en', item.etiketEn || item.etiketTr);
-        label.textContent = item.etiketTr;
-        el.appendChild(label);
-      }
       return el;
     }
 
-    function render() {
-      gridEl.innerHTML = '';
-      for (var i = 0; i < cards.length; i++) {
-        gridEl.appendChild(makeCardEl(cards[i], i));
-      }
+    function makeSubheadingEl(item) {
+      var override = SUBGROUP_LABEL_OVERRIDE[item.etiketTr];
+      var tr = override ? override.tr : item.etiketTr;
+      var en = override ? override.en : (item.etiketEn || item.etiketTr);
+      var el = document.createElement('div');
+      el.className = 'yat-marin-subheading';
+      el.setAttribute('data-tr', tr);
+      el.setAttribute('data-en', en);
+      el.textContent = tr;
+      return el;
     }
 
-    function resetAndRender() {
-      buildCards();
-      updateIntro();
-      render();
+    function makeSectionEl(slug, items, startIdx) {
+      var meta = SECTION_META[slug];
+      var section = document.createElement('section');
+      section.className = 'yat-marin-section';
+      var h2 = document.createElement('h2');
+      h2.setAttribute('data-tr', meta.tr);
+      h2.setAttribute('data-en', meta.en);
+      h2.textContent = meta.tr;
+      var p = document.createElement('p');
+      p.setAttribute('data-tr', meta.textTr);
+      p.setAttribute('data-en', meta.textEn);
+      p.textContent = meta.textTr;
+      section.appendChild(h2);
+      section.appendChild(p);
+
+      var grid = document.createElement('div');
+      grid.className = 'yat-marin-grid' + (slug === 'yat-ic-mekani' ? ' yat-marin-grid-large' : '');
+      // Yat İç Mekânı'nda tek grup var (zaten bölüm başlığı onu anlatıyor) —
+      // ara başlık yok. Diğer üç bölümde ardışık aynı etiketTr = tek grup.
+      var useSubheadings = slug !== 'yat-ic-mekani';
+      var prevLabel = null;
+      for (var i = 0; i < items.length; i++) {
+        if (useSubheadings && items[i].etiketTr !== prevLabel) {
+          grid.appendChild(makeSubheadingEl(items[i]));
+          prevLabel = items[i].etiketTr;
+        }
+        grid.appendChild(makeCardEl(items[i], startIdx + i));
+      }
+      section.appendChild(grid);
+      return section;
+    }
+
+    function render() {
+      sectionsEl.innerHTML = '';
+      var slugs = activeFilter === 'tumu' ? SECTION_ORDER : [activeFilter];
+      lightboxImgs = [];
+      for (var s = 0; s < slugs.length; s++) {
+        var slug = slugs[s];
+        var items = data.items.filter(function (it) { return it.slug === slug; });
+        var startIdx = lightboxImgs.length;
+        sectionsEl.appendChild(makeSectionEl(slug, items, startIdx));
+        for (var i = 0; i < items.length; i++) lightboxImgs.push('../' + items[i].src);
+      }
     }
 
     if (filtersWrap) {
@@ -2222,7 +2273,7 @@
           for (var k = 0; k < btns.length; k++) btns[k].classList.remove('is-active');
           this.classList.add('is-active');
           activeFilter = this.getAttribute('data-tur');
-          resetAndRender();
+          render();
         });
       }
     }
@@ -2232,7 +2283,7 @@
         curIdx = (i + lightboxImgs.length) % lightboxImgs.length;
         lbImg.src = lightboxImgs[curIdx];
       };
-      gridEl.addEventListener('click', function (e) {
+      sectionsEl.addEventListener('click', function (e) {
         var t = e.target;
         if (t.tagName === 'IMG' && t.hasAttribute('data-lightbox-idx')) {
           show(parseInt(t.getAttribute('data-lightbox-idx'), 10));
@@ -2275,7 +2326,73 @@
       })();
     }
 
-    resetAndRender();
+    render();
+  }
+
+  /* ---------------- Çalıştığımız Markalar (Foto Paketi 7, 2026-12-14) ----------------
+     markalar/index.html'e özel: filtre/lightbox YOK (OKU_BENI istemedi), tek
+     bölüm ("Aydınlatma") + 11 marka kartı. Kart: 4:5 ürün görseli
+     (.product-photo/.product-photo-inner yeniden kullanılıyor) + marka adı
+     (h3) + varsa küçük gri satır (satirTr boşsa eklenmiyor — OKU_BENI net:
+     "boş olanlara bir şey eklenmesin"). Intro Lighting'in (src:null) görseli
+     yok — koyu zeminli, ortasında sadece adı yazan ayrı kart türü. Veri:
+     js/markalar-data.js (window.CORNICHE_MARKALAR). */
+  function initMarkalarGrid() {
+    var grids = document.querySelectorAll('[data-markalar-grid]');
+    var data = window.CORNICHE_MARKALAR;
+    if (!grids.length || !data) return;
+
+    function makeCardEl(item) {
+      var el = document.createElement('article');
+      el.className = 'brand-card';
+      if (item.src) {
+        var photo = document.createElement('div');
+        photo.className = 'product-photo ratio-4-5';
+        var inner = document.createElement('div');
+        inner.className = 'product-photo-inner';
+        var img = document.createElement('img');
+        img.src = '../' + item.src;
+        img.alt = item.marka + ' – Corniche İstanbul';
+        img.loading = 'lazy';
+        inner.appendChild(img);
+        photo.appendChild(inner);
+        el.appendChild(photo);
+        var h3 = document.createElement('h3');
+        h3.className = 'brand-card-title';
+        h3.textContent = item.marka;
+        el.appendChild(h3);
+        if (item.satirTr) {
+          var p = document.createElement('p');
+          p.className = 'brand-card-line';
+          p.setAttribute('data-tr', item.satirTr);
+          p.setAttribute('data-en', item.satirEn || item.satirTr);
+          p.textContent = item.satirTr;
+          el.appendChild(p);
+        }
+      } else {
+        // Görseli yok (Intro Lighting) — koyu zeminli, sadece adı yazan kart.
+        el.classList.add('brand-card-noimage');
+        var photoDark = document.createElement('div');
+        photoDark.className = 'product-photo ratio-4-5';
+        var innerDark = document.createElement('div');
+        innerDark.className = 'product-photo-inner brand-card-noimage-inner';
+        var name = document.createElement('span');
+        name.className = 'brand-card-noimage-name';
+        name.textContent = item.marka;
+        innerDark.appendChild(name);
+        photoDark.appendChild(innerDark);
+        el.appendChild(photoDark);
+      }
+      return el;
+    }
+
+    for (var g = 0; g < grids.length; g++) {
+      var section = grids[g].getAttribute('data-markalar-grid');
+      var items = data[section] || [];
+      for (var i = 0; i < items.length; i++) {
+        grids[g].appendChild(makeCardEl(items[i]));
+      }
+    }
   }
 
   /* ---------------- Tekstil koleksiyon kartları (Foto Paketi 4, 2026-12-12) ----------------
@@ -2781,6 +2898,7 @@
     initAydinlatmaGrid();
     initAksesuarGrid();
     initYatMarinGrid();
+    initMarkalarGrid();
     initTekstilGrid();
     initMobilyaKoleksiyonGrid();
     initShowroomGallery();

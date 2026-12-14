@@ -1924,12 +1924,11 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
 
 /* ==========================================================================
    PROJELER — Yat & Marin (Corniche Mare) katalog sayfası (Foto Paketi 6,
-   2026-12-14 müşteri talimatı, OKU_BENI.txt). Aydınlatma/Aksesuar ile AYNI
-   filtre+ızgara mimarisi (.product-card/.product-photo paylaşılıyor) — tek
-   fark: "Mekânda" ara-kart yok, sayfalama ("Daha fazla göster") yok (filtre
-   seçilince tüm sonuçlar tek seferde basılıyor), kart altında liste.csv'deki
-   küçük ürün etiketi var (.small-label), filtre seçilince o grubun tanıtım
-   metni ızgaranın üstünde görünüyor. ========================================= */
+   2026-12-14; "Tümü" bölümlere ayrıldı — 2. tur müşteri talimatı, Foto Paketi
+   7 ile birlikte, 2026-12-14). Aydınlatma/Aksesuar ile AYNI .product-card/
+   .product-photo görünümü paylaşılıyor. "Tümü" ve her filtre artık bir veya
+   dört .yat-marin-section gösteriyor (başlık+metin+ızgara, bazılarında ara
+   başlık) — tek düz ızgara değil. ========================================= */
 .yat-marin-filters {
   margin-top: var(--heading-gap);
   display: flex;
@@ -1955,17 +1954,18 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
   .yat-marin-filters button { font-size: 15px; white-space: nowrap; }
 }
 
-/* Filtre seçilince ızgaranın üstünde çıkan grup başlığı+metni — JS doldurup
-   gösteriyor (main.js initYatMarinGrid). "Tümü"de boş/[hidden] kalıyor,
-   sadece üstteki sayfa giriş metni (.product-intro) görünür. */
-.yat-marin-intro { margin-top: var(--heading-gap); }
-.yat-marin-intro[hidden] { display: none; }
-.yat-marin-intro h2 {
+/* Her bölüm (Yat İç Mekânı / Nevresim & Havlu / Sofra / Aksesuar) kendi
+   başlığı+tanıtım metniyle geliyor (main.js initYatMarinGrid doldurur).
+   İkinci ve sonraki bölümler arasında --section-gap, ilkinde (filtrelerin
+   hemen altında) --heading-gap yeterli. */
+.yat-marin-section { margin-top: var(--heading-gap); }
+.yat-marin-section + .yat-marin-section { margin-top: var(--section-gap); }
+.yat-marin-section h2 {
   font-family: 'Cormorant Garamond', serif;
   font-size: 26px;
   margin: 0 0 10px;
 }
-.yat-marin-intro p { max-width: 720px; }
+.yat-marin-section p { max-width: 720px; }
 
 .yat-marin-grid {
   margin-top: 24px;
@@ -1979,12 +1979,63 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
 @media (max-width: 767px) {
   .yat-marin-grid { grid-template-columns: repeat(2, 1fr); }
 }
-/* Kart altı küçük etiket (liste.csv, ör. "Laverno", "Buz Kovası") —
-   .small-label stilini kullanıyor, boşluk .project-card .small-label ile
-   aynı kural (16px masaüstü / 12px mobil). */
-.yat-marin-grid .product-card-label { margin-top: 16px; display: block; }
+/* Yat İç Mekânı — görseller en başta ve "büyük": masaüstünde 2 sütun (müşteri
+   talimatı). Tablet de 2 sütun (zaten büyük gösterim amacı), mobilde tek
+   sütun (8 görsel için tam genişlik sorun değil). */
+.yat-marin-grid-large { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 767px) {
+  .yat-marin-grid-large { grid-template-columns: repeat(1, 1fr); }
+}
+/* Ara başlıklar (liste.csv etiketTr/etiketEn'e göre gruplama, bazı grup
+   adları müşteri talimatıyla çoğul — main.js SUBGROUP_LABEL_OVERRIDE) —
+   ızgaranın tam genişliğinde, .small-label ile aynı küçük/büyük harf
+   düzeni ama ayırt edilsin diye --beyaz renginde. */
+.yat-marin-subheading {
+  grid-column: 1 / -1;
+  font-family: 'Jost', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--beyaz);
+}
+
+/* ==========================================================================
+   MARKALAR — Çalıştığımız Markalar sayfası (Foto Paketi 7, 2026-12-14
+   müşteri talimatı, OKU_BENI.txt). Kartlar .product-photo/.product-photo-
+   inner'ı (4:5, ratio-4-5) yeniden kullanıyor — tek fark kart altında marka
+   adı (h3, başlık fontu) + küçük gri satır var. Lightbox/filtre YOK (OKU_BENI
+   bunu istemedi). Intro Lighting'in görseli yok — koyu zeminli, ortasında
+   sadece adı yazan ayrı bir kart türü (.brand-card-noimage). */
+.markalar-grid {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--photo-gap);
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .markalar-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 767px) {
+  .markalar-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.brand-card-title { margin-top: 16px; font-size: 20px; }
+.brand-card-line { margin-top: 4px; font-size: 14px; color: var(--acikgri); }
 @media (max-width: 1023px) {
-  .yat-marin-grid .product-card-label { margin-top: 12px; }
+  .brand-card-title { margin-top: 12px; font-size: 18px; }
+}
+.brand-card-noimage-inner {
+  background: var(--frame-fill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 16px;
+}
+.brand-card-noimage-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 500;
+  font-size: 20px;
+  color: var(--beyaz);
 }
 
 /* ==========================================================================

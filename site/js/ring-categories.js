@@ -51,7 +51,7 @@
 (function (global) {
   var RING_CATEGORIES = [
     { id: 'villa',       tr: 'Villa',             en: 'Villa',             img: 'assets/projeler-web/baku-villa/01-giris.webp',          link: 'projeler/index.html?kategori=villa',  w: 180, h: 120 },
-    { id: 'renovation',  tr: 'Renovasyon',        en: 'Renovation',        img: 'assets/projeler-web/kalender-kasri/01-perde-uygulamasi.webp',     link: 'projeler/index.html?kategori=yenileme', w: 180, h: 120 },
+    { id: 'renovation',  tr: 'Renovasyon',        en: 'Renovation',        img: 'assets/projeler-web/kalender-kasri/02-perde-uygulamasi.webp',     link: 'projeler/index.html?kategori=yenileme', w: 180, h: 120 },
     { id: 'residential', tr: 'Konut',             en: 'Residential',       img: 'assets/projeler-web/grel-maya-project/01-corniche-salon.webp', link: 'projeler/index.html?kategori=konut',   w: 180, h: 120 },
     /* madde 4 (2026-12-11 müşteri revizyonu) — eski görsel
        (kemer-prive/01-merdiven-alti.webp) bir KONUT projesinin merdiven
