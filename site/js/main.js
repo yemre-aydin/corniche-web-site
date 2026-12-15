@@ -2841,18 +2841,20 @@
     var nameEl = infoBox.querySelector('.wm-info-name');
     var noteEl = infoBox.querySelector('.wm-info-note');
     var listBtns = Array.prototype.slice.call(document.querySelectorAll('.wm-list-btn'));
+    var hoverLabel = svg.querySelector('[data-wm-hover-label]');
     var shapeEls = {};
-    var pinEls = {};
-    svg.querySelectorAll('[data-wm-pin]').forEach(function (p) {
-      var pinIso = p.getAttribute('data-wm-pin');
-      // active:false ülkenin iğnesi de devre dışı (bkz. WORLD_MAP_DATA) —
-      // sadece listener'dan değil, görünümden de kaldırılıyor (yoksa gümüş
-      // iğne haritada görünmeye devam eder, tıklanamaz ama kafa karıştırır).
-      if (WORLD_MAP_DATA[pinIso] && WORLD_MAP_DATA[pinIso].active === false) {
-        p.style.display = 'none';
+    var dotGroups = {};
+    var hoveredIso = null;
+
+    svg.querySelectorAll('[data-wm-dot]').forEach(function (d) {
+      var dotIso = d.getAttribute('data-wm-dot');
+      // active:false (şimdilik sadece Azerbaycan) ülkenin noktası da
+      // devre dışı — bu ülkede zaten yok ama ileride eklenirse diye.
+      if (WORLD_MAP_DATA[dotIso] && WORLD_MAP_DATA[dotIso].active === false) {
+        d.style.display = 'none';
         return;
       }
-      pinEls[pinIso] = p;
+      (dotGroups[dotIso] = dotGroups[dotIso] || []).push(d);
     });
 
     Object.keys(WORLD_MAP_DATA).forEach(function (iso) {
@@ -2872,6 +2874,70 @@
       }
     });
 
+    // Işık bandı (madde 1) — maske içeriğini, her aktif ülkenin şekline
+    // <use> ile referans vererek JS'den bir kere kuruyoruz (sadece gümüş
+    // ülkelerin üstünden geçsin diye). Animasyon (sweep) SADECE hareket
+    // izinliyse ekleniyor — prefers-reduced-motion'da band tamamen sabit/
+    // görünmez kalır (telefonda "ilk açılışta bir kere geçen ışık" da zaten
+    // bu döngünün ilk 3 saniyesi, ayrı bir mekanizmaya gerek yok).
+    var maskG = svg.querySelector('[data-wm-shimmer-mask-g]');
+    if (maskG) {
+      Object.keys(shapeEls).forEach(function (iso) {
+        var use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+        use.setAttribute('href', '#' + iso);
+        use.setAttribute('fill', '#fff');
+        maskG.appendChild(use);
+      });
+    }
+    if (!prefersReducedMotion) {
+      var shimmerGrad = svg.querySelector('#wm-shimmer-grad');
+      if (shimmerGrad) {
+        [['x1', '-200;1000;1000'], ['x2', '-120;1080;1080']].forEach(function (pair) {
+          var anim = document.createElementNS('http://www.w3.org/2000/svg', 'animate');
+          anim.setAttribute('attributeName', pair[0]);
+          anim.setAttribute('values', pair[1]);
+          anim.setAttribute('keyTimes', '0;0.333;1');
+          anim.setAttribute('calcMode', 'linear');
+          anim.setAttribute('dur', '9s');
+          anim.setAttribute('repeatCount', 'indefinite');
+          shimmerGrad.appendChild(anim);
+        });
+      }
+    }
+
+    function bringToFront(el) { el.parentNode.appendChild(el); }
+
+    function positionHoverLabel(iso, el) {
+      if (!hoverLabel || !WORLD_MAP_DATA[iso]) return;
+      var bbox = el.getBBox();
+      var vb = svg.viewBox.baseVal;
+      hoverLabel.setAttribute('x', bbox.x + bbox.width / 2);
+      hoverLabel.setAttribute('y', Math.max(vb.y + 14, bbox.y - 6));
+      hoverLabel.textContent = WORLD_MAP_DATA[iso].name;
+      hoverLabel.classList.add('is-visible');
+    }
+    function hideHoverLabel() {
+      if (hoverLabel) hoverLabel.classList.remove('is-visible');
+    }
+    function liftCountry(iso, on) {
+      if (dotGroups[iso]) dotGroups[iso].forEach(function (d) { d.classList.toggle('is-lifted', on); });
+    }
+
+    // madde 2 — hover (fare) / tap (telefon): ülke öne alınır (DOM sırası),
+    // adı üstünde görünür, kendi kırmızı noktaları (varsa) onunla kalkar.
+    function hover(iso) {
+      hoveredIso = iso;
+      var el = shapeEls[iso];
+      if (el) { bringToFront(el); positionHoverLabel(iso, el); }
+      liftCountry(iso, true);
+    }
+    function clearHover() {
+      if (!hoveredIso) return;
+      hideHoverLabel();
+      liftCountry(hoveredIso, false);
+      hoveredIso = null;
+    }
+
     function select(iso) {
       var data = WORLD_MAP_DATA[iso];
       if (!data) return;
@@ -2889,30 +2955,53 @@
         shapeEls[k].classList.toggle('is-selected', isSel);
         shapeEls[k].querySelectorAll('path').forEach(function (p) { p.classList.toggle('is-selected', isSel); });
       });
-      Object.keys(pinEls).forEach(function (k) {
-        pinEls[k].classList.toggle('is-selected', k === iso);
-      });
       listBtns.forEach(function (b) {
         b.classList.toggle('is-selected', b.getAttribute('data-wm') === iso);
       });
     }
+
+    // madde 4 — Türkiye'ye tıklayınca aynı çerçevede detaylı yakınlaşma
+    // görünümü açılıyor (bkz. index.html .wm-turkey-zoom). Sadece TIKLAMA
+    // açıyor (hover değil) — hover/select mantığı değişmiyor.
+    var turkeyZoom = document.querySelector('[data-wm-turkey-zoom]');
+    var turkeyBack = document.querySelector('[data-wm-tr-back]');
+    function openTurkeyZoom() { if (turkeyZoom) turkeyZoom.classList.add('is-open'); }
+    function closeTurkeyZoom() { if (turkeyZoom) turkeyZoom.classList.remove('is-open'); }
+    if (turkeyBack) turkeyBack.addEventListener('click', closeTurkeyZoom);
 
     Object.keys(shapeEls).forEach(function (iso) {
       // <g> üzerine değil, her zaman tek tek path'lere dinleyici bağlanıyor —
       // SVG'de mouseenter bir <g>'ye güvenilir biçimde bubble/yayılmıyor.
       var targets = shapeEls[iso].matches('path') ? [shapeEls[iso]] : Array.prototype.slice.call(shapeEls[iso].querySelectorAll('path'));
       targets.forEach(function (t) {
-        t.addEventListener('mouseenter', function () { select(iso); });
-        t.addEventListener('click', function () { select(iso); });
+        t.addEventListener('mouseenter', function () { hover(iso); select(iso); });
+        t.addEventListener('mouseleave', function () { if (hoveredIso === iso) clearHover(); });
+        t.addEventListener('click', function (e) { e.stopPropagation(); hover(iso); select(iso); if (iso === 'tr') openTurkeyZoom(); });
       });
     });
-    Object.keys(pinEls).forEach(function (iso) {
-      pinEls[iso].addEventListener('mouseenter', function () { select(iso); });
-      pinEls[iso].addEventListener('click', function () { select(iso); });
+    // Kırmızı noktalar (madde 3) dünya görünümünde ülkenin kendisiyle aynı
+    // şekilde tıklanabilir/hover'lanabilir olsun — küçük ülkelerde (örn.
+    // Türkiye'nin İstanbul kümesi) nokta, altındaki ülke şeklinin tamamını
+    // kapatabiliyor, aksi halde oraya tıklamak hiçbir şey yapmaz.
+    Object.keys(dotGroups).forEach(function (iso) {
+      dotGroups[iso].forEach(function (d) {
+        d.addEventListener('mouseenter', function () { hover(iso); select(iso); });
+        d.addEventListener('mouseleave', function () { if (hoveredIso === iso) clearHover(); });
+        d.addEventListener('click', function (e) { e.stopPropagation(); hover(iso); select(iso); if (iso === 'tr') openTurkeyZoom(); });
+      });
     });
     listBtns.forEach(function (btn) {
-      btn.addEventListener('click', function () { select(btn.getAttribute('data-wm')); });
-      btn.addEventListener('mouseenter', function () { select(btn.getAttribute('data-wm')); });
+      var iso = btn.getAttribute('data-wm');
+      btn.addEventListener('click', function () { if (shapeEls[iso]) hover(iso); select(iso); if (iso === 'tr') openTurkeyZoom(); });
+      btn.addEventListener('mouseenter', function () { if (shapeEls[iso]) hover(iso); });
+      btn.addEventListener('mouseleave', function () { if (hoveredIso === iso) clearHover(); });
+    });
+
+    // Telefon: boş yere (haritanın dışına veya harita zemine) dokununca
+    // büyümüş/etiketli görünüm kapansın — seçili ülke (sağ panel) kalır.
+    svg.addEventListener('click', function (e) { if (e.target === svg) clearHover(); });
+    document.addEventListener('click', function (e) {
+      if (hoveredIso && !svg.contains(e.target) && !infoBox.contains(e.target)) clearHover();
     });
   }
 

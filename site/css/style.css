@@ -2254,11 +2254,19 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
 .press-section { margin-top: var(--section-gap); }
 
 /* ==========================================================================
-   DÜNYA HARİTASI (madde 4, 2026-11-19) — harita: Al MacDonald "Simple World
-   Map" (düzenleyen Fritz Lekschas), CC BY-SA 3.0, ISO 3166-1 id'li path/g.
-   Sadece bizim ülkelerimiz (.wm-active, JS ile class eklendi) gümüş; geri
-   kalan ~300 ülke sönük antrasit siluet olarak kalıyor (haritanın kendisi
-   ikincil öncelik, kritik olan doğru ülke+proje eşleşmesi). ========== */
+   DÜNYA HARİTASI (madde 4, 2026-11-19; gerçek gümüş + kırmızı nokta
+   revizyonu 2026-12-15) — harita: Al MacDonald "Simple World Map"
+   (düzenleyen Fritz Lekschas), CC BY-SA 3.0, ISO 3166-1 id'li path/g.
+   Okyanus/zemin #141414, ortak ülkeler #2C2C2B + ince #141414 kontur;
+   bizim ülkelerimiz (.wm-active) tek bir gümüş levhadan kesilmiş gibi
+   görünsün diye haritanın tamamına yayılan çapraz metal gradient
+   (url(#wm-silver), tanımı index.html <defs> içinde) kullanıyor — hover/
+   seçili halde daha parlak ikinci gradiente (url(#wm-silver-bright))
+   geçiyor. Eski gri "teardrop" iğneler tamamen kaldırıldı; yerine (a)
+   birkaç saniyede bir gümüş ülkelerin üstünden geçen ince ışık bandı
+   (initWorldMap() JS'den <use>+<animate> ile kuruluyor, prefers-reduced-
+   motion'da <animate> hiç eklenmiyor) ve (b) sadece şehrini bildiğimiz 8
+   nokta için kırmızı "nefes alan" konum noktaları geldi. ========== */
 .world-map-layout {
   margin-top: var(--heading-gap);
   display: grid;
@@ -2267,39 +2275,149 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
   align-items: start;
 }
 .world-map-wrap {
-  background: var(--kart);
-  border: 10px solid var(--kart);
+  background: #141414;
+  border: 10px solid #141414;
   box-sizing: border-box;
+  position: relative;
 }
-.wm-svg { width: 100%; height: auto; display: block; }
-.wm-svg path, .wm-svg g { fill: #44423d; stroke: var(--zemin); stroke-width: 0.4; }
-.wm-svg .wm-active { fill: var(--gumus); cursor: pointer; transition: fill 150ms ease, stroke 150ms ease; }
-.wm-svg .wm-active:hover { fill: var(--beyaz); }
-/* Seçili ülke: büyük ülkelerde (örn. Rusya) tam-dolgu beyaz görsel olarak
-   ülkeyi "beyaza boyayıp" harita okunurluğunu bozuyordu (2026-12-08 düzeltme) —
-   dolgu gümüş kalıyor, seçim beyaz kontur + kalın çizgiyle gösteriliyor.
-   Asıl "seçildi" geri bildirimi her ülkede aynı büyüklükte olan iğne
-   (.wm-pin.is-selected) üzerinden veriliyor. */
-.wm-svg .wm-active.is-selected { fill: var(--gumus); stroke: var(--beyaz); stroke-width: 1.6; }
+.wm-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.wm-svg path, .wm-svg g { fill: #2C2C2B; stroke: #141414; stroke-width: 0.4; }
 
-/* Harita iğneleri (2026-12-05) — Emel Hanım'ın PDF sunumundaki (s.5) klasik
-   harita-iğnesi görünümü: 11 ülke gümüş iğne, İstanbul (merkez ofis) kırmızı
-   iğne ile ayrı. Seçili/hover durumunda hepsi aynı davranışı paylaşıyor
-   (ülke vurgusuyla aynı anda, initWorldMap JS'i tetikliyor). */
-.wm-svg .wm-pin { cursor: pointer; }
-/* Görünmez, büyütülmüş tıklama alanı — İstanbul gibi haritada çok küçük
-   kalan ülkelerde hem iğnenin hem ülke şeklinin gerçek alanı parmak/mouse
-   için çok dar kalıyordu ("tıklama hiçbir şey yapmıyor" şikayeti, 2026-12-08
-   teşhisi: hedef gerçekten çalışıyor ama ~11x18px'lik alan kaçırılıyor) —
-   her iğneye, görünmeyen ama tıklanabilir r=16 bir daire ekleniyor. */
-.wm-svg .wm-pin-hit { fill: transparent; }
-.wm-svg .wm-pin-body { fill: var(--gumus); stroke: var(--zemin); stroke-width: 1.3; transition: fill 150ms ease; }
-.wm-svg .wm-pin-hole { fill: var(--zemin); }
-.wm-svg .wm-pin:hover .wm-pin-body,
-.wm-svg .wm-pin.is-selected .wm-pin-body { fill: var(--beyaz); }
-.wm-svg .wm-pin-home .wm-pin-body { fill: #9c3b32; }
-.wm-svg .wm-pin-home:hover .wm-pin-body,
-.wm-svg .wm-pin-home.is-selected .wm-pin-body { fill: #c2493c; }
+.wm-svg .wm-active {
+  fill: url(#wm-silver);
+  stroke: rgba(255, 255, 255, .35);
+  stroke-width: 0.5;
+  cursor: pointer;
+  transition: fill 250ms ease, transform 250ms ease, filter 250ms ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.wm-svg .wm-active:hover,
+.wm-svg .wm-active.is-selected {
+  fill: url(#wm-silver-bright);
+  transform: translateY(-4px);
+  filter: drop-shadow(0 0 7px rgba(255, 255, 255, .6)) drop-shadow(0 7px 10px rgba(0, 0, 0, .55));
+}
+@media (prefers-reduced-motion: reduce) {
+  .wm-svg .wm-active:hover,
+  .wm-svg .wm-active.is-selected {
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Hover/seçili ülke adı — tek, paylaşılan <text>, initWorldMap()
+   (positionHoverLabel) konumunu her seferinde getBBox() ile yeniden
+   hesaplıyor. font-size CSS px (inline SVG'de viewBox ölçeğinden
+   etkilenmiyor) — ekranda her zaman ~14px okunuyor. */
+.wm-hover-label {
+  font-family: 'Jost', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  fill: #fff;
+  paint-order: stroke fill;
+  stroke: rgba(0, 0, 0, .7);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  text-anchor: middle;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.wm-hover-label.is-visible { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .wm-hover-label { transition: none; }
+}
+
+/* Kırmızı "nefes alan" konum noktaları (madde 3, 2026-12-15) — sadece
+   şehrini bildiğimiz 8 yer. İstanbul (.wm-dot-home) merkez ofis, biraz
+   daha büyük (bkz. index.html r değerleri). Hover'daki ülkeyle birlikte
+   kalksın diye initWorldMap() (liftCountry) .is-lifted class'ı ekliyor. */
+.wm-dot { transform-box: fill-box; transform-origin: center; transition: transform 250ms ease; }
+.wm-dot.is-lifted { transform: translateY(-4px); }
+.wm-dot-hit { fill: transparent; }
+.wm-dot-core { fill: #E5372C; }
+.wm-dot-halo {
+  fill: none;
+  stroke: #E5372C;
+  stroke-width: 1.4;
+  opacity: .55;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wm-dot-breathe 2.2s ease-in-out infinite;
+}
+@keyframes wm-dot-breathe {
+  0%, 100% { transform: scale(1); opacity: .55; }
+  50% { transform: scale(1.7); opacity: .1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wm-dot.is-lifted { transform: none; }
+  .wm-dot-halo { animation: none; opacity: .75; transform: none; }
+}
+
+/* Türkiye yakınlaşma (madde 4, 2026-12-15) — Türkiye'ye tıklayınca dünya
+   haritasının üstüne, aynı çerçeve içinde, Natural Earth 1:50m (kamu malı,
+   atıf gerektirmez) verisinden çıkarılmış DETAYLI bir Türkiye çizimi
+   (gerçek kıyı şeridi, ~560 nokta) açılıyor — dünya haritasındaki kaba
+   Türkiye şekliyle karıştırılmasın diye ayrı bir <svg> (.wm-tr-svg).
+   Aynı gümüş gradient (url(#wm-silver), world-map svg'sinin <defs>'i aynı
+   HTML belgesinde olduğu için buradan da referans verilebiliyor). 5 şehir
+   noktası sabit/her zaman görünür + isim etiketli, initWorldMap()
+   extract script'inin ürettiği koordinatlarla yerleştirildi. */
+.wm-turkey-zoom {
+  position: absolute;
+  inset: 0;
+  background: #141414;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 44px 24px 24px;
+  box-sizing: border-box;
+  opacity: 0;
+  transform: scale(.92);
+  pointer-events: none;
+  transition: opacity 350ms ease, transform 350ms ease;
+  z-index: 2;
+}
+.wm-turkey-zoom.is-open { opacity: 1; transform: scale(1); pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .wm-turkey-zoom { transition: opacity 200ms ease; transform: none; }
+}
+.wm-tr-svg { width: 100%; height: auto; max-height: 100%; }
+.wm-tr-shape { fill: url(#wm-silver); stroke: rgba(255, 255, 255, .35); stroke-width: 1; }
+.wm-tr-back {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  font-family: 'Jost', sans-serif;
+  font-size: 14px;
+  color: var(--yazi);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px 10px;
+}
+.wm-tr-back:hover { color: var(--beyaz); }
+.wm-tr-cities a { cursor: pointer; }
+/* font-size BİLEREK CSS'te değil, her <text>'te SVG presentation attribute
+   olarak veriliyor (font-size="22") — CSS px, viewBox ölçeğinden bağımsız
+   SABİT ekran pikseli demek (bkz. .wm-hover-label'da kasıtlı kullanımı);
+   burada ise etiketlerin haritayla (nokta çapı gibi) orantılı büyüyüp
+   küçülmesi isteniyor, o yüzden gerçek SVG kullanıcı birimi gerekiyor. */
+.wm-tr-label {
+  font-family: 'Jost', sans-serif;
+  fill: #fff;
+  paint-order: stroke fill;
+  stroke: rgba(0, 0, 0, .65);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.wm-tr-cities a:hover .wm-tr-label { fill: var(--gumus); }
+@media (max-width: 1023px) {
+  .wm-tr-back { font-size: 16px; }
+}
 
 .wm-side { display: flex; flex-direction: column; gap: 24px; }
 .wm-info {
