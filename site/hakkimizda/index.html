@@ -712,47 +712,54 @@
                    görüntüsüyle görsel olarak doğrulandı. İstanbul (merkez ofis)
                    daha büyük nokta/hale. -->
           <rect data-wm-shimmer-rect x="30.767" y="241.591" width="784.077" height="458.627" fill="url(#wm-shimmer-grad)" mask="url(#wm-shimmer-mask)" style="pointer-events:none;"></rect>
+          <!-- madde 1 (2026-12-16 müşteri revizyonu, 3. tur) — açılış animasyonu:
+               İstanbul'dan her aktif ülkeye uçan ince ışık yayları, initWorldMap()
+               (playOpeningAnimation) tarafından burada JS'den oluşturuluyor;
+               burada sadece boş kapsayıcı. prefers-reduced-motion'da hiç
+               doldurulmuyor/oynatılmıyor. -->
+          <g data-wm-arcs style="pointer-events:none;"></g>
+          <rect data-wm-hover-label-bg class="wm-hover-label-bg" x="0" y="0" width="0" height="0" rx="3"></rect>
           <text data-wm-hover-label class="wm-hover-label" x="0" y="0" text-anchor="middle"></text>
           <g class="wm-dots">
             <g class="wm-dot wm-dot-home" data-wm-dot="tr" data-wm-city="istanbul" transform="translate(468,421)">
-              <circle class="wm-dot-hit" r="11"/>
-              <circle class="wm-dot-halo" r="5.5" style="animation-delay:0s"/>
-              <circle class="wm-dot-core" r="3"/>
+              <circle class="wm-dot-hit" r="13"/>
+              <circle class="wm-dot-halo" r="7" style="animation-delay:0s"/>
+              <circle class="wm-dot-core" r="4"/>
             </g>
             <g class="wm-dot" data-wm-dot="tr" data-wm-city="bursa" transform="translate(468.4,423.8)">
-              <circle class="wm-dot-hit" r="8"/>
-              <circle class="wm-dot-halo" r="4" style="animation-delay:.3s"/>
-              <circle class="wm-dot-core" r="2"/>
+              <circle class="wm-dot-hit" r="10"/>
+              <circle class="wm-dot-halo" r="5.2" style="animation-delay:.3s"/>
+              <circle class="wm-dot-core" r="2.7"/>
             </g>
             <g class="wm-dot" data-wm-dot="tr" data-wm-city="corlu" transform="translate(463.8,420.6)">
-              <circle class="wm-dot-hit" r="8"/>
-              <circle class="wm-dot-halo" r="4" style="animation-delay:.6s"/>
-              <circle class="wm-dot-core" r="2"/>
+              <circle class="wm-dot-hit" r="10"/>
+              <circle class="wm-dot-halo" r="5.2" style="animation-delay:.6s"/>
+              <circle class="wm-dot-core" r="2.7"/>
             </g>
             <g class="wm-dot" data-wm-dot="tr" data-wm-city="abant" transform="translate(475.5,423)">
-              <circle class="wm-dot-hit" r="8"/>
-              <circle class="wm-dot-halo" r="4" style="animation-delay:.9s"/>
-              <circle class="wm-dot-core" r="2"/>
+              <circle class="wm-dot-hit" r="10"/>
+              <circle class="wm-dot-halo" r="5.2" style="animation-delay:.9s"/>
+              <circle class="wm-dot-core" r="2.7"/>
             </g>
             <g class="wm-dot" data-wm-dot="tr" data-wm-city="gocek" transform="translate(469,430)">
-              <circle class="wm-dot-hit" r="8"/>
-              <circle class="wm-dot-halo" r="4" style="animation-delay:1.2s"/>
-              <circle class="wm-dot-core" r="2"/>
+              <circle class="wm-dot-hit" r="10"/>
+              <circle class="wm-dot-halo" r="5.2" style="animation-delay:1.2s"/>
+              <circle class="wm-dot-core" r="2.7"/>
             </g>
             <g class="wm-dot" data-wm-dot="ru" data-wm-city="moskova" transform="translate(490,355)">
-              <circle class="wm-dot-hit" r="8"/>
-              <circle class="wm-dot-halo" r="4" style="animation-delay:.2s"/>
-              <circle class="wm-dot-core" r="2"/>
+              <circle class="wm-dot-hit" r="10"/>
+              <circle class="wm-dot-halo" r="5.2" style="animation-delay:.2s"/>
+              <circle class="wm-dot-core" r="2.7"/>
             </g>
             <g class="wm-dot" data-wm-dot="qa" data-wm-city="doha" transform="translate(528.3,464.9)">
-              <circle class="wm-dot-hit" r="8"/>
-              <circle class="wm-dot-halo" r="4" style="animation-delay:.5s"/>
-              <circle class="wm-dot-core" r="2"/>
+              <circle class="wm-dot-hit" r="10"/>
+              <circle class="wm-dot-halo" r="5.2" style="animation-delay:.5s"/>
+              <circle class="wm-dot-core" r="2.7"/>
             </g>
             <g class="wm-dot" data-wm-dot="rs" data-wm-city="vranje" transform="translate(452.6,413.3)">
-              <circle class="wm-dot-hit" r="8"/>
-              <circle class="wm-dot-halo" r="4" style="animation-delay:.8s"/>
-              <circle class="wm-dot-core" r="2"/>
+              <circle class="wm-dot-hit" r="10"/>
+              <circle class="wm-dot-halo" r="5.2" style="animation-delay:.8s"/>
+              <circle class="wm-dot-core" r="2.7"/>
             </g>
           </g>
           </svg>
@@ -817,9 +824,15 @@
 
         </div>
         <div class="wm-side">
+          <!-- madde 1 (2026-12-16 müşteri revizyonu, 3. tur) — panel artık
+               küçük büyük harf "eyebrow" (ülke adı veya Türkiye için
+               "TÜRKİYE · MERKEZ OFİSİMİZ") + büyük başlık (~40px) olarak
+               ikiye ayrıldı; "Türkiye'ye yaklaş +" butonu select() içinde
+               sadece iso==='tr' iken wm-info-body'ye ekleniyor. -->
           <div class="wm-info" data-wm-info>
-            <span class="wm-info-name">Bir ülke seçin</span>
-            <div class="wm-info-note"></div>
+            <span class="wm-info-eyebrow" data-wm-info-eyebrow data-tr="Bir ülke seçin" data-en="Select a country">Bir ülke seçin</span>
+            <h3 class="wm-info-name" data-wm-info-title></h3>
+            <div class="wm-info-note" data-wm-info-body></div>
           </div>
           <ul class="wm-list">
             <li><button type="button" class="wm-list-btn" data-wm="tr" data-tr="Türkiye" data-en="Türkiye">Türkiye</button></li>
@@ -841,6 +854,26 @@
             <li><button type="button" class="wm-list-btn" data-wm="iq" data-tr="Irak" data-en="Iraq">Irak</button></li>
             <li><button type="button" class="wm-list-btn" data-wm="rs" data-tr="Sırbistan" data-en="Serbia">Sırbistan</button></li>
           </ul>
+          <!-- madde 1 (telefon) — küçük ülkelere (Katar, BAE) parmakla dokunmak
+               haritada çok zor, bu yüzden telefonda seçim SADECE bu hap/chip
+               satırından yapılıyor; harita telefonda pointer-events:none (bkz.
+               style.css), saf görsel. Aynı .wm-list-btn class'ı (main.js
+               initWorldMap() listBtns sorgusu .wm-list-btn seçer, bu chip'leri
+               de otomatik kapsar — JS tekrarı yok), ek .wm-chip class'ı sadece
+               hap görünümü için. -->
+          <div class="wm-chips" data-wm-chips>
+            <button type="button" class="wm-list-btn wm-chip" data-wm="tr" data-tr="Türkiye" data-en="Türkiye">Türkiye</button>
+            <button type="button" class="wm-list-btn wm-chip" data-wm="ru" data-tr="Rusya" data-en="Russia">Rusya</button>
+            <button type="button" class="wm-list-btn wm-chip" data-wm="qa" data-tr="Katar" data-en="Qatar">Katar</button>
+            <button type="button" class="wm-list-btn wm-chip" data-wm="ae" data-tr="Birleşik Arap Emirlikleri" data-en="United Arab Emirates">Birleşik Arap Emirlikleri</button>
+            <button type="button" class="wm-list-btn wm-chip" data-wm="gb" data-tr="Birleşik Krallık" data-en="United Kingdom">Birleşik Krallık</button>
+            <button type="button" class="wm-list-btn wm-chip" data-wm="us" data-tr="ABD" data-en="USA">ABD</button>
+            <button type="button" class="wm-list-btn wm-chip" data-wm="es" data-tr="İspanya" data-en="Spain">İspanya</button>
+            <button type="button" class="wm-list-btn wm-chip" data-wm="tz" data-tr="Tanzanya" data-en="Tanzania">Tanzanya</button>
+            <button type="button" class="wm-list-btn wm-chip" data-wm="dz" data-tr="Cezayir" data-en="Algeria">Cezayir</button>
+            <button type="button" class="wm-list-btn wm-chip" data-wm="iq" data-tr="Irak" data-en="Iraq">Irak</button>
+            <button type="button" class="wm-list-btn wm-chip" data-wm="rs" data-tr="Sırbistan" data-en="Serbia">Sırbistan</button>
+          </div>
         </div>
       </div>
       <p class="wm-credit">Harita: Al MacDonald / Fritz Lekschas — CC BY-SA 3.0</p>

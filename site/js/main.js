@@ -858,7 +858,6 @@
     if (!window.gsap) return;
 
     var wrap = section.querySelector('.mobile-ring-wrap');
-    var arcEl = section.querySelector('.mobile-ring-arc');
     var hitbox = section.querySelector('.mobile-ring-hitbox');
     var cardsWrap = section.querySelector('.mobile-ring');
     var mrpCat = section.querySelector('.mrp-cat');
@@ -972,27 +971,6 @@
       });
     }
 
-    // Yayı aynı dairenin (merkez cx/cy, yarıçap RADIUS) biraz dışına, kartların
-    // kapladığı ±54° aralığında çiziyor — "aynı merkezli, kartların biraz
-    // altında" isteği. viewBox, wrap'ın gerçek piksel boyutuyla birebir (1
-    // birim = 1px), bu yüzden kartların x/y hesabıyla doğrudan örtüşüyor.
-    function drawArc(W, H, cx, cy, arcR) {
-      if (!arcEl) return;
-      var path = arcEl.querySelector('path');
-      if (!path) return;
-      arcEl.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-      var maxAngle = 54 * Math.PI / 180;
-      var steps = 24;
-      var d = '';
-      for (var i = 0; i <= steps; i++) {
-        var t = -maxAngle + (2 * maxAngle) * (i / steps);
-        var x = cx + arcR * Math.sin(t);
-        var y = cy + arcR * Math.cos(t);
-        d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1) + ' ';
-      }
-      path.setAttribute('d', d.trim());
-    }
-
     function geometry() {
       var W = wrap.clientWidth, H = wrap.clientHeight;
       RADIUS = W * 0.6;
@@ -1011,10 +989,6 @@
         it.el.style.height = cardH + 'px';
         gsap.set(it.el, { xPercent: -50, yPercent: -50, rotation: 0 });
       });
-      // Yay, öndeki kartın (en alçak/en büyük) alt kenarından biraz daha
-      // aşağıdan geçen, AYNI merkezli ama biraz daha büyük yarıçaplı bir
-      // daire (RADIUS + cardH/2, kartın kendi yarı yüksekliği + küçük bir pay).
-      drawArc(W, H, W / 2, H - originBottom, RADIUS + cardH / 2 + 12);
     }
 
     function place() {
@@ -1148,6 +1122,13 @@
           } else {
             goToItem(downItem);
           }
+        } else if (totalMove >= TAP_THRESHOLD) {
+          // madde 4 (2026-12-16) — serbest sürükleme bıraktığında rotasyon
+          // en yakın INC katına hizalanmıyordu, öndeki kart tam ortaya değil
+          // rastgele bir kesirli ofsete oturuyordu — bu da sağ/sol kartların
+          // asimetrik görünmesine (biri öndekiyle aynı hizada, diğeri yukarı
+          // kaymış) yol açan kök nedendi. En yakın karta ayarla.
+          goToItem(nearest());
         }
         scheduleAutoRotateResume();
         try { if (hitbox.hasPointerCapture(e.pointerId)) hitbox.releasePointerCapture(e.pointerId); } catch (err) {}
@@ -2904,10 +2885,12 @@
     var svg = document.getElementById('dunya-haritasi-svg');
     var infoBox = document.querySelector('[data-wm-info]');
     if (!svg || !infoBox) return;
-    var nameEl = infoBox.querySelector('.wm-info-name');
-    var noteEl = infoBox.querySelector('.wm-info-note');
+    var eyebrowEl = infoBox.querySelector('[data-wm-info-eyebrow]');
+    var nameEl = infoBox.querySelector('[data-wm-info-title]');
+    var noteEl = infoBox.querySelector('[data-wm-info-body]');
     var listBtns = Array.prototype.slice.call(document.querySelectorAll('.wm-list-btn'));
     var hoverLabel = svg.querySelector('[data-wm-hover-label]');
+    var hoverLabelBg = svg.querySelector('[data-wm-hover-label-bg]');
     var shapeEls = {};
     var dotGroups = {};
     var hoveredIso = null;
@@ -2977,13 +2960,27 @@
       if (!hoverLabel || !WORLD_MAP_DATA[iso]) return;
       var bbox = el.getBBox();
       var vb = svg.viewBox.baseVal;
-      hoverLabel.setAttribute('x', bbox.x + bbox.width / 2);
-      hoverLabel.setAttribute('y', Math.max(vb.y + 14, bbox.y - 6));
+      var x = bbox.x + bbox.width / 2;
+      var y = Math.max(vb.y + 14, bbox.y - 6);
+      hoverLabel.setAttribute('x', x);
+      hoverLabel.setAttribute('y', y);
       hoverLabel.textContent = WORLD_MAP_DATA[iso].name;
       hoverLabel.classList.add('is-visible');
+      // madde 1 (2026-12-16, 3. tur) — koyu rozet arka planı, metnin kendi
+      // getBBox()'ına göre (x/y/textContent ayarlandıktan SONRA) ölçülüyor.
+      if (hoverLabelBg) {
+        var tb = hoverLabel.getBBox();
+        var padX = 7, padY = 4;
+        hoverLabelBg.setAttribute('x', tb.x - padX);
+        hoverLabelBg.setAttribute('y', tb.y - padY);
+        hoverLabelBg.setAttribute('width', tb.width + padX * 2);
+        hoverLabelBg.setAttribute('height', tb.height + padY * 2);
+        hoverLabelBg.classList.add('is-visible');
+      }
     }
     function hideHoverLabel() {
       if (hoverLabel) hoverLabel.classList.remove('is-visible');
+      if (hoverLabelBg) hoverLabelBg.classList.remove('is-visible');
     }
     function liftCountry(iso, on) {
       if (dotGroups[iso]) dotGroups[iso].forEach(function (d) { d.classList.toggle('is-lifted', on); });
@@ -2992,6 +2989,12 @@
     // madde 2 — hover (fare) / tap (telefon): ülke öne alınır (DOM sırası),
     // adı üstünde görünür, kendi kırmızı noktaları (varsa) onunla kalkar.
     function hover(iso) {
+      // Fare Türkiye'nin üstünde hareketsizken bringToFront (appendChild)
+      // DOM'u mutasyona uğratıyor, tarayıcı bunu "imlecin altındaki eleman
+      // değişti" sayıp mouseenter'ı yeniden gönderiyordu — sonsuz döngü,
+      // click hiç oluşmuyordu (mousedown/mouseup var, click yok). Zaten
+      // hoveredIso === iso ise öne alma/etiketleme tekrar gerekmiyor.
+      if (hoveredIso === iso) return;
       hoveredIso = iso;
       var el = shapeEls[iso];
       if (el) { bringToFront(el); positionHoverLabel(iso, el); }
@@ -3007,6 +3010,7 @@
     function select(iso) {
       var data = WORLD_MAP_DATA[iso];
       if (!data) return;
+      if (eyebrowEl) eyebrowEl.textContent = iso === 'tr' ? 'TÜRKİYE · MERKEZ OFİSİMİZ' : data.name.toUpperCase();
       nameEl.textContent = data.name;
       var html = '';
       if (data.note) { html += '<p class="wm-info-note-text">' + data.note + '</p>'; }
@@ -3015,6 +3019,11 @@
           return '<li><a href="' + c.href + '">' + c.label + ' →</a></li>';
         }).join('') + '</ul>';
       }
+      // madde 1 (2026-12-16, 3. tur) — Türkiye seçiliyken panelde ayrıca
+      // doğrudan yakınlaşmayı açan bir buton var (haritada Türkiye'ye
+      // tıklamanın yanında); openTurkeyZoom aşağıda tanımlı ama function
+      // declaration olduğu için hoisting sayesinde burada erişilebilir.
+      if (iso === 'tr') { html += '<button type="button" class="wm-info-zoom-btn" data-wm-info-zoom-btn>Türkiye\'ye yaklaş +</button>'; }
       noteEl.innerHTML = html;
       Object.keys(shapeEls).forEach(function (k) {
         var isSel = k === iso;
@@ -3034,6 +3043,12 @@
     function openTurkeyZoom() { if (turkeyZoom) turkeyZoom.classList.add('is-open'); }
     function closeTurkeyZoom() { if (turkeyZoom) turkeyZoom.classList.remove('is-open'); }
     if (turkeyBack) turkeyBack.addEventListener('click', closeTurkeyZoom);
+    // madde 1 (2026-12-16, 3. tur) — panelde Türkiye seçiliyken görünen
+    // "Türkiye'ye yaklaş +" butonu (select() içinde innerHTML ile ekleniyor,
+    // bu yüzden doğrudan değil infoBox üzerinden delege edilmiş dinleyici).
+    infoBox.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('[data-wm-info-zoom-btn]')) openTurkeyZoom();
+    });
 
     Object.keys(shapeEls).forEach(function (iso) {
       // <g> üzerine değil, her zaman tek tek path'lere dinleyici bağlanıyor —
@@ -3096,6 +3111,94 @@
     document.addEventListener('click', function (e) {
       if (hoveredIso && !svg.contains(e.target) && !infoBox.contains(e.target)) clearHover();
     });
+
+    // madde 1 (2026-12-16 müşteri revizyonu, 3. tur) — açılış animasyonu:
+    // harita ekrana girince İstanbul'dan her aktif ülkeye (Türkiye hariç —
+    // kendisi zaten köken) sırayla ince bir ışık yayı uçuyor, toplamda ~2-3
+    // saniye. Bilinen şehir noktası olan ülkelerde (Rusya/Katar/Sırbistan)
+    // yay varınca o nokta kısa bir "kalkış" (is-lifted) ile vurgulanıyor.
+    // prefers-reduced-motion'da bu fonksiyon HİÇ çağrılmıyor (bkz. aşağıdaki
+    // IntersectionObserver kurulumu) — yaylar hiç eklenmiyor, harita direkt
+    // nihai/sabit haliyle görünüyor, kırmızı noktalar zaten (CSS'teki
+    // reduced-motion kuralı sayesinde) baştan beri sabit opaklıkla görünür.
+    function playOpeningAnimation() {
+      var arcsG = svg.querySelector('[data-wm-arcs]');
+      var originDot = svg.querySelector('[data-wm-city="istanbul"]');
+      if (!arcsG || !originDot || !originDot.transform.baseVal.consolidate()) return;
+      var om = originDot.transform.baseVal.consolidate().matrix;
+      var ox = om.e, oy = om.f;
+      var targets = Object.keys(shapeEls).filter(function (iso) { return iso !== 'tr'; });
+      var STEP = 170, DUR = 700;
+      targets.forEach(function (iso, i) {
+        var dotEl = dotGroups[iso] && dotGroups[iso][0];
+        var dest;
+        if (dotEl && dotEl.transform.baseVal.consolidate()) {
+          var dm = dotEl.transform.baseVal.consolidate().matrix;
+          dest = { x: dm.e, y: dm.f };
+        } else {
+          var b = shapeEls[iso].getBBox();
+          dest = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+        }
+        var mx = (ox + dest.x) / 2, my = (oy + dest.y) / 2;
+        var dx = dest.x - ox, dy = dest.y - oy;
+        var len = Math.sqrt(dx * dx + dy * dy) || 1;
+        var nx = -dy / len, ny = dx / len;
+        var bow = Math.min(len * 0.18, 40);
+        var cx = mx + nx * bow, cy = my + ny * bow;
+        var d = 'M ' + ox + ' ' + oy + ' Q ' + cx + ' ' + cy + ' ' + dest.x + ' ' + dest.y;
+        var delay = i * STEP;
+
+        var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('class', 'wm-arc-path');
+        arcsG.appendChild(path);
+        var pathLen = path.getTotalLength();
+        path.style.strokeDasharray = pathLen;
+        path.style.strokeDashoffset = pathLen;
+
+        var tip = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        tip.setAttribute('class', 'wm-arc-tip');
+        tip.setAttribute('r', '3');
+        tip.setAttribute('opacity', '0');
+        var motion = document.createElementNS('http://www.w3.org/2000/svg', 'animateMotion');
+        motion.setAttribute('path', d);
+        motion.setAttribute('dur', DUR + 'ms');
+        motion.setAttribute('begin', 'indefinite');
+        motion.setAttribute('fill', 'freeze');
+        tip.appendChild(motion);
+        arcsG.appendChild(tip);
+
+        setTimeout(function () {
+          path.style.transition = 'stroke-dashoffset ' + DUR + 'ms ease-out';
+          requestAnimationFrame(function () { path.style.strokeDashoffset = 0; });
+          tip.setAttribute('opacity', '1');
+          try { motion.beginElement(); } catch (err) {}
+        }, delay);
+        setTimeout(function () {
+          tip.setAttribute('opacity', '0');
+          if (dotEl) {
+            dotEl.classList.add('is-lifted');
+            setTimeout(function () { dotEl.classList.remove('is-lifted'); }, 900);
+          }
+        }, delay + DUR);
+      });
+    }
+    if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+      var openingPlayed = false;
+      var mapSection = document.querySelector('.world-map-section');
+      if (mapSection) {
+        var openingObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting && !openingPlayed) {
+              openingPlayed = true;
+              playOpeningAnimation();
+              openingObserver.disconnect();
+            }
+          });
+        }, { threshold: 0.3 });
+        openingObserver.observe(mapSection);
+      }
+    }
   }
 
   /* ---------------- iletişim formu ---------------- */

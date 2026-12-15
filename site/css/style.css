@@ -1072,19 +1072,6 @@ body.menu-open { overflow: hidden; }
   overflow: hidden;
   touch-action: none;
 }
-.mobile-ring-arc {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.mobile-ring-arc path {
-  fill: none;
-  stroke: var(--gumus);
-  stroke-width: 1;
-  opacity: 0.5;
-}
 .mobile-ring-hitbox {
   position: absolute;
   inset: 0;
@@ -2299,7 +2286,7 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
 .world-map-layout {
   margin-top: var(--heading-gap);
   display: grid;
-  grid-template-columns: 7fr 5fr;
+  grid-template-columns: 3fr 1fr;
   gap: var(--grid-gap);
   align-items: start;
 }
@@ -2310,7 +2297,7 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
   position: relative;
 }
 .wm-svg { width: 100%; height: auto; display: block; overflow: visible; }
-.wm-svg path, .wm-svg g { fill: #2C2C2B; stroke: #141414; stroke-width: 0.4; }
+.wm-svg path, .wm-svg g { fill: #2C2C2B; stroke: rgba(217, 217, 215, .22); stroke-width: 0.45; }
 
 .wm-svg .wm-active {
   fill: url(#wm-silver);
@@ -2338,16 +2325,24 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
 /* Hover/seçili ülke adı — tek, paylaşılan <text>, initWorldMap()
    (positionHoverLabel) konumunu her seferinde getBBox() ile yeniden
    hesaplıyor. font-size CSS px (inline SVG'de viewBox ölçeğinden
-   etkilenmiyor) — ekranda her zaman ~14px okunuyor. */
+   etkilenmiyor) — ekranda her zaman ~15px okunuyor.
+   madde 1 (2026-12-16 müşteri revizyonu, 3. tur) — beyaz yazı artık
+   doğrudan gümüşün üstünde değil, koyu zeminli küçük bir rozet/etiket
+   içinde (küçük ülkelerde — ör. Türkiye — bile net okunsun diye); rozet
+   arka planı .wm-hover-label-bg, boyutu/konumu positionHoverLabel()
+   içinde metnin getBBox()'ına göre JS'den hesaplanıyor. */
+.wm-hover-label-bg {
+  fill: rgba(10, 10, 10, .88);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.wm-hover-label-bg.is-visible { opacity: 1; }
 .wm-hover-label {
   font-family: 'Jost', sans-serif;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15px;
   fill: #fff;
-  paint-order: stroke fill;
-  stroke: rgba(0, 0, 0, .7);
-  stroke-width: 2px;
-  stroke-linejoin: round;
   text-anchor: middle;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -2357,7 +2352,7 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
 }
 .wm-hover-label.is-visible { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
-  .wm-hover-label { transition: none; }
+  .wm-hover-label, .wm-hover-label-bg { transition: none; }
 }
 
 /* Kırmızı "nefes alan" konum noktaları (madde 3, 2026-12-15) — sadece
@@ -2367,23 +2362,43 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
 .wm-dot { transform-box: fill-box; transform-origin: center; transition: transform 250ms ease; }
 .wm-dot.is-lifted { transform: translateY(-4px); }
 .wm-dot-hit { fill: transparent; }
-.wm-dot-core { fill: #E5372C; }
+/* madde 1 (2026-12-16, 3. tur) — "nefes alma" fark edilmiyordu, nokta ve
+   nefes genliği büyütüldü, renk biraz daha canlı kırmızıya çekildi. */
+.wm-dot-core { fill: #FF4433; }
 .wm-dot-halo {
   fill: none;
-  stroke: #E5372C;
-  stroke-width: 1.4;
-  opacity: .55;
+  stroke: #FF4433;
+  stroke-width: 1.8;
+  opacity: .7;
   transform-box: fill-box;
   transform-origin: center;
   animation: wm-dot-breathe 2.2s ease-in-out infinite;
 }
 @keyframes wm-dot-breathe {
-  0%, 100% { transform: scale(1); opacity: .55; }
-  50% { transform: scale(1.7); opacity: .1; }
+  0%, 100% { transform: scale(1); opacity: .7; }
+  50% { transform: scale(2.2); opacity: .08; }
 }
 @media (prefers-reduced-motion: reduce) {
   .wm-dot.is-lifted { transform: none; }
   .wm-dot-halo { animation: none; opacity: .75; transform: none; }
+}
+
+/* madde 1 (2026-12-16, 3. tur) — açılış animasyonu: İstanbul'dan her aktif
+   ülkeye uçan ince ışık yayları + uçtaki parlak nokta. Yay main.js
+   (playOpeningAnimation) tarafından <path> olarak oluşturulup
+   stroke-dasharray/dashoffset ile "çizilerek" beliriyor; uçtaki nokta aynı
+   path üzerinde <animateMotion> ile ilerliyor. Sadece bir kere oynuyor.
+   prefers-reduced-motion'da main.js bu fonksiyonu hiç çağırmıyor (yaylar
+   hiç eklenmiyor) — harita sabit/zaten tamamlanmış haliyle açılıyor. */
+.wm-arc-path {
+  fill: none;
+  stroke: rgba(255, 255, 255, .85);
+  stroke-width: 1.1;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, .7));
+}
+.wm-arc-tip {
+  fill: #fff;
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, .9));
 }
 
 /* Türkiye yakınlaşma (madde 4, 2026-12-15) — Türkiye'ye tıklayınca dünya
@@ -2435,13 +2450,14 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
    SABİT ekran pikseli demek (bkz. .wm-hover-label'da kasıtlı kullanımı);
    burada ise etiketlerin haritayla (nokta çapı gibi) orantılı büyüyüp
    küçülmesi isteniyor, o yüzden gerçek SVG kullanıcı birimi gerekiyor. */
+/* madde 1 (2026-12-16 müşteri revizyonu, 3. tur) — bu etiketler gümüşün
+   ÜSTÜNDE DOĞRUDAN duruyor (dünya haritasındaki koyu-rozetli etiketin
+   aksine), bu yüzden kural tersine döndü: artık koyu (#111) yazı + hafif
+   AÇIK hale (önceki beyaz yazı + koyu kontur yerine). */
 .wm-tr-label {
   font-family: 'Jost', sans-serif;
-  fill: #fff;
-  paint-order: stroke fill;
-  stroke: rgba(0, 0, 0, .65);
-  stroke-width: 3px;
-  stroke-linejoin: round;
+  fill: #111;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, .6));
 }
 .wm-tr-cities a:hover .wm-tr-label { fill: var(--gumus); }
 @media (max-width: 1023px) {
@@ -2457,13 +2473,35 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
   flex-direction: column;
   gap: 6px;
 }
-.wm-info-name { font-family: 'Jost', sans-serif; font-size: 20px; color: var(--beyaz); }
+/* madde 1 (2026-12-16, 3. tur) — panel artık küçük büyük-harf "eyebrow"
+   (ülke adı veya Türkiye için "TÜRKİYE · MERKEZ OFİSİMİZ") + büyük başlık
+   (~40px, başlık fontu) olarak ikiye ayrıldı. */
+.wm-info-eyebrow {
+  font-family: 'Jost', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gumus);
+}
+.wm-info-name { font-family: 'Jost', sans-serif; font-size: 40px; line-height: 1.08; color: var(--beyaz); margin: 0; font-weight: 500; }
 .wm-info-note { font-size: 14px; color: var(--acikgri); }
 .wm-info-note-text { margin: 0; }
 .wm-info-cities { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .wm-info-cities a { font-size: 13px; color: var(--yazi); border-bottom: 1px solid var(--gumus); }
 .wm-info-cities a:hover { color: var(--beyaz); }
-.wm-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 16px; }
+.wm-info-zoom-btn {
+  margin-top: 10px;
+  font-family: 'Jost', sans-serif;
+  font-size: 13px;
+  color: var(--yazi);
+  border: 1px solid var(--gumus);
+  background: none;
+  padding: 8px 14px;
+  cursor: pointer;
+  align-self: flex-start;
+}
+.wm-info-zoom-btn:hover { color: var(--beyaz); border-color: var(--beyaz); }
+.wm-list { display: grid; grid-template-columns: 1fr; gap: 4px 16px; }
 .wm-list-btn {
   width: 100%;
   text-align: left;
@@ -2475,7 +2513,37 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
 .wm-list-btn:hover { color: var(--yazi); }
 .wm-list-btn.is-selected { color: var(--beyaz); border-color: var(--gumus); }
 .wm-credit { margin-top: 16px; font-size: 11px; color: var(--acikgri); opacity: 0.7; }
-@media (max-width: 1023px) {
+
+/* madde 1 (telefon, 2026-12-16 3. tur) — harita telefonda sadece görsel
+   (dokunma/sürükleme yakalamasın, sayfa kaydırması haritanın üstünden
+   kesintisiz geçsin); ülke seçimi SADECE haritanın altındaki hap/chip
+   satırından yapılıyor, bilgi paneli chip'lerin altında. */
+.wm-chips { display: none; }
+@media (max-width: 767px) {
+  .world-map-layout { grid-template-columns: 1fr; margin-top: 24px; }
+  .world-map-wrap { border-width: 8px; touch-action: pan-y; }
+  .wm-svg, .wm-svg * { pointer-events: none; }
+  .wm-side { gap: 0; }
+  .wm-list { display: none; }
+  .wm-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    order: 0;
+    margin-top: 16px;
+  }
+  .wm-info { order: 1; margin-top: 20px; }
+  .wm-chip {
+    width: auto;
+    flex: 0 0 auto;
+    border: 1px solid var(--gumus);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13px;
+  }
+  .wm-chip.is-selected { color: var(--beyaz); border-color: var(--beyaz); background: rgba(255, 255, 255, .06); }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
   .world-map-layout { grid-template-columns: 1fr; margin-top: 24px; }
   .world-map-wrap { border-width: 8px; }
   .wm-list { grid-template-columns: repeat(2, 1fr); }
