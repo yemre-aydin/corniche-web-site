@@ -864,22 +864,33 @@
     var mrpCat = section.querySelector('.mrp-cat');
     var mrpTitle = section.querySelector('.mrp-title');
     var mrpView = section.querySelector('.mrp-view');
+    var mrpDots = section.querySelector('[data-mrp-dots]');
     if (!wrap || !hitbox || !cardsWrap) return;
 
-    // 2026-12-15 müşteri revizyonu (madde 4) — eski "tam elips 3D coverflow"
-    // yerine "yarım ay": kartlar elipsin ALT yarısında, öndeki en büyük
-    // (~%54 ekran genişliği), yanlara doğru küçülüp YUKARI kalkıyor (crescent
-    // silueti). Pozisyon hesabı artık açı değil "kart indexi cinsinden
-    // mesafe" (pos) üzerinden — 2D transform (x/y/scale/rotation), 3D
-    // perspektife gerek yok. Sürükleme/eylemsizlik/oto-dönüş fiziği (ringRot/
-    // currentRotation/targetRotation/velocity lerp) eski koddan aynen taşındı
-    // — kanıtlanmış, sadece place() içindeki yerleşim formülü değişti.
-    var TILT = 8;             // yan kartların hafif rotationZ'si (derece)
-    var RISE = 24;            // yan kartların "yarım ay" kalkışı (px, pos^1.15 ile çarpılır)
-    var SCALE_FALLOFF = 0.22; // her bir "pos" birimi için küçülme oranı
-    var MIN_SCALE = 0.5;
-    var VISIBLE_RANGE = 4;    // bu kadar "pos" biriminden uzak kartlar render edilmez
+    // 2026-12-15 müşteri revizyonu (2. tur, "gülümseme" düzeni) — kartlar HİÇ
+    // eğilmiyor (rotation yok), gerçek bir dairenin (yarıçap RADIUS = ekran
+    // genişliğinin %60'ı) ALT yayı üstünde diziliyorlar: öndeki (pos=0) 0°,
+    // yanındakiler (pos=±1) ±34°, en uçtakiler (pos=±2) ±54° — trigonometriyle
+    // (sin/cos) konumlanıyor, eski pow(absPos,1.15)*RISE yaklaşıklaması değil.
+    // Sadece 5 kart ekranda (VISIBLE_RANGE=2: -2,-1,0,1,2). Sürükleme/
+    // eylemsizlik/oto-dönüş fiziği (ringRot/currentRotation/targetRotation/
+    // velocity lerp) eski koddan aynen taşındı — kanıtlanmış, sadece
+    // geometry()/place() içindeki yerleşim formülü değişti.
+    var VISIBLE_RANGE = 2;    // bu kadar "pos" biriminden uzak kartlar render edilmez (5 kart)
+    var RADIUS = 0;           // geometry()'de ekran genişliğine göre hesaplanır
     var DRAG_SPEED = 0.6;     // geometry()'de stepPx'e göre yeniden hesaplanıyor
+    var dotEls = [];
+
+    // Öndeki kart 0°/en büyük/en altta; pos=±1 → ±34°, pos=±2 → ±54° —
+    // aradaki değerler (sürükleme sırasında) bu üç nokta arasında lineer
+    // enterpole ediliyor. Aynı fonksiyon ölçek (1 / 0.5 / 0.36) ve opaklık
+    // (1 / .92 / .75) için de kullanılıyor — müşterinin verdiği üç kademeli
+    // ölçüler.
+    function falloff(absPos, v0, v1, v2) {
+      if (absPos <= 1) return v0 + (v1 - v0) * absPos;
+      if (absPos <= 2) return v1 + (v2 - v1) * (absPos - 1);
+      return v2;
+    }
 
     var INC = 360 / categories.length;
     var cardW = 0, cardH = 0, stepPx = 0;
@@ -947,20 +958,63 @@
 
         items.push({ el: el, card: card, cat: cat, index: i });
       });
+      buildDots();
+    }
+
+    function buildDots() {
+      if (!mrpDots) return;
+      mrpDots.innerHTML = '';
+      dotEls = items.map(function () {
+        var d = document.createElement('span');
+        d.className = 'mrp-dot';
+        mrpDots.appendChild(d);
+        return d;
+      });
+    }
+
+    // Yayı aynı dairenin (merkez cx/cy, yarıçap RADIUS) biraz dışına, kartların
+    // kapladığı ±54° aralığında çiziyor — "aynı merkezli, kartların biraz
+    // altında" isteği. viewBox, wrap'ın gerçek piksel boyutuyla birebir (1
+    // birim = 1px), bu yüzden kartların x/y hesabıyla doğrudan örtüşüyor.
+    function drawArc(W, H, cx, cy, arcR) {
+      if (!arcEl) return;
+      var path = arcEl.querySelector('path');
+      if (!path) return;
+      arcEl.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      var maxAngle = 54 * Math.PI / 180;
+      var steps = 24;
+      var d = '';
+      for (var i = 0; i <= steps; i++) {
+        var t = -maxAngle + (2 * maxAngle) * (i / steps);
+        var x = cx + arcR * Math.sin(t);
+        var y = cy + arcR * Math.cos(t);
+        d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1) + ' ';
+      }
+      path.setAttribute('d', d.trim());
     }
 
     function geometry() {
-      cardW = Math.max(140, wrap.clientWidth * 0.54);
-      cardH = cardW * 0.75; // 4:3
+      var W = wrap.clientWidth, H = wrap.clientHeight;
+      RADIUS = W * 0.6;
+      cardW = Math.max(120, W * 0.58); // öndeki kart: ekran genişliğinin %58'i
+      cardH = cardW * 0.75;            // 4:3
       stepPx = cardW * 0.62;
       DRAG_SPEED = INC / stepPx;
-      cardsWrap.style.bottom = (26 + cardH / 2) + 'px';
-      if (arcEl) arcEl.style.bottom = '4px';
+      // cardsWrap'ın yerel (0,0) orijini dairenin MERKEZİ — öndeki kart
+      // merkezden RADIUS kadar aşağıda, kartın alt kenarı wrap altından 26px
+      // yukarıda kalsın diye orijin wrap altından (26 + RADIUS + cardH/2) px
+      // yukarıya konuluyor.
+      var originBottom = 26 + RADIUS + cardH / 2;
+      cardsWrap.style.bottom = originBottom + 'px';
       items.forEach(function (it) {
         it.el.style.width = cardW + 'px';
         it.el.style.height = cardH + 'px';
-        gsap.set(it.el, { xPercent: -50, yPercent: -50 });
+        gsap.set(it.el, { xPercent: -50, yPercent: -50, rotation: 0 });
       });
+      // Yay, öndeki kartın (en alçak/en büyük) alt kenarından biraz daha
+      // aşağıdan geçen, AYNI merkezli ama biraz daha büyük yarıçaplı bir
+      // daire (RADIUS + cardH/2, kartın kendi yarı yüksekliği + küçük bir pay).
+      drawArc(W, H, W / 2, H - originBottom, RADIUS + cardH / 2 + 12);
     }
 
     function place() {
@@ -972,12 +1026,15 @@
         var visible = absPos <= VISIBLE_RANGE;
         it.el.style.display = visible ? '' : 'none';
         if (!visible) return;
-        var scale = Math.max(MIN_SCALE, 1 - absPos * SCALE_FALLOFF);
+        var sign = pos < 0 ? -1 : 1;
+        var angleRad = falloff(absPos, 0, 34, 54) * sign * Math.PI / 180;
+        var scale = falloff(absPos, 1, 0.5, 0.36);
+        var opacity = falloff(absPos, 1, 0.92, 0.75);
         gsap.set(it.el, {
-          x: pos * stepPx,
-          y: -Math.pow(absPos, 1.15) * RISE,
+          x: RADIUS * Math.sin(angleRad),
+          y: RADIUS * Math.cos(angleRad),
           scale: scale,
-          rotation: -pos * TILT,
+          opacity: opacity,
           zIndex: Math.round(100 - absPos * 10)
         });
       });
@@ -990,10 +1047,19 @@
       return items[idx];
     }
 
+    function isKoleksiyon(cat) {
+      return (cat.link || '').indexOf('koleksiyon/') === 0;
+    }
+
     function updatePreview(card) {
-      if (mrpCat) mrpCat.textContent = (card.cat.tr || '').toLocaleUpperCase('tr-TR');
+      var kol = isKoleksiyon(card.cat);
+      if (mrpCat) mrpCat.textContent = kol ? 'KOLEKSİYON' : 'PROJELER';
       if (mrpTitle) mrpTitle.textContent = card.cat.tr;
-      if (mrpView) mrpView.setAttribute('href', card.cat.link || ('projeler/index.html?kategori=' + card.cat.id));
+      if (mrpView) {
+        mrpView.textContent = (kol ? 'Koleksiyonu incele' : 'Projeleri incele') + ' +';
+        mrpView.setAttribute('href', card.cat.link || ('projeler/index.html?kategori=' + card.cat.id));
+      }
+      dotEls.forEach(function (d, i) { d.classList.toggle('is-active', i === card.index); });
     }
 
     function updateSelection() {
@@ -2972,11 +3038,15 @@
     Object.keys(shapeEls).forEach(function (iso) {
       // <g> üzerine değil, her zaman tek tek path'lere dinleyici bağlanıyor —
       // SVG'de mouseenter bir <g>'ye güvenilir biçimde bubble/yayılmıyor.
+      // click burada BİLEREK bağlanmıyor (bkz. aşağıdaki svg-level delegeli
+      // click) — hover kaldırma (translateY) + bringToFront, mousedown ile
+      // mouseup arasında imlecin altındaki elemanı id'siz bir komşu <g>'ye
+      // kaydırabiliyor, bu da bu path'lere bağlı click'in hiç tetiklenmemesine
+      // yol açıyordu.
       var targets = shapeEls[iso].matches('path') ? [shapeEls[iso]] : Array.prototype.slice.call(shapeEls[iso].querySelectorAll('path'));
       targets.forEach(function (t) {
         t.addEventListener('mouseenter', function () { hover(iso); select(iso); });
         t.addEventListener('mouseleave', function () { if (hoveredIso === iso) clearHover(); });
-        t.addEventListener('click', function (e) { e.stopPropagation(); hover(iso); select(iso); if (iso === 'tr') openTurkeyZoom(); });
       });
     });
     // Kırmızı noktalar (madde 3) dünya görünümünde ülkenin kendisiyle aynı
@@ -2987,7 +3057,6 @@
       dotGroups[iso].forEach(function (d) {
         d.addEventListener('mouseenter', function () { hover(iso); select(iso); });
         d.addEventListener('mouseleave', function () { if (hoveredIso === iso) clearHover(); });
-        d.addEventListener('click', function (e) { e.stopPropagation(); hover(iso); select(iso); if (iso === 'tr') openTurkeyZoom(); });
       });
     });
     listBtns.forEach(function (btn) {
@@ -2997,9 +3066,33 @@
       btn.addEventListener('mouseleave', function () { if (hoveredIso === iso) clearHover(); });
     });
 
+    // Tıklama/dokunma tek noktadan, svg üzerinde delege ediliyor: hover
+    // sırasındaki translateY + bringToFront, click'in path/nokta üzerinde
+    // hiç tetiklenmemesine yol açabiliyordu (mousedown/mouseup farklı
+    // elemanlara denk geliyordu). Burada click'in gerçek hedefi haritadaki
+    // bilinen bir ülke/nokta değilse, o an hover'da olan ülke (hoveredIso)
+    // esas alınıyor — hover zaten mouseenter'da doğru ülkeyi yakalamıştı.
+    function findIsoFromTarget(target) {
+      var dotEl = target.closest && target.closest('[data-wm-dot]');
+      if (dotEl) return dotEl.getAttribute('data-wm-dot');
+      var el = target;
+      while (el && el !== svg) {
+        if (el.id && shapeEls[el.id]) return el.id;
+        el = el.parentNode;
+      }
+      return null;
+    }
+    svg.addEventListener('click', function (e) {
+      var iso = findIsoFromTarget(e.target) || hoveredIso;
+      if (!iso) { clearHover(); return; }
+      e.stopPropagation();
+      hover(iso);
+      select(iso);
+      if (iso === 'tr') openTurkeyZoom();
+    });
+
     // Telefon: boş yere (haritanın dışına veya harita zemine) dokununca
     // büyümüş/etiketli görünüm kapansın — seçili ülke (sağ panel) kalır.
-    svg.addEventListener('click', function (e) { if (e.target === svg) clearHover(); });
     document.addEventListener('click', function (e) {
       if (hoveredIso && !svg.contains(e.target) && !infoBox.contains(e.target)) clearHover();
     });

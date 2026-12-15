@@ -1028,58 +1028,55 @@ body.menu-open { overflow: hidden; }
    Eski mobil halkanın (dokunup sürükle-döndür, eylemsizlikle yavaşlama,
    odaktaki kart öne çıkar) taşınmış hâli — düz kartlı, küçük bir atlıkarınca.
    ========================================================================== */
-.home-mobile { display: block; }
+.home-mobile {
+  display: flex;
+  flex-direction: column;
+  /* .ring-grid-view'den sonra gelen bir <section> olduğu için genel
+     "section + section { margin-top: var(--section-gap) }" kuralı burada da
+     geçerli olurdu — ama bu halka hero gibi davranıyor (masaüstü .hero-ring
+     gibi y=0'dan başlıyor, header'ın altını kendi padding-top'uyla
+     ayarlıyor), o yüzden bilerek sıfırlandı. Aksi halde "halka ilk ekranı
+     doldursun, footer'dan önce ölü alan kalmasın" isteği karşılanamıyordu —
+     fazladan 56px, min-height hesabını (100vh - header-h) aşıp footer'dan
+     önce boş alan bırakıyordu. */
+  margin-top: 0;
+  min-height: calc(100vh - var(--header-h));
+  padding-top: calc(var(--header-h) + 24px);
+  padding-bottom: 28px;
+  box-sizing: border-box;
+}
 @media (min-width: 1024px) { .home-mobile { display: none; } }
 
-.filter-row {
-  padding: 0 20px;
-  margin-top: 24px;
-  display: flex;
-  align-items: center;
-  /* "Projeleri filtrele +" kaldırıldığı için (item 11) tek öğe kaldı —
-     space-between yerine sağa yaslandı (masaüstü .ring-corner-right ile
-     aynı konum mantığı). */
-  justify-content: flex-end;
-}
-.filter-row a,
-.filter-row button {
-  font-family: 'Jost', sans-serif;
-  font-size: 15px;
-  color: var(--beyaz);
-  border-bottom: 1.5px solid var(--gumus);
-  padding-bottom: 5px;
-}
-
 .home-tagline-mobile {
-  margin-top: 16px;
+  flex: 0 0 auto;
   padding: 0 20px;
   text-align: center;
   font-size: 18px;
 }
 
-/* madde 4 (2026-12-15 müşteri revizyonu) — eski "dokun-sürükle tam elips"
-   carousel'in (3D coverflow, gri yer tutucu kartlar, boş önizleme kutusu,
-   kartlara dokununca hiçbir şey olmaması) yerine "yarım ay" tasarımı geldi:
-   kartlar elipsin ALT yarısında dizili, öndeki büyük (~%54 ekran genişliği),
-   yanlara doğru küçülüp YUKARI kalkıyor (crescent silueti), en uçtakiler
-   ekran kenarından taşıyor. Gerçek kategori görselleri — masaüstü halkasıyla
-   AYNI CORNICHE_RING_CATEGORIES kaynağı (main.js initHeroRingMobile). Yer
-   değiştirme/boyutlandırma main.js'te 2D transform (x/y/scale/rotation) ile
-   yapılıyor, 3D perspektif kaldırıldı (gereksiz karmaşıklık + mobilde
-   performans riski). */
+/* 2026-12-15 müşteri revizyonu (2. tur, "gülümseme" düzeni) — eski "yarım ay"
+   denemesinin (kartlar farklı açılarla eğik, yay çok sığ, altında boş alan)
+   yerine gerçek bir daire geometrisi geldi: main.js'te RADIUS = ekran
+   genişliğinin %60'ı olan tek bir dairenin ALT yayı üstünde 5 kart —
+   öndeki (0°) en altta/ortada/en büyük, yanındakiler (±34°) ve en
+   uçtakiler (±54°) küçülerek yukarı kalkıyor. Kartlar HİÇ eğilmiyor
+   (main.js place()'te rotation hiç set edilmiyor, geometry()'de bir kere
+   0'a sabitleniyor). .mobile-ring-wrap artık sabit yükseklik değil,
+   flex:1 ile .home-mobile'ın kalan tüm boyunu dolduruyor — halka ilk
+   ekranı doldursun, footer'dan önce ölü alan kalmasın diye. */
 .mobile-ring-wrap {
   position: relative;
-  margin-top: 20px;
-  height: 220px;
+  flex: 1 1 auto;
+  min-height: 260px;
+  margin-top: 12px;
   overflow: hidden;
   touch-action: none;
 }
 .mobile-ring-arc {
   position: absolute;
-  left: 0; right: 0;
-  bottom: 4px;
+  inset: 0;
   width: 100%;
-  height: 34px;
+  height: 100%;
   pointer-events: none;
 }
 .mobile-ring-arc path {
@@ -1130,8 +1127,10 @@ body.menu-open { overflow: hidden; }
 }
 
 .mobile-ring-preview {
+  flex: 0 0 auto;
   margin-top: 16px;
   padding: 0 20px;
+  text-align: center;
 }
 .mrp-cat {
   font-family: 'Jost', sans-serif;
@@ -1150,6 +1149,36 @@ body.menu-open { overflow: hidden; }
   color: var(--beyaz);
   border-bottom: 1.5px solid var(--gumus);
   padding-bottom: 4px;
+}
+
+/* madde: düğmenin altında kaçıncı kartta olunduğunu gösteren noktalar,
+   onun altında (eski sağ üst) "Izgara görünümü +" — main.js (buildDots/
+   updatePreview) hangi noktanın aktif olduğunu .is-active ile işaretler. */
+.mrp-dots {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.mrp-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.3);
+  transition: background 200ms ease, transform 200ms ease;
+}
+.mrp-dot.is-active {
+  background: var(--gumus);
+  transform: scale(1.3);
+}
+.mrp-grid-link {
+  display: inline-block;
+  margin-top: 18px;
+  font-family: 'Jost', sans-serif;
+  font-size: 15px;
+  color: var(--beyaz);
+  border-bottom: 1.5px solid var(--gumus);
+  padding-bottom: 5px;
 }
 
 .home-grid-fallback { display: none; }
