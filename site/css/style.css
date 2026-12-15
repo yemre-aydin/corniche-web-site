@@ -1973,19 +1973,30 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
   grid-template-columns: repeat(4, 1fr);
   gap: var(--photo-gap);
 }
+@media (min-width: 1024px) {
+  /* madde 2 (2026-12-15 müşteri revizyonu) — %100 masaüstü ekranda kartlar
+     çok büyük duruyordu, 4 yerine 5 sütun. */
+  .yat-marin-grid { grid-template-columns: repeat(5, 1fr); }
+}
 @media (min-width: 768px) and (max-width: 1023px) {
   .yat-marin-grid { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 767px) {
   .yat-marin-grid { grid-template-columns: repeat(2, 1fr); }
 }
-/* Yat İç Mekânı — görseller en başta ve "büyük": masaüstünde 2 sütun (müşteri
-   talimatı). Tablet de 2 sütun (zaten büyük gösterim amacı), mobilde tek
-   sütun (8 görsel için tam genişlik sorun değil). */
+/* Yat İç Mekânı — görseller en başta ve "büyük". Tablet/mobil değişmedi
+   (2026-12-15 talimatı: sadece masaüstü). Masaüstü 2 → 3 sütun; görseller
+   yatay çekildiğinde kare çerçevede üstte/altta boşluk kalıyordu, bu yüzden
+   bu bölüme özel 4:3 oran + object-fit:cover (bkz. .yat-marin-grid-large
+   .product-photo-inner img) — çerçeve tam doluyor, şerit kalmıyor. */
 .yat-marin-grid-large { grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 1024px) {
+  .yat-marin-grid-large { grid-template-columns: repeat(3, 1fr); }
+}
 @media (max-width: 767px) {
   .yat-marin-grid-large { grid-template-columns: repeat(1, 1fr); }
 }
+.yat-marin-grid-large .product-photo-inner img { object-fit: cover; }
 /* Ara başlıklar (liste.csv etiketTr/etiketEn'e göre gruplama, bazı grup
    adları müşteri talimatıyla çoğul — main.js SUBGROUP_LABEL_OVERRIDE) —
    ızgaranın tam genişliğinde, .small-label ile aynı küçük/büyük harf
@@ -2012,14 +2023,23 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
   grid-template-columns: repeat(4, 1fr);
   gap: var(--photo-gap);
 }
+@media (min-width: 1024px) {
+  /* madde 3 (2026-12-15 müşteri revizyonu) — masaüstünde 4 yerine 6 sütun,
+     11 marka 6+5 iki sıraya oturuyor. Tablet/mobil değişmedi. */
+  .markalar-grid { grid-template-columns: repeat(6, 1fr); }
+}
 @media (min-width: 768px) and (max-width: 1023px) {
   .markalar-grid { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 767px) {
   .markalar-grid { grid-template-columns: repeat(2, 1fr); }
 }
-.brand-card-title { margin-top: 16px; font-size: 20px; }
-.brand-card-line { margin-top: 4px; font-size: 14px; color: var(--acikgri); }
+/* Kartlar küçülünce çerçeve zemini (#EDEBE8) üstte/altta ince çizgi olarak
+   görünüyordu (object-fit:contain + görsel tam 4:5 olmayınca) — cover ile
+   çerçeve tam doluyor, zemin hiç görünmüyor. */
+.markalar-grid .product-photo-inner img { object-fit: cover; }
+.brand-card-title { margin-top: 16px; font-size: 18px; overflow-wrap: break-word; }
+.brand-card-line { margin-top: 4px; font-size: 13px; color: var(--acikgri); }
 @media (max-width: 1023px) {
   .brand-card-title { margin-top: 12px; font-size: 18px; }
 }

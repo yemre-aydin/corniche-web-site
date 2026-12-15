@@ -2191,11 +2191,11 @@
     var lightboxImgs = []; // o an görünen TÜM kartlar, görüntülenme sırasında
     var curIdx = 0;
 
-    function makeCardEl(item, globalIdx) {
+    function makeCardEl(item, globalIdx, isLarge) {
       var el = document.createElement('article');
       el.className = 'product-card';
       var photo = document.createElement('div');
-      photo.className = 'product-photo ratio-1-1';
+      photo.className = 'product-photo ' + (isLarge ? 'ratio-4-3' : 'ratio-1-1');
       var inner = document.createElement('div');
       inner.className = 'product-photo-inner';
       var img = document.createElement('img');
@@ -2247,7 +2247,7 @@
           grid.appendChild(makeSubheadingEl(items[i]));
           prevLabel = items[i].etiketTr;
         }
-        grid.appendChild(makeCardEl(items[i], startIdx + i));
+        grid.appendChild(makeCardEl(items[i], startIdx + i, slug === 'yat-ic-mekani'));
       }
       section.appendChild(grid);
       return section;
