@@ -65,8 +65,28 @@
     <img src="assets/logo/corniche-logo-beyaz-header.png" alt="Corniche İstanbul">
     <button class="menu-panel-close" aria-label="Menüyü kapat"><span></span><span></span></button>
   </div>
+  <div class="menu-panel-lang menu-panel-lang-mobile-top">
+    <button type="button" class="is-active" data-lang="tr">TR</button>
+    <span>/</span>
+    <button type="button" data-lang="en">EN</button>
+  </div>
   <ul class="menu-panel-list">
-    <li class="menu-panel-item"><a class="menu-panel-link" data-nav-page="projeler" href="projeler/index.html">Projeler</a></li>
+    <li class="menu-panel-item">
+      <a class="menu-panel-link" data-nav-page="projeler" href="projeler/index.html" data-toggle-sub="sub-projeler" onclick="return false;">
+        Projeler <span class="toggle-sign">+</span>
+      </a>
+      <div class="menu-panel-sub" id="sub-projeler">
+        <ul>
+          <li><a href="projeler/index.html?kategori=otel">Otel Projeleri</a></li>
+          <li><a href="projeler/index.html?kategori=villa">Villa</a></li>
+          <li><a href="projeler/index.html?kategori=konut">Konut</a></li>
+          <li><a href="projeler/yat-marin.html">Yat &amp; Marin</a></li>
+          <li><a href="projeler/index.html?kategori=ticari">Ticari Mekânlar</a></li>
+          <li><a href="projeler/index.html?kategori=yenileme">Renovasyon</a></li>
+          <li><a href="projeler/cocuk-odalari.html">Çocuk Odaları</a></li>
+        </ul>
+      </div>
+    </li>
     <li class="menu-panel-item"><a class="menu-panel-link" data-nav-page="hakkimizda" href="hakkimizda/index.html">Hakkımızda</a></li>
     <li class="menu-panel-item"><a class="menu-panel-link" data-nav-page="hizmetlerimiz" href="hizmetlerimiz/index.html">Hizmetlerimiz</a></li>
     <li class="menu-panel-item">
@@ -92,11 +112,6 @@
   <div class="menu-panel-contact">
     <a href="tel:+902122822609">0212 282 26 09</a>
     <span>Levent, İstanbul</span>
-  </div>
-  <div class="menu-panel-lang">
-    <button type="button" class="is-active" data-lang="tr">TR</button>
-    <span>/</span>
-    <button type="button" data-lang="en">EN</button>
   </div>
 </div>
 
@@ -224,6 +239,9 @@
     <p class="home-tagline-mobile intro-line" data-tr="Yaşanan mekânlar tasarlıyoruz." data-en="We design spaces to be lived in.">Yaşanan mekânlar tasarlıyoruz.</p>
 
     <div class="mobile-ring-wrap">
+      <svg class="mobile-ring-arc" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M10,14 Q200,112 390,14"></path>
+      </svg>
       <div class="mobile-ring-hitbox"></div>
       <div class="mobile-ring"></div>
     </div>
@@ -231,7 +249,6 @@
     <div class="mobile-ring-preview">
       <p class="mrp-cat"></p>
       <h2 class="mrp-title"></h2>
-      <div class="mrp-img img-ph ratio-16-10" role="img" aria-label="Corniche İstanbul proje fotoğrafı (yakında)"><span></span></div>
       <a class="mrp-view" href="projeler/index.html">Projeleri incele +</a>
     </div>
 

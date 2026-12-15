@@ -61,8 +61,28 @@
     <img src="../assets/logo/corniche-logo-beyaz-header.png" alt="Corniche İstanbul">
     <button class="menu-panel-close" aria-label="Menüyü kapat"><span></span><span></span></button>
   </div>
+  <div class="menu-panel-lang menu-panel-lang-mobile-top">
+    <button type="button" class="is-active" data-lang="tr">TR</button>
+    <span>/</span>
+    <button type="button" data-lang="en">EN</button>
+  </div>
   <ul class="menu-panel-list">
-    <li class="menu-panel-item"><a class="menu-panel-link" data-nav-page="projeler" href="index.html">Projeler</a></li>
+    <li class="menu-panel-item">
+      <a class="menu-panel-link" data-nav-page="projeler" href="index.html" data-toggle-sub="sub-projeler" onclick="return false;">
+        Projeler <span class="toggle-sign">+</span>
+      </a>
+      <div class="menu-panel-sub" id="sub-projeler">
+        <ul>
+          <li><a href="index.html?kategori=otel">Otel Projeleri</a></li>
+          <li><a href="index.html?kategori=villa">Villa</a></li>
+          <li><a href="index.html?kategori=konut">Konut</a></li>
+          <li><a href="yat-marin.html">Yat &amp; Marin</a></li>
+          <li><a href="index.html?kategori=ticari">Ticari Mekânlar</a></li>
+          <li><a href="index.html?kategori=yenileme">Renovasyon</a></li>
+          <li><a href="cocuk-odalari.html">Çocuk Odaları</a></li>
+        </ul>
+      </div>
+    </li>
     <li class="menu-panel-item"><a class="menu-panel-link" data-nav-page="hakkimizda" href="../hakkimizda/index.html">Hakkımızda</a></li>
     <li class="menu-panel-item"><a class="menu-panel-link" data-nav-page="hizmetlerimiz" href="../hizmetlerimiz/index.html">Hizmetlerimiz</a></li>
     <li class="menu-panel-item">
@@ -88,11 +108,6 @@
   <div class="menu-panel-contact">
     <a href="tel:+902122822609">0212 282 26 09</a>
     <span>Levent, İstanbul</span>
-  </div>
-  <div class="menu-panel-lang">
-    <button type="button" class="is-active" data-lang="tr">TR</button>
-    <span>/</span>
-    <button type="button" data-lang="en">EN</button>
   </div>
 </div>
 

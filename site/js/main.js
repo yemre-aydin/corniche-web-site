@@ -853,35 +853,37 @@
     });
   }
 
-  /* ---- mobil: dokunup sürükle-döndür halkası ---- */
+  /* ---- mobil: "yarım ay" dokunup sürükle-döndür carousel ---- */
   function initHeroRingMobile(section, categories) {
     if (!window.gsap) return;
 
     var wrap = section.querySelector('.mobile-ring-wrap');
+    var arcEl = section.querySelector('.mobile-ring-arc');
     var hitbox = section.querySelector('.mobile-ring-hitbox');
     var cardsWrap = section.querySelector('.mobile-ring');
     var mrpCat = section.querySelector('.mrp-cat');
     var mrpTitle = section.querySelector('.mrp-title');
-    var mrpImgSpan = section.querySelector('.mrp-img span');
-    var mrpImgWrap = section.querySelector('.mrp-img');
     var mrpView = section.querySelector('.mrp-view');
     if (!wrap || !hitbox || !cardsWrap) return;
 
-    // Eski mobil halka ("item"/"item-card") devasa, çoğu ekranın dışında
-    // duran bir çarktı — tam ekranlık bir sahnede bu normaldi, önden sadece
-    // bir dilim görünürdü. Burada halka, sayfanın normal akışındaki küçük
-    // bir kutuya (mobile-ring-wrap) sığmak zorunda; o yüzden aynı "pivot
-    // etrafında döndür" tekniği yerine, masaüstü halkasında zaten kanıtlanmış
-    // sınırlı-elips tekniğinin yatay/coverflow biçimi kullanılıyor: kartlar
-    // ringRot'a göre bir elips üstünde dizilir, öndeki (ringRot'a en yakın)
-    // kart en büyük/en net olanıdır. Sürükleme + eylemsizlik fiziği eski
-    // koddan birebir taşındı.
-    var TURN = 26;           // yan kartların hafif dönmesi (desktop'taki SHOW_TURN'ün küçük hali)
-    var DEPTH = 120;
-    var DRAG_SPEED = 0.6;
+    // 2026-12-15 müşteri revizyonu (madde 4) — eski "tam elips 3D coverflow"
+    // yerine "yarım ay": kartlar elipsin ALT yarısında, öndeki en büyük
+    // (~%54 ekran genişliği), yanlara doğru küçülüp YUKARI kalkıyor (crescent
+    // silueti). Pozisyon hesabı artık açı değil "kart indexi cinsinden
+    // mesafe" (pos) üzerinden — 2D transform (x/y/scale/rotation), 3D
+    // perspektife gerek yok. Sürükleme/eylemsizlik/oto-dönüş fiziği (ringRot/
+    // currentRotation/targetRotation/velocity lerp) eski koddan aynen taşındı
+    // — kanıtlanmış, sadece place() içindeki yerleşim formülü değişti.
+    var TILT = 8;             // yan kartların hafif rotationZ'si (derece)
+    var RISE = 24;            // yan kartların "yarım ay" kalkışı (px, pos^1.15 ile çarpılır)
+    var SCALE_FALLOFF = 0.22; // her bir "pos" birimi için küçülme oranı
+    var MIN_SCALE = 0.5;
+    var VISIBLE_RANGE = 4;    // bu kadar "pos" biriminden uzak kartlar render edilmez
+    var DRAG_SPEED = 0.6;     // geometry()'de stepPx'e göre yeniden hesaplanıyor
 
     var INC = 360 / categories.length;
-    var ellRx = 120, ringRot = 0, currentRotation = 0, targetRotation = 0, velocity = 0, dragging = false;
+    var cardW = 0, cardH = 0, stepPx = 0;
+    var ringRot = 0, currentRotation = 0, targetRotation = 0, velocity = 0, dragging = false;
     var items = [];
     var selected = null;
 
@@ -911,30 +913,36 @@
       cardsWrap.innerHTML = '';
       items.length = 0;
       categories.forEach(function (cat, i) {
-        // Tüm kartlar aynı boyut, aynı çerçeve (2026-11-15 ikinci tur).
-        var w = 84;
-        var h = 56;
-
         var el = document.createElement('div');
         el.className = 'mr-item';
 
-        var a = document.createElement('a');
-        a.href = cat.link || ('projeler/index.html?kategori=' + cat.id);
-
         var card = document.createElement('div');
         card.className = 'mr-card';
-        card.style.width = w + 'px';
-        card.style.height = h + 'px';
 
-        var ph = document.createElement('div');
-        ph.className = 'img-ph mr-card-img';
-        ph.setAttribute('role', 'img');
-        ph.setAttribute('aria-label', 'Corniche İstanbul ' + cat.tr + ' fotoğrafı (yakında)');
-        ph.innerHTML = '<span>' + cat.tr + '</span>';
+        var a = document.createElement('a');
+        a.href = cat.link || ('projeler/index.html?kategori=' + cat.id);
+        a.tabIndex = -1; // dokunma/tıklama hitbox üzerinden JS ile yönetiliyor — gerçek href SEO/ekran okuyucu için kalıyor
 
-        card.appendChild(ph);
-        a.appendChild(card);
-        el.appendChild(a);
+        if (cat.img) {
+          var media = document.createElement('div');
+          media.className = 'mr-card-media';
+          var img = document.createElement('img');
+          img.src = cat.img;
+          img.alt = 'Corniche İstanbul ' + cat.tr;
+          img.loading = 'lazy';
+          media.appendChild(img);
+          a.appendChild(media);
+        } else {
+          var ph = document.createElement('div');
+          ph.className = 'img-ph mr-card-img';
+          ph.setAttribute('role', 'img');
+          ph.setAttribute('aria-label', 'Corniche İstanbul ' + cat.tr + ' fotoğrafı (yakında)');
+          ph.innerHTML = '<span>' + cat.tr + '</span>';
+          a.appendChild(ph);
+        }
+
+        card.appendChild(a);
+        el.appendChild(card);
         cardsWrap.appendChild(el);
 
         items.push({ el: el, card: card, cat: cat, index: i });
@@ -942,27 +950,35 @@
     }
 
     function geometry() {
-      ellRx = Math.max(90, wrap.clientWidth * 0.34);
-      items.forEach(function (card) {
-        gsap.set(card.el, { xPercent: -50, yPercent: -50 });
+      cardW = Math.max(140, wrap.clientWidth * 0.54);
+      cardH = cardW * 0.75; // 4:3
+      stepPx = cardW * 0.62;
+      DRAG_SPEED = INC / stepPx;
+      cardsWrap.style.bottom = (26 + cardH / 2) + 'px';
+      if (arcEl) arcEl.style.bottom = '4px';
+      items.forEach(function (it) {
+        it.el.style.width = cardW + 'px';
+        it.el.style.height = cardH + 'px';
+        gsap.set(it.el, { xPercent: -50, yPercent: -50 });
       });
     }
 
     function place() {
-      var n = items.length || 1;
-      items.forEach(function (card) {
-        var angle = card.index * INC + ringRot;
-        var rad = angle * RING_DEG;
-        var sin = Math.sin(rad), cos = Math.cos(rad);
-        var near = (cos + 1) / 2;          // 1 = tam önde, 0 = tam arkada
-        gsap.set(card.el, {
-          x: sin * ellRx,
-          z: (cos - 1) * DEPTH,
-          opacity: 0.35 + near * 0.65
-        });
-        gsap.set(card.card, {
-          rotationY: -sin * TURN,
-          scale: 0.66 + near * 0.5
+      items.forEach(function (it) {
+        var angle = it.index * INC + ringRot;
+        var a = ((angle % 360) + 540) % 360 - 180; // (-180, 180]
+        var pos = a / INC;                         // "kart indexi" cinsinden imzalı mesafe
+        var absPos = Math.abs(pos);
+        var visible = absPos <= VISIBLE_RANGE;
+        it.el.style.display = visible ? '' : 'none';
+        if (!visible) return;
+        var scale = Math.max(MIN_SCALE, 1 - absPos * SCALE_FALLOFF);
+        gsap.set(it.el, {
+          x: pos * stepPx,
+          y: -Math.pow(absPos, 1.15) * RISE,
+          scale: scale,
+          rotation: -pos * TILT,
+          zIndex: Math.round(100 - absPos * 10)
         });
       });
     }
@@ -977,8 +993,6 @@
     function updatePreview(card) {
       if (mrpCat) mrpCat.textContent = (card.cat.tr || '').toLocaleUpperCase('tr-TR');
       if (mrpTitle) mrpTitle.textContent = card.cat.tr;
-      if (mrpImgSpan) mrpImgSpan.textContent = card.cat.tr;
-      if (mrpImgWrap) mrpImgWrap.setAttribute('aria-label', 'Corniche İstanbul ' + card.cat.tr + ' fotoğrafı (yakında)');
       if (mrpView) mrpView.setAttribute('href', card.cat.link || ('projeler/index.html?kategori=' + card.cat.id));
     }
 
@@ -1009,10 +1023,44 @@
       requestAnimationFrame(tick);
     }
 
+    // madde 4 (2026-12-15) — hitbox tüm dokunma/sürükleme olaylarını üstten
+    // yakaladığı için (z-index:5, kartların üstünde) kartlardaki <a href>
+    // hiçbir zaman gerçek bir tıklama almıyordu — "kartlara dokununca hiçbir
+    // sayfa açılmıyor" hatasının kök nedeni buydu. Artık pointerdown anında
+    // hitbox'ı GEÇİCİ olarak pointer-events:none yapıp elementFromPoint ile
+    // altındaki gerçek .mr-item'ı buluyoruz; pointerup'ta eğer hiç (veya çok
+    // az) sürüklenmişse bu tıklama olarak sayılıyor: öndeki karta dokunulduysa
+    // sayfaya git, yandaki karta dokunulduysa onu öne getir.
+    var TAP_THRESHOLD = 6; // px — bunun altı sürükleme değil dokunma sayılır
+
+    function findItemFromPoint(x, y) {
+      var prevPE = hitbox.style.pointerEvents;
+      hitbox.style.pointerEvents = 'none';
+      var el = document.elementFromPoint(x, y);
+      hitbox.style.pointerEvents = prevPE;
+      if (!el) return null;
+      var itemEl = el.closest ? el.closest('.mr-item') : null;
+      if (!itemEl) return null;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].el === itemEl) return items[i];
+      }
+      return null;
+    }
+
+    function goToItem(item) {
+      var base = -item.index * INC;
+      var diff = base - currentRotation;
+      diff = ((diff % 360) + 540) % 360 - 180; // en kısa yoldan dön
+      targetRotation = currentRotation + diff;
+      velocity = 0;
+    }
+
     function initDrag() {
-      var lastX = 0;
+      var lastX = 0, totalMove = 0, downItem = null;
       hitbox.addEventListener('pointerdown', function (e) {
         dragging = true; velocity = 0; lastX = e.clientX;
+        totalMove = 0;
+        downItem = findItemFromPoint(e.clientX, e.clientY);
         pauseAutoRotate();
         try { hitbox.setPointerCapture(e.pointerId); } catch (err) {}
       });
@@ -1020,6 +1068,7 @@
         if (!dragging) return;
         e.preventDefault();
         var dx = e.clientX - lastX; lastX = e.clientX;
+        totalMove += Math.abs(dx);
         var delta = dx * DRAG_SPEED;
         targetRotation += delta;
         velocity = delta;
@@ -1027,6 +1076,13 @@
       function endDrag(e) {
         if (!dragging) return;
         dragging = false;
+        if (totalMove < TAP_THRESHOLD && downItem) {
+          if (downItem === nearest()) {
+            window.location.href = downItem.cat.link || ('projeler/index.html?kategori=' + downItem.cat.id);
+          } else {
+            goToItem(downItem);
+          }
+        }
         scheduleAutoRotateResume();
         try { if (hitbox.hasPointerCapture(e.pointerId)) hitbox.releasePointerCapture(e.pointerId); } catch (err) {}
       }

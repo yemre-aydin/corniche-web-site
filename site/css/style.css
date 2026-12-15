@@ -588,6 +588,16 @@ body.menu-open { overflow: hidden; }
 }
 .menu-panel-lang button { color: var(--yazi); }
 .menu-panel-lang button.is-active { color: var(--beyaz); border-bottom: 1.5px solid var(--gumus); }
+/* madde 2 (2026-12-15 müşteri revizyonu) — mobil panelde (.menu-panel) dil
+   seçimi panelin ALTINDA kalıyordu (margin-top:auto); Projeler alt menüsü
+   eklenince (7 kategori) içerik uzadı, TR/EN görünür alanın dışında yarım
+   kalabiliyordu. Artık panelin EN ÜSTÜNDE, kapatma çarpısının altında sabit
+   satır — kaydırmaya bağlı değil, her zaman görünür. */
+.menu-panel-lang-mobile-top {
+  margin-top: 0;
+  padding: 0 0 20px;
+  border-bottom: 1px solid var(--gumus);
+}
 
 @media (min-width: 1024px) {
   /* Eski mobil panel (Koleksiyon dahil) masaüstünde kapalı kalır — .menu-burger
@@ -1041,20 +1051,42 @@ body.menu-open { overflow: hidden; }
 }
 
 .home-tagline-mobile {
-  margin-top: 20px;
+  margin-top: 16px;
   padding: 0 20px;
   text-align: center;
   font-size: 18px;
 }
 
+/* madde 4 (2026-12-15 müşteri revizyonu) — eski "dokun-sürükle tam elips"
+   carousel'in (3D coverflow, gri yer tutucu kartlar, boş önizleme kutusu,
+   kartlara dokununca hiçbir şey olmaması) yerine "yarım ay" tasarımı geldi:
+   kartlar elipsin ALT yarısında dizili, öndeki büyük (~%54 ekran genişliği),
+   yanlara doğru küçülüp YUKARI kalkıyor (crescent silueti), en uçtakiler
+   ekran kenarından taşıyor. Gerçek kategori görselleri — masaüstü halkasıyla
+   AYNI CORNICHE_RING_CATEGORIES kaynağı (main.js initHeroRingMobile). Yer
+   değiştirme/boyutlandırma main.js'te 2D transform (x/y/scale/rotation) ile
+   yapılıyor, 3D perspektif kaldırıldı (gereksiz karmaşıklık + mobilde
+   performans riski). */
 .mobile-ring-wrap {
   position: relative;
-  margin-top: 28px;
-  height: 300px;
+  margin-top: 20px;
+  height: 220px;
   overflow: hidden;
   touch-action: none;
-  perspective: 1600px;
-  perspective-origin: 50% 50%;
+}
+.mobile-ring-arc {
+  position: absolute;
+  left: 0; right: 0;
+  bottom: 4px;
+  width: 100%;
+  height: 34px;
+  pointer-events: none;
+}
+.mobile-ring-arc path {
+  fill: none;
+  stroke: var(--gumus);
+  stroke-width: 1;
+  opacity: 0.5;
 }
 .mobile-ring-hitbox {
   position: absolute;
@@ -1064,35 +1096,31 @@ body.menu-open { overflow: hidden; }
 }
 .mobile-ring {
   position: absolute;
-  top: 48%; left: 50%;
+  left: 50%;
   width: 0; height: 0;
-  transform-style: preserve-3d;
 }
 .mr-item {
   position: absolute;
   top: 0; left: 0;
-  transform-style: preserve-3d;
 }
-.mr-item a { display: block; width: 100%; height: 100%; }
 .mr-card {
-  position: relative;
+  display: block;
   width: 100%; height: 100%;
-  transition: transform 250ms ease-out, opacity 250ms ease-out, filter 300ms ease, box-shadow 300ms ease;
-  /* madde 1 (2026-12-10) — eski iki katman box-shadow çerçeve kaldırıldı,
-     sitenin TEK çerçeve sistemine (--frame-border/--frame-gap/--frame-
-     gradient) geçildi. .mr-card-img normal flow'da (abs-pozisyon/inset:0
-     YOK) olduğu için padding'i doğru şekilde miras alıyor — ring-card3d'deki
-     gibi ayrı bir inset düzeltmesi gerekmiyor. */
   box-sizing: border-box;
   border: var(--frame-border) solid var(--gumus);
   padding: var(--frame-gap);
   background: var(--frame-fill);
+  overflow: hidden;
+  transition: filter 200ms ease, box-shadow 200ms ease;
 }
+.mr-card > a { display: block; width: 100%; height: 100%; }
 .mr-card.is-selected {
   box-shadow: 0 10px 22px -14px rgba(0,0,0,0.4);
   filter: brightness(1.12);
 }
+.mr-card-media,
 .mr-card-img { width: 100%; height: 100%; }
+.mr-card-media img { width: 100%; height: 100%; object-fit: cover; }
 .mr-card-img span {
   font-size: 9px;
   letter-spacing: 0.04em;
@@ -1102,7 +1130,7 @@ body.menu-open { overflow: hidden; }
 }
 
 .mobile-ring-preview {
-  margin-top: 40px;
+  margin-top: 16px;
   padding: 0 20px;
 }
 .mrp-cat {
@@ -1112,8 +1140,7 @@ body.menu-open { overflow: hidden; }
   text-transform: uppercase;
   color: var(--acikgri);
 }
-.mrp-title { margin-top: 6px; font-size: 30px; }
-.mrp-img { margin-top: 14px; }
+.mrp-title { margin-top: 4px; font-size: 26px; }
 .mrp-view {
   display: inline-block;
   margin-top: 14px;
@@ -2108,9 +2135,10 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
     grid-template-columns: 1fr;
     gap: 24px;
   }
-  .collection-hero-text { grid-column: 1; }
+  .collection-hero-text { grid-column: 1; grid-row: 1; }
   .collection-hero-photo {
     grid-column: 1;
+    grid-row: 2;
     justify-content: flex-start;
   }
   .collection-hero-photo img { max-height: none; }
@@ -2677,8 +2705,8 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
 .wa-fixed {
   display: none;
   position: fixed;
-  right: 16px; bottom: 20px;
-  width: 56px; height: 56px;
+  right: 16px; bottom: 16px;
+  width: 48px; height: 48px;
   border-radius: 50%;
   background: var(--kart);
   border: 1px solid var(--gumus);
@@ -2686,7 +2714,7 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
   justify-content: center;
   z-index: 900;
 }
-.wa-fixed svg { width: 24px; height: 24px; fill: var(--beyaz); }
+.wa-fixed svg { width: 22px; height: 22px; fill: var(--beyaz); }
 /* .theme-light şu an hiçbir sayfada kullanılmıyor (tüm sayfalar koyu zemin) —
    token tutarlılığı için güncellendi, kod tabanında ölü/yedek kalıyor. */
 .wa-fixed.theme-light { background: var(--yazi); }
@@ -2695,6 +2723,11 @@ body.menu-open .wa-fixed { display: none !important; }
 
 @media (max-width: 1023px) {
   .wa-fixed { display: flex; }
+  /* madde 3 (2026-12-15 müşteri revizyonu) — buton küçüldü (56->48px) ve
+     içeriğin üstüne biniyordu (ör. Projeler'de son kart, filtre satırı
+     sonu). Sayfanın en altına buton yüksekliği + alt boşluğu kadar pay
+     ekleniyor ki son içerik/footer hiç butonun altında kalmasın. */
+  main { padding-bottom: 64px; }
 }
 
 /* ---------- touch feedback (no hover on touch) ---------- */
