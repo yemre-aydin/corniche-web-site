@@ -2253,17 +2253,24 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
   display: grid;
   grid-template-columns: 7fr 5fr;
   gap: var(--grid-gap);
-  align-items: start;
+  /* madde 5 (2026-12-16, masaüstü revizyonu) — align-items:start + sabit
+     4:5 kutu, dar (düşük CSS px) laptop ekranlarında (örn. 100% zoomda
+     1280x650 görünür alan) fotoğrafı metin bloğundan uzun bırakıp ekranın
+     altına taşırıyordu (%75 zoomda viewport CSS px olarak büyüdüğü için
+     fark edilmiyordu). stretch ile fotoğraf sütunu artık metin sütunuyla
+     aynı yükseklikte bitiyor, object-fit:cover kırpmayı üstleniyor. */
+  align-items: stretch;
 }
 .about-grid .img-ph { aspect-ratio: 4/5; }
-/* Gerçek showroom fotoğrafı (2026-11-19) — .img-ph placeholder'ın yerini aldı,
-   aynı 4:5 kutuyu dolduruyor, kırpma object-fit:cover ile. */
-.about-photo { aspect-ratio: 4/5; overflow: hidden; }
-.about-photo img { width: 100%; height: 100%; object-fit: cover; }
+/* Gerçek showroom fotoğrafı (2026-11-19) — .img-ph placeholder'ın yerini aldı.
+   madde 5 (2026-12-16) — sabit aspect-ratio kaldırıldı (yukarıdaki stretch
+   notu), yerine ekran yüksekliğini hiç aşmasın diye bir tavan konuldu. */
+.about-photo { overflow: hidden; max-height: calc(100vh - 200px); }
+.about-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 @media (max-width: 1023px) {
   .about-grid { grid-template-columns: 1fr; margin-top: var(--title-gap); }
   .about-grid .img-ph,
-  .about-photo { order: -1; margin-bottom: 24px; }
+  .about-photo { order: -1; margin-bottom: 24px; aspect-ratio: 4/5; max-height: none; }
 }
 
 /* Basında Biz (Hakkımızda alt bölümü) */
@@ -2360,7 +2367,11 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
    daha büyük (bkz. index.html r değerleri). Hover'daki ülkeyle birlikte
    kalksın diye initWorldMap() (liftCountry) .is-lifted class'ı ekliyor. */
 .wm-dot { transform-box: fill-box; transform-origin: center; transition: transform 250ms ease; }
-.wm-dot.is-lifted { transform: translateY(-4px); }
+/* madde 1 (2026-12-16, masaüstü revizyonu) — .is-lifted (hover'da sabit kalkık)
+   ile .wm-pulse (fişek varışında kısa bir kez "vuran" nabız) AYNI transform'u
+   paylaşıyor ama BİLEREK ayrı class — fişek bitince sadece wm-pulse kaldırılıyor,
+   hover hâlâ sürüyorsa is-lifted'ı (dolayısıyla kalkıklığı) bozmuyor. */
+.wm-dot.is-lifted, .wm-dot.wm-pulse { transform: translateY(-4px); }
 .wm-dot-hit { fill: transparent; }
 /* madde 1 (2026-12-16, 3. tur) — "nefes alma" fark edilmiyordu, nokta ve
    nefes genliği büyütüldü, renk biraz daha canlı kırmızıya çekildi. */
@@ -2379,26 +2390,48 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
   50% { transform: scale(2.2); opacity: .08; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wm-dot.is-lifted { transform: none; }
+  .wm-dot.is-lifted, .wm-dot.wm-pulse { transform: none; }
   .wm-dot-halo { animation: none; opacity: .75; transform: none; }
 }
 
-/* madde 1 (2026-12-16, 3. tur) — açılış animasyonu: İstanbul'dan her aktif
-   ülkeye uçan ince ışık yayları + uçtaki parlak nokta. Yay main.js
-   (playOpeningAnimation) tarafından <path> olarak oluşturulup
-   stroke-dasharray/dashoffset ile "çizilerek" beliriyor; uçtaki nokta aynı
-   path üzerinde <animateMotion> ile ilerliyor. Sadece bir kere oynuyor.
-   prefers-reduced-motion'da main.js bu fonksiyonu hiç çağırmıyor (yaylar
-   hiç eklenmiyor) — harita sabit/zaten tamamlanmış haliyle açılıyor. */
-.wm-arc-path {
+/* madde 1 (2026-12-16, masaüstü revizyonu) — açılış animasyonu: İstanbul'dan
+   her aktif ülkeye uçan ince ışık yayları + uçtaki parlak nokta. Yay main.js
+   (getOrCreateArc/flyArc) tarafından <path> olarak oluşturulup stroke-
+   dasharray/dashoffset ile "çizilerek" beliriyor; uçtaki nokta aynı path
+   üzerinde <animateMotion> ile ilerliyor. Açılıştan sonra (ve her "fişek"ten
+   sonra) yay kalıcı silinmiyor — tekrar kullanılmak üzere DOM'da kalıyor,
+   sadece .is-settled ile neredeyse görünmez opaklığa (.06) soluyor; bir
+   ülkeye tekrar gelince/seçilince/sırası idle döngüde gelince aynı path
+   .is-settled'dan çıkarılıp yeniden "ateşleniyor". prefers-reduced-motion'da
+   main.js tüm yayları DOĞRUDAN .is-settled (soluk) + geçişsiz oluşturuyor —
+   hiç çizilme/fişek animasyonu oynamıyor, sabit ve soluk kalıyor. */
+/* madde 1a (2026-12-16, masaüstü revizyonu) — ".wm-svg path, .wm-svg g"
+   (yukarıda) element+class seçici olduğu için (0,1,1) tek-class bir
+   ".wm-arc-path" kuralından (0,1,0) DAHA ÖZGÜL, sırası ne olursa olsun
+   kazanıyordu; yaylar bu yüzden "fill:#2C2C2B" miras alıp ince çizgi yerine
+   dolu mercek gibi görünüyordu. ".wm-svg" ata seçicisi eklenerek (0,2,0)
+   özgüllüğe çıkarıldı, artık kazanıyor. */
+.wm-svg .wm-arc-path {
   fill: none;
   stroke: rgba(255, 255, 255, .85);
   stroke-width: 1.1;
   filter: drop-shadow(0 0 3px rgba(255, 255, 255, .7));
+  opacity: 1;
+  transition: opacity 1500ms ease;
 }
+.wm-svg .wm-arc-path.is-settled { opacity: .06; }
 .wm-arc-tip {
   fill: #fff;
   filter: drop-shadow(0 0 4px rgba(255, 255, 255, .9));
+}
+/* fişek varışı — ülke şekli kısa bir kez daha güçlü parlıyor (hover/seçim
+   zaten .wm-active:hover/.is-selected ile parlıyor, bu class üstüne SIRADAN
+   kısa bir "vuruş" ekliyor, idle döngüde hover/seçim olmadan da görünsün). */
+.wm-svg .wm-active.wm-flash {
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, .95)) drop-shadow(0 7px 10px rgba(0, 0, 0, .55));
+}
+@media (prefers-reduced-motion: reduce) {
+  .wm-svg .wm-arc-path { transition: none; }
 }
 
 /* Türkiye yakınlaşma (madde 4, 2026-12-15) — Türkiye'ye tıklayınca dünya
@@ -2457,12 +2490,46 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
 .wm-tr-label {
   font-family: 'Jost', sans-serif;
   fill: #111;
-  filter: drop-shadow(0 0 2px rgba(255, 255, 255, .6));
+  /* madde 2a (2026-12-16, masaüstü revizyonu) — tek ince gölge koyu zeminde
+     (deniz) yeterince ayırt edilmiyordu; iki katmanlı beyaz hâle (iç ince +
+     dış geniş) metni hem karada hem denizde okunur kılıyor. */
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px #fff);
 }
 .wm-tr-cities a:hover .wm-tr-label { fill: var(--gumus); }
 @media (max-width: 1023px) {
   .wm-tr-back { font-size: 16px; }
 }
+
+/* madde 2b (2026-12-16, masaüstü revizyonu) — şehir noktasının üstüne
+   gelince/dokununca açılan koyu etiket: proje adı + "Projeyi incele →".
+   main.js (showTrPopup/hideTrPopup) konumu/boyutu getBBox()'a göre ayarlıyor. */
+.wm-tr-popup {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+.wm-tr-popup.is-visible { opacity: 1; pointer-events: auto; cursor: pointer; }
+.wm-tr-popup rect { fill: rgba(10, 10, 10, .92); }
+.wm-tr-popup-name {
+  font-family: 'Jost', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  fill: #fff;
+}
+.wm-tr-popup-link {
+  font-family: 'Jost', sans-serif;
+  font-size: 13px;
+  fill: var(--gumus);
+}
+.wm-tr-popup.is-visible:hover .wm-tr-popup-link { fill: var(--beyaz); }
+@media (prefers-reduced-motion: reduce) {
+  .wm-tr-popup { transition: none; }
+}
+
+/* madde 3 (2026-12-16, masaüstü revizyonu) — Türkiye yakınlaşmasında bir
+   şehir noktası hover'lanınca sağ panelde aynı satır (<li data-wm-tr-city>)
+   vurgulanıyor. */
+.wm-info-cities li.is-highlighted { color: var(--beyaz); }
 
 .wm-side { display: flex; flex-direction: column; gap: 24px; }
 .wm-info {

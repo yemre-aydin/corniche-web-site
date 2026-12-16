@@ -2847,11 +2847,11 @@
     tr: {
       name: 'Türkiye', note: 'Merkez ofisimiz — İstanbul',
       cities: [
-        { label: 'İstanbul (14 proje)', href: '../projeler/index.html' },
-        { label: 'Bursa — Bademli Projesi', href: '../projeler/proje-detay.html?id=bursa-bademli' },
-        { label: 'Tekirdağ — Çorlu Evi', href: '../projeler/proje-detay.html?id=tekirdag-corlu-evi' },
-        { label: 'Fethiye — Göcek Tekne Projesi', href: '../projeler/proje-detay.html?id=fethiye-gocek-tekne' },
-        { label: 'Bolu — Abant Köşk Otel', href: '../projeler/proje-detay.html?id=abant-kosk-otel' }
+        { key: 'istanbul', label: 'İstanbul (14 proje)', href: '../projeler/index.html' },
+        { key: 'bursa', label: 'Bursa — Bademli Projesi', href: '../projeler/proje-detay.html?id=bursa-bademli' },
+        { key: 'corlu', label: 'Tekirdağ — Çorlu Evi', href: '../projeler/proje-detay.html?id=tekirdag-corlu-evi' },
+        { key: 'gocek', label: 'Fethiye — Göcek Tekne Projesi', href: '../projeler/proje-detay.html?id=fethiye-gocek-tekne' },
+        { key: 'abant', label: 'Bolu — Abant Köşk Otel', href: '../projeler/proje-detay.html?id=abant-kosk-otel' }
       ]
     },
     us: { name: 'ABD', note: null },
@@ -2999,6 +2999,11 @@
       var el = shapeEls[iso];
       if (el) { bringToFront(el); positionHoverLabel(iso, el); }
       liftCountry(iso, true);
+      // madde 1 (2026-12-16, masaüstü revizyonu) — ülkenin üstüne her
+      // gelişte (haritada veya listede) İstanbul'dan oraya bir "fişek" atılır;
+      // hoveredIso koruması sayesinde fare hareketsizken tekrar tekrar
+      // tetiklenmiyor (zaten yukarıdaki erken return bunu engelliyor).
+      fireFirework(iso);
     }
     function clearHover() {
       if (!hoveredIso) return;
@@ -3010,6 +3015,10 @@
     function select(iso) {
       var data = WORLD_MAP_DATA[iso];
       if (!data) return;
+      // madde 2d (2026-12-16, masaüstü revizyonu) — Türkiye yakınlaşması
+      // açıkken listeden/haritadan başka bir ülke seçilince yakınlaşma
+      // kendiliğinden kapanıp dünya haritasına dönülsün.
+      if (iso !== 'tr' && turkeyZoom && turkeyZoom.classList.contains('is-open')) closeTurkeyZoom();
       if (eyebrowEl) eyebrowEl.textContent = iso === 'tr' ? 'TÜRKİYE · MERKEZ OFİSİMİZ' : data.name.toUpperCase();
       nameEl.textContent = data.name;
       var html = '';
@@ -3023,7 +3032,7 @@
       if (iso === 'tr') {
         if (data.cities && data.cities.length) {
           html += '<ul class="wm-info-cities">' + data.cities.map(function (c) {
-            return '<li>' + c.label + '</li>';
+            return '<li data-wm-tr-city="' + c.key + '">' + c.label + '</li>';
           }).join('') + '</ul>';
         }
         // madde 1 (2026-12-16, 3. tur) — Türkiye seçiliyken panelde ayrıca
@@ -3036,6 +3045,10 @@
         html += '<a class="wm-info-project-link" href="' + data.cities[0].href + '">Projeyi incele →</a>';
       }
       noteEl.innerHTML = html;
+      // madde 2c (2026-12-16, masaüstü revizyonu) — buton yeniden oluşturulduğu
+      // için (innerHTML) metnini yakınlaşmanın GÜNCEL açık/kapalı durumuna göre
+      // şimdi senkronluyoruz (bkz. aşağıdaki syncZoomBtnLabel).
+      if (iso === 'tr') syncZoomBtnLabel();
       Object.keys(shapeEls).forEach(function (k) {
         var isSel = k === iso;
         shapeEls[k].classList.toggle('is-selected', isSel);
@@ -3051,15 +3064,82 @@
     // açıyor (hover değil) — hover/select mantığı değişmiyor.
     var turkeyZoom = document.querySelector('[data-wm-turkey-zoom]');
     var turkeyBack = document.querySelector('[data-wm-tr-back]');
-    function openTurkeyZoom() { if (turkeyZoom) turkeyZoom.classList.add('is-open'); }
-    function closeTurkeyZoom() { if (turkeyZoom) turkeyZoom.classList.remove('is-open'); }
+    // madde 2c (2026-12-16, masaüstü revizyonu) — panelin "Türkiye'ye yaklaş +"
+    // butonu, yakınlaşma açıkken "← Dünya haritası"na dönüşüp kapatıyor.
+    function syncZoomBtnLabel() {
+      var btn = infoBox.querySelector('[data-wm-info-zoom-btn]');
+      if (!btn) return;
+      var open = turkeyZoom && turkeyZoom.classList.contains('is-open');
+      btn.textContent = open ? '← Dünya haritası' : 'Türkiye\'ye yaklaş +';
+    }
+    function openTurkeyZoom() { if (turkeyZoom) turkeyZoom.classList.add('is-open'); syncZoomBtnLabel(); }
+    function closeTurkeyZoom() { if (turkeyZoom) turkeyZoom.classList.remove('is-open'); hideTrPopup(); syncZoomBtnLabel(); }
     if (turkeyBack) turkeyBack.addEventListener('click', closeTurkeyZoom);
     // madde 1 (2026-12-16, 3. tur) — panelde Türkiye seçiliyken görünen
     // "Türkiye'ye yaklaş +" butonu (select() içinde innerHTML ile ekleniyor,
     // bu yüzden doğrudan değil infoBox üzerinden delege edilmiş dinleyici).
     infoBox.addEventListener('click', function (e) {
-      if (e.target.closest && e.target.closest('[data-wm-info-zoom-btn]')) openTurkeyZoom();
+      if (e.target.closest && e.target.closest('[data-wm-info-zoom-btn]')) {
+        if (turkeyZoom && turkeyZoom.classList.contains('is-open')) closeTurkeyZoom(); else openTurkeyZoom();
+      }
     });
+
+    // madde 2b (2026-12-16, masaüstü revizyonu) — Türkiye yakınlaşmasındaki
+    // şehir noktasının üstüne gelince/dokununca koyu etiket (proje adı +
+    // "Projeyi incele →") açılıyor, sağ paneldeki aynı satır vurgulanıyor.
+    var trSvg = document.querySelector('.wm-tr-svg');
+    var trPopup = trSvg && trSvg.querySelector('[data-wm-tr-popup]');
+    var trPopupBg = trPopup && trPopup.querySelector('[data-wm-tr-popup-bg]');
+    var trPopupName = trPopup && trPopup.querySelector('[data-wm-tr-popup-name]');
+    var trPopupLink = trPopup && trPopup.querySelector('[data-wm-tr-popup-link]');
+    function trCityByKey(key) {
+      var list = (WORLD_MAP_DATA.tr && WORLD_MAP_DATA.tr.cities) || [];
+      for (var i = 0; i < list.length; i++) { if (list[i].key === key) return list[i]; }
+      return null;
+    }
+    function showTrPopup(key, anchorEl) {
+      var city = trCityByKey(key);
+      if (!city || !trPopup) return;
+      var dotG = anchorEl.querySelector('.wm-dot');
+      var m = dotG && dotG.transform.baseVal.consolidate() ? dotG.transform.baseVal.consolidate().matrix : null;
+      var x = m ? m.e : 0, y = m ? m.f : 0;
+      trPopupName.textContent = city.label;
+      trPopupName.setAttribute('x', x + 16);
+      trPopupName.setAttribute('y', y - 18);
+      trPopupLink.setAttribute('x', x + 16);
+      trPopupLink.setAttribute('y', y - 2);
+      var b1 = trPopupName.getBBox(), b2 = trPopupLink.getBBox();
+      var padX = 8, minX = Math.min(b1.x, b2.x) - padX, maxX = Math.max(b1.x + b1.width, b2.x + b2.width) + padX;
+      var minY = b1.y - 6, maxY = b2.y + b2.height + 6;
+      trPopupBg.setAttribute('x', minX);
+      trPopupBg.setAttribute('y', minY);
+      trPopupBg.setAttribute('width', maxX - minX);
+      trPopupBg.setAttribute('height', maxY - minY);
+      trPopup.classList.add('is-visible');
+      trPopup.setAttribute('data-active-key', key);
+      document.querySelectorAll('li[data-wm-tr-city]').forEach(function (li) {
+        li.classList.toggle('is-highlighted', li.getAttribute('data-wm-tr-city') === key);
+      });
+    }
+    function hideTrPopup() {
+      if (trPopup) trPopup.classList.remove('is-visible');
+      document.querySelectorAll('li[data-wm-tr-city]').forEach(function (li) { li.classList.remove('is-highlighted'); });
+    }
+    if (trSvg) {
+      trSvg.querySelectorAll('a[data-wm-tr-city]').forEach(function (a) {
+        var key = a.getAttribute('data-wm-tr-city');
+        a.addEventListener('mouseenter', function () { showTrPopup(key, a); });
+        a.addEventListener('mouseleave', hideTrPopup);
+        a.addEventListener('focus', function () { showTrPopup(key, a); });
+        a.addEventListener('blur', hideTrPopup);
+      });
+    }
+    if (trPopup) {
+      trPopup.addEventListener('click', function () {
+        var city = trCityByKey(trPopup.getAttribute('data-active-key'));
+        if (city) window.location.href = city.href;
+      });
+    }
 
     Object.keys(shapeEls).forEach(function (iso) {
       // <g> üzerine değil, her zaman tek tek path'lere dinleyici bağlanıyor —
@@ -3088,7 +3168,12 @@
     listBtns.forEach(function (btn) {
       var iso = btn.getAttribute('data-wm');
       btn.addEventListener('click', function () { if (shapeEls[iso]) hover(iso); select(iso); if (iso === 'tr') openTurkeyZoom(); });
-      btn.addEventListener('mouseenter', function () { if (shapeEls[iso]) hover(iso); });
+      // madde 3 (2026-12-16, masaüstü revizyonu) — listede bir ülkenin üstüne
+      // gelmek, haritada o ülkenin üstüne gelmekle BİREBİR aynı sonucu
+      // versin: hover() zaten yükseltip etiket/fişek atıyor, select() de
+      // (haritadaki mouseenter'da olduğu gibi) ülkeyi aydınlatıp paneli
+      // güncelliyor — önceden sadece click'te çağrılıyordu.
+      btn.addEventListener('mouseenter', function () { if (shapeEls[iso]) hover(iso); select(iso); });
       btn.addEventListener('mouseleave', function () { if (hoveredIso === iso) clearHover(); });
     });
 
@@ -3132,69 +3217,154 @@
     // IntersectionObserver kurulumu) — yaylar hiç eklenmiyor, harita direkt
     // nihai/sabit haliyle görünüyor, kırmızı noktalar zaten (CSS'teki
     // reduced-motion kuralı sayesinde) baştan beri sabit opaklıkla görünür.
-    function playOpeningAnimation() {
-      var arcsG = svg.querySelector('[data-wm-arcs]');
+    // madde 1 (2026-12-16, masaüstü revizyonu) — yay/fişek motoru. Her ülke
+    // için İstanbul'dan oraya giden <path> SADECE BİR KERE oluşturulur
+    // (arcPaths[iso] içinde saklanır) ve hem açılış animasyonunda hem her
+    // "fişek"te (hover/seçim/idle) yeniden kullanılır — çizilip varınca
+    // .is-settled ile soluklaşır, silinmez.
+    var SVGNS = 'http://www.w3.org/2000/svg';
+    var arcsG = svg.querySelector('[data-wm-arcs]');
+    var arcPaths = {};
+    var originPoint = null;
+    var activeFireworks = 0;
+    function getOriginPoint() {
+      if (originPoint) return originPoint;
       var originDot = svg.querySelector('[data-wm-city="istanbul"]');
-      if (!arcsG || !originDot || !originDot.transform.baseVal.consolidate()) return;
-      var om = originDot.transform.baseVal.consolidate().matrix;
-      var ox = om.e, oy = om.f;
+      if (!originDot || !originDot.transform.baseVal.consolidate()) return null;
+      var m = originDot.transform.baseVal.consolidate().matrix;
+      originPoint = { x: m.e, y: m.f };
+      return originPoint;
+    }
+    // madde 1b — ABD'nin bbox merkezi Alaska yüzünden anakaradan uzağa
+    // (Alaska-Kanada arası) düşüyordu; <g id="us"> içindeki ".mainland" alt
+    // path'i (anakara, ayrı çizildi) varsa onun bbox merkezi kullanılıyor.
+    function destPointFor(iso) {
+      var dotEl = dotGroups[iso] && dotGroups[iso][0];
+      if (dotEl && dotEl.transform.baseVal.consolidate()) {
+        var dm = dotEl.transform.baseVal.consolidate().matrix;
+        return { x: dm.e, y: dm.f };
+      }
+      var el = shapeEls[iso];
+      var mainland = el.querySelector('.mainland');
+      var b = (mainland || el).getBBox();
+      return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    }
+    function getOrCreateArc(iso) {
+      if (arcPaths[iso]) return arcPaths[iso];
+      var origin = getOriginPoint();
+      if (!arcsG || !origin || !shapeEls[iso]) return null;
+      var dest = destPointFor(iso);
+      var mx = (origin.x + dest.x) / 2, my = (origin.y + dest.y) / 2;
+      var dx = dest.x - origin.x, dy = dest.y - origin.y;
+      var len = Math.sqrt(dx * dx + dy * dy) || 1;
+      var nx = -dy / len, ny = dx / len;
+      var bow = Math.min(len * 0.18, 40);
+      var cx = mx + nx * bow, cy = my + ny * bow;
+      var d = 'M ' + origin.x + ' ' + origin.y + ' Q ' + cx + ' ' + cy + ' ' + dest.x + ' ' + dest.y;
+
+      var path = document.createElementNS(SVGNS, 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('class', 'wm-arc-path');
+      path.setAttribute('data-wm-arc', iso);
+      arcsG.appendChild(path);
+      var pathLen = path.getTotalLength();
+
+      var tip = document.createElementNS(SVGNS, 'circle');
+      tip.setAttribute('class', 'wm-arc-tip');
+      tip.setAttribute('r', '3');
+      tip.setAttribute('opacity', '0');
+      var motion = document.createElementNS(SVGNS, 'animateMotion');
+      motion.setAttribute('path', d);
+      motion.setAttribute('begin', 'indefinite');
+      motion.setAttribute('fill', 'freeze');
+      tip.appendChild(motion);
+      arcsG.appendChild(tip);
+
+      arcPaths[iso] = { path: path, tip: tip, motion: motion, pathLen: pathLen };
+      return arcPaths[iso];
+    }
+    // Yayı baştan sona "çizip" uçtaki noktayı aynı sürede yolun üstünde
+    // uçurur; süre bitince onArrive(iso) çağrılır (varış vurgusu/soluma oraya
+    // bağlı, burada tekrar etmiyoruz — açılış ve fişek farklı davranıyor).
+    function flyArc(iso, durMs, onArrive) {
+      var arc = getOrCreateArc(iso);
+      if (!arc) return;
+      var path = arc.path, tip = arc.tip, motion = arc.motion;
+      path.classList.remove('is-settled');
+      path.style.transition = 'none';
+      path.style.strokeDasharray = arc.pathLen;
+      path.style.strokeDashoffset = arc.pathLen;
+      path.getBoundingClientRect();
+      path.style.transition = 'stroke-dashoffset ' + durMs + 'ms ease-out';
+      requestAnimationFrame(function () { path.style.strokeDashoffset = 0; });
+      tip.setAttribute('opacity', '1');
+      motion.setAttribute('dur', durMs + 'ms');
+      try { motion.beginElement(); } catch (err) {}
+      setTimeout(function () {
+        tip.setAttribute('opacity', '0');
+        if (onArrive) onArrive(iso);
+      }, durMs);
+    }
+    function settleArc(iso, delayMs) {
+      var arc = arcPaths[iso];
+      if (!arc) return;
+      setTimeout(function () {
+        arc.path.style.transition = 'opacity 1500ms ease';
+        arc.path.classList.add('is-settled');
+      }, delayMs || 0);
+    }
+    // Varış vurgusu — bilinen nokta varsa kısa bir nabız (wm-pulse, hover'ın
+    // kalıcı is-lifted'ını BOZMADAN), ülke şeklinde kısa bir "flash".
+    function flashDestination(iso) {
+      if (dotGroups[iso]) {
+        dotGroups[iso].forEach(function (d) { d.classList.add('wm-pulse'); });
+        setTimeout(function () { dotGroups[iso].forEach(function (d) { d.classList.remove('wm-pulse'); }); }, 700);
+      }
+      if (shapeEls[iso]) {
+        var flashEls = [shapeEls[iso]].concat(Array.prototype.slice.call(shapeEls[iso].querySelectorAll('path')));
+        flashEls.forEach(function (p) { p.classList.add('wm-flash'); });
+        setTimeout(function () { flashEls.forEach(function (p) { p.classList.remove('wm-flash'); }); }, 500);
+      }
+    }
+    // madde 1 — "fişek": bir ülkenin üstüne gelince/seçilince İstanbul'dan
+    // oraya ~1sn'de parlak bir ışık tanesi atılır, varınca hedef bir kez
+    // parlar. prefers-reduced-motion'da hiç çalışmaz (yaylar sabit kalır).
+    function fireFirework(iso) {
+      if (prefersReducedMotion || iso === 'tr' || !shapeEls[iso] || activeFireworks >= 2) return;
+      activeFireworks++;
+      flyArc(iso, 900, function (arrivedIso) {
+        flashDestination(arrivedIso);
+        settleArc(arrivedIso, 150);
+        activeFireworks--;
+      });
+    }
+
+    // madde 1c (2026-12-16, masaüstü revizyonu) — açılış animasyonu: harita
+    // ekrana girince İstanbul'dan her aktif ülkeye (Türkiye hariç) sırayla
+    // yay uçuyor, toplamda ~2-3 saniye; varış vurgusu + ~1-2sn'de soluma
+    // (settleArc) ile hiçbir yay donup kalmıyor. prefers-reduced-motion'da
+    // bu fonksiyon hiç çağrılmıyor — aşağıdaki else dalı tüm yayları doğrudan
+    // soluk/sabit oluşturuyor.
+    function playOpeningAnimation() {
+      if (!arcsG) return;
       var targets = Object.keys(shapeEls).filter(function (iso) { return iso !== 'tr'; });
       var STEP = 170, DUR = 700;
       targets.forEach(function (iso, i) {
-        var dotEl = dotGroups[iso] && dotGroups[iso][0];
-        var dest;
-        if (dotEl && dotEl.transform.baseVal.consolidate()) {
-          var dm = dotEl.transform.baseVal.consolidate().matrix;
-          dest = { x: dm.e, y: dm.f };
-        } else {
-          var b = shapeEls[iso].getBBox();
-          dest = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
-        }
-        var mx = (ox + dest.x) / 2, my = (oy + dest.y) / 2;
-        var dx = dest.x - ox, dy = dest.y - oy;
-        var len = Math.sqrt(dx * dx + dy * dy) || 1;
-        var nx = -dy / len, ny = dx / len;
-        var bow = Math.min(len * 0.18, 40);
-        var cx = mx + nx * bow, cy = my + ny * bow;
-        var d = 'M ' + ox + ' ' + oy + ' Q ' + cx + ' ' + cy + ' ' + dest.x + ' ' + dest.y;
-        var delay = i * STEP;
-
-        var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('d', d);
-        path.setAttribute('class', 'wm-arc-path');
-        arcsG.appendChild(path);
-        var pathLen = path.getTotalLength();
-        path.style.strokeDasharray = pathLen;
-        path.style.strokeDashoffset = pathLen;
-
-        var tip = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        tip.setAttribute('class', 'wm-arc-tip');
-        tip.setAttribute('r', '3');
-        tip.setAttribute('opacity', '0');
-        var motion = document.createElementNS('http://www.w3.org/2000/svg', 'animateMotion');
-        motion.setAttribute('path', d);
-        motion.setAttribute('dur', DUR + 'ms');
-        motion.setAttribute('begin', 'indefinite');
-        motion.setAttribute('fill', 'freeze');
-        tip.appendChild(motion);
-        arcsG.appendChild(tip);
-
         setTimeout(function () {
-          path.style.transition = 'stroke-dashoffset ' + DUR + 'ms ease-out';
-          requestAnimationFrame(function () { path.style.strokeDashoffset = 0; });
-          tip.setAttribute('opacity', '1');
-          try { motion.beginElement(); } catch (err) {}
-        }, delay);
-        setTimeout(function () {
-          tip.setAttribute('opacity', '0');
-          if (dotEl) {
-            dotEl.classList.add('is-lifted');
-            setTimeout(function () { dotEl.classList.remove('is-lifted'); }, 900);
-          }
-        }, delay + DUR);
+          flyArc(iso, DUR, function (arrivedIso) {
+            flashDestination(arrivedIso);
+            settleArc(arrivedIso, 400);
+          });
+        }, i * STEP);
       });
     }
-    if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+    if (prefersReducedMotion) {
+      Object.keys(shapeEls).forEach(function (iso) {
+        if (iso === 'tr') return;
+        var arc = getOrCreateArc(iso);
+        if (arc) { arc.path.style.transition = 'none'; arc.path.classList.add('is-settled'); }
+      });
+    } else if ('IntersectionObserver' in window) {
       var openingPlayed = false;
       var mapSection = document.querySelector('.world-map-section');
       if (mapSection) {
@@ -3208,6 +3378,25 @@
           });
         }, { threshold: 0.3 });
         openingObserver.observe(mapSection);
+
+        // madde 1 — "boşta sakin hareket": kimse etkileşimde değilken her
+        // ~4sn'de bir rastgele ülkeye aynı fişek atılır; sekme gizliyken
+        // veya harita görünür değilken (mapVisible) durur.
+        var mapVisible = false;
+        var visObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) { mapVisible = entry.isIntersecting; });
+        }, { threshold: 0.2 });
+        visObserver.observe(mapSection);
+        (function scheduleIdleFirework() {
+          var delay = 3400 + Math.random() * 1600;
+          setTimeout(function () {
+            if (!document.hidden && mapVisible && !hoveredIso && activeFireworks < 2) {
+              var targets2 = Object.keys(shapeEls).filter(function (iso) { return iso !== 'tr'; });
+              if (targets2.length) fireFirework(targets2[Math.floor(Math.random() * targets2.length)]);
+            }
+            scheduleIdleFirework();
+          }, delay);
+        })();
       }
     }
   }
