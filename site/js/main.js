@@ -897,15 +897,31 @@
     var items = [];
     var selected = null;
 
-    // 2026-12-15 müşteri revizyonu (madde 2b) — masaüstü halkasındakiyle aynı
-    // kendiliğinden dönüş: tam tur ~90 saniye, dokununca durur, bırakınca 3
-    // saniye sonra devam eder (sürükleme/eylemsizlik fiziğine dokunulmadı —
-    // otomatik dönüş sadece sürükleme yokken ve eylemsizlik sıfırlanınca
-    // devreye giriyor).
-    var AUTO_ROTATE_DEG_PER_SEC = 360 / 90;
+    // madde 2 (2026-12-16, telefon revizyonu) — eski oto-dönüş HER KAREDE
+    // targetRotation'a küçük bir pay ekleyerek sürekli/yavaşça sürüklüyordu;
+    // bu yüzden halka INC'nin (kart aralığı açısı) tam katında neredeyse hiç
+    // durmuyordu — "yarım adım kaymış" görünüm ve sol/sağ asimetri (±1/±2
+    // kart farklı yükseklikte) buradan geliyordu (angleRad formülü kendisi
+    // simetrik — sadece TAM katlarda, ringRot=k*INC iken simetrik sonuç
+    // veriyor). Artık "adım + bekle" modeli: her DWELL_MS'de bir TEK kart
+    // ileri (goToItem, sürükleme bırakınca kullanılanın AYNISI) — mevcut
+    // yumuşak lerp (tick() içindeki currentRotation += ... * 0.18) zaten
+    // hedefe güzelce kayıp orada TAM olarak dinleniyor (sonraki adıma kadar).
+    // Toplam tur süresi eskisiyle aynı (~90sn) kalsın diye DWELL_MS kategori
+    // sayısına bölünerek hesaplanıyor. Dokununca durur, bırakınca 3 saniye
+    // sonra devam eder (değişmedi).
+    var AUTO_ROTATE_TOTAL_SEC = 90;
     var AUTO_ROTATE_RESUME_DELAY = 3000;
     var autoRotatePaused = false;
     var autoRotateResumeTimer = null;
+    var autoRotateInterval = null;
+    function stepAutoRotate() {
+      if (autoRotatePaused || document.hidden || dragging) return;
+      var n = items.length || 1;
+      var idx = Math.round(-currentRotation / INC);
+      idx = ((idx % n) + n) % n;
+      goToItem(items[(idx + 1) % n]);
+    }
     function pauseAutoRotate() {
       autoRotatePaused = true;
       if (autoRotateResumeTimer) { clearTimeout(autoRotateResumeTimer); autoRotateResumeTimer = null; }
@@ -917,7 +933,6 @@
         autoRotateResumeTimer = null;
       }, AUTO_ROTATE_RESUME_DELAY);
     }
-    var lastTickTs = null;
 
     function build() {
       cardsWrap.innerHTML = '';
@@ -997,7 +1012,12 @@
         var a = ((angle % 360) + 540) % 360 - 180; // (-180, 180]
         var pos = a / INC;                         // "kart indexi" cinsinden imzalı mesafe
         var absPos = Math.abs(pos);
-        var visible = absPos <= VISIBLE_RANGE;
+        // madde 2 (2026-12-16, telefon revizyonu) — kategori sayısı 360'ı tam
+        // bölmediğinde (ör. 11 kategori → INC=32.727...) kayan nokta
+        // yuvarlaması absPos'u tam ±2 sınırında bazen 2.0000001 yapıyordu;
+        // bu da bir uçtaki kartı gizleyip (sol/sağ ASİMETRİK görünüm) diğer
+        // uçtakini göstermeye devam ediyordu. Küçük bir tolerans ekliyoruz.
+        var visible = absPos <= VISIBLE_RANGE + 1e-6;
         it.el.style.display = visible ? '' : 'none';
         if (!visible) return;
         var sign = pos < 0 ? -1 : 1;
@@ -1045,16 +1065,11 @@
       updatePreview(card);
     }
 
-    function tick(ts) {
-      var dt = lastTickTs == null ? 16 : ts - lastTickTs;
-      lastTickTs = ts;
+    function tick() {
       if (!dragging) {
         targetRotation += velocity;
         velocity *= 0.92;
         if (Math.abs(velocity) < 0.01) velocity = 0;
-        if (velocity === 0 && !autoRotatePaused && !document.hidden) {
-          targetRotation += AUTO_ROTATE_DEG_PER_SEC * (dt / 1000);
-        }
       }
       currentRotation += (targetRotation - currentRotation) * 0.18;
       ringRot = currentRotation;
@@ -1142,6 +1157,7 @@
     place();
     initDrag();
     updateSelection();
+    autoRotateInterval = setInterval(stepAutoRotate, (AUTO_ROTATE_TOTAL_SEC * 1000) / (categories.length || 1));
     requestAnimationFrame(tick);
 
     var rt;
@@ -3140,6 +3156,85 @@
         if (city) window.location.href = city.href;
       });
     }
+
+    // madde 1 (2026-12-16, telefon revizyonu) — nokta/hâle r'si (ve
+    // viewBox'a bağlı her SVG geometri özelliği) viewBox ölçeğiyle küçüldüğü
+    // için dar telefon ekranında noktalar neredeyse görünmez kalıyordu (bu,
+    // font-size'ın AKSİNE — CSS font-size viewBox ölçeğinden etkilenmiyor,
+    // bkz. yukarıdaki .wm-tr-label kuralı — r bir geometri özelliği, CSS'ten
+    // bile verilse hâlâ ölçekleniyor, ampirik doğrulandı). Telefonda
+    // noktaların EKRANDAKİ boyutu sabit kalsın diye o anki gerçek ölçüme
+    // (render genişliği / viewBox genişliği) göre r her seferinde yeniden
+    // hesaplanıyor; masaüstünde/tablette özgün HTML değerlerine dönülüyor.
+    var trDotOriginalR = null;
+    function syncTrMobileDotSize() {
+      if (!trSvg) return;
+      var groups = trSvg.querySelectorAll('.wm-tr-cities .wm-dot');
+      if (!trDotOriginalR) {
+        trDotOriginalR = [];
+        groups.forEach(function (g) {
+          ['wm-dot-halo', 'wm-dot-core', 'wm-dot-hit'].forEach(function (cls) {
+            var c = g.querySelector('.' + cls);
+            if (c) trDotOriginalR.push([c, parseFloat(c.getAttribute('r'))]);
+          });
+        });
+      }
+      if (!window.matchMedia('(max-width: 767px)').matches) {
+        trDotOriginalR.forEach(function (pair) { pair[0].setAttribute('r', pair[1]); });
+        return;
+      }
+      var rect = trSvg.getBoundingClientRect();
+      var vb = trSvg.viewBox.baseVal;
+      if (!rect.width || !vb.width) return;
+      var scale = rect.width / vb.width;
+      groups.forEach(function (g) {
+        var t = g.classList.contains('wm-dot-home') ? { halo: 10, core: 5.5, hit: 16 } : { halo: 8, core: 4.5, hit: 14 };
+        var halo = g.querySelector('.wm-dot-halo'); if (halo) halo.setAttribute('r', t.halo / scale);
+        var core = g.querySelector('.wm-dot-core'); if (core) core.setAttribute('r', t.core / scale);
+        var hit = g.querySelector('.wm-dot-hit'); if (hit) hit.setAttribute('r', t.hit / scale);
+      });
+    }
+    // madde 1b düzeltme (2026-12-16, mobil doğrulama turu) — yukarıdaki
+    // yorumun aksine, CSS font-size de r gibi viewBox ölçeğiyle küçülüyor
+    // (ampirik ölçüm: font-size:12px verilen etiket ekranda sadece ~5px
+    // render oluyordu, CSS'in bildirdiği "12px" sadece YEREL birim).
+    // r ile aynı teknik: hedef ekran pikseli / ölçek = yerel birim cinsinden
+    // ayarlanacak font-size.
+    var trLabelOriginalXY = null;
+    function syncTrMobileLabelSize() {
+      if (!trSvg) return;
+      var labels = trSvg.querySelectorAll('.wm-tr-label');
+      if (!trLabelOriginalXY) {
+        trLabelOriginalXY = [];
+        labels.forEach(function (t) { trLabelOriginalXY.push([t, parseFloat(t.getAttribute('x')), parseFloat(t.getAttribute('y'))]); });
+      }
+      if (!window.matchMedia('(max-width: 767px)').matches) {
+        labels.forEach(function (t) { t.style.fontSize = ''; });
+        trLabelOriginalXY.forEach(function (tr) { tr[0].setAttribute('x', tr[1]); tr[0].setAttribute('y', tr[2]); });
+        return;
+      }
+      var rect = trSvg.getBoundingClientRect();
+      var vb = trSvg.viewBox.baseVal;
+      if (!rect.width || !vb.width) return;
+      var scale = rect.width / vb.width;
+      trLabelOriginalXY.forEach(function (tr) {
+        var t = tr[0];
+        t.style.fontSize = (12 / scale) + 'px';
+        var dx = parseFloat(t.getAttribute('data-mobile-dx')) || 0;
+        var dy = parseFloat(t.getAttribute('data-mobile-dy')) || 0;
+        t.setAttribute('x', tr[1] + dx);
+        t.setAttribute('y', tr[2] + dy);
+      });
+    }
+    syncTrMobileDotSize();
+    syncTrMobileLabelSize();
+    (function () {
+      var resizeT = null;
+      window.addEventListener('resize', function () {
+        if (resizeT) clearTimeout(resizeT);
+        resizeT = setTimeout(function () { syncTrMobileDotSize(); syncTrMobileLabelSize(); }, 150);
+      });
+    })();
 
     Object.keys(shapeEls).forEach(function (iso) {
       // <g> üzerine değil, her zaman tek tek path'lere dinleyici bağlanıyor —

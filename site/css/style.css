@@ -2499,6 +2499,19 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
 @media (max-width: 1023px) {
   .wm-tr-back { font-size: 16px; }
 }
+/* madde 1 (2026-12-16, telefon revizyonu) — Türkiye yakınlaşması telefonda
+   dar kutuya küçük oturuyordu. Masaüstü için düşünülmüş geniş yan boşluklar
+   (24px) dar bir ekranda kutunun önemli bir kısmını yiyordu; burada minimuma
+   indirildi (sadece sol-üst köşedeki "← Dünya" butonuna yer bırakılıyor).
+   Şehir adı font-size'ı burada SABİT bir değere değil — ampirik ölçümle
+   CSS font-size de (r gibi) viewBox ölçeğiyle küçülüyor, yani sabit bir px
+   değeri ekranda telefon genişliğine göre değişen bir boyuta denk geliyor —
+   main.js'teki syncTrMobileLabelSize() tarafından her ekran genişliği için
+   yeniden hesaplanan inline style'a bırakılıyor (r'nin syncTrMobileDotSize
+   ile düzeltilmesiyle birebir aynı teknik). */
+@media (max-width: 767px) {
+  .wm-turkey-zoom { padding: 34px 6px 6px; }
+}
 
 /* madde 2b (2026-12-16, masaüstü revizyonu) — şehir noktasının üstüne
    gelince/dokununca açılan koyu etiket: proje adı + "Projeyi incele →".
