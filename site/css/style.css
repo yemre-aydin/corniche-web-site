@@ -2286,7 +2286,7 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
 .world-map-layout {
   margin-top: var(--heading-gap);
   display: grid;
-  grid-template-columns: 3fr 1fr;
+  grid-template-columns: 1.75fr 1fr;
   gap: var(--grid-gap);
   align-items: start;
 }
@@ -2486,9 +2486,15 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
 .wm-info-name { font-family: 'Jost', sans-serif; font-size: 40px; line-height: 1.08; color: var(--beyaz); margin: 0; font-weight: 500; }
 .wm-info-note { font-size: 14px; color: var(--acikgri); }
 .wm-info-note-text { margin: 0; }
+/* madde 1 (2026-12-16, 4. tur) — taslak (Harita_Son_Duzen.png) birebir:
+   Türkiye'nin 5 şehri sağ panelde düz bilgi metni (link değil — gerçek proje
+   linkleri zaten Türkiye yakınlaşmasında tıklanabilir); tek projesi olan
+   ülkelerde (ör. Rusya) iş açıklaması düz metin, "Projeyi incele →" ise
+   ayrı satırda kendi linki (.wm-info-project-link). */
 .wm-info-cities { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.wm-info-cities a { font-size: 13px; color: var(--yazi); border-bottom: 1px solid var(--gumus); }
-.wm-info-cities a:hover { color: var(--beyaz); }
+.wm-info-cities li { font-size: 13px; color: var(--yazi); }
+.wm-info-project-link { display: inline-block; margin-top: 4px; font-size: 13px; color: var(--yazi); border-bottom: 1px solid var(--gumus); }
+.wm-info-project-link:hover { color: var(--beyaz); }
 .wm-info-zoom-btn {
   margin-top: 10px;
   font-family: 'Jost', sans-serif;
@@ -2501,12 +2507,12 @@ h1 + .contact-grid { margin-top: var(--heading-gap); }
   align-self: flex-start;
 }
 .wm-info-zoom-btn:hover { color: var(--beyaz); border-color: var(--beyaz); }
-.wm-list { display: grid; grid-template-columns: 1fr; gap: 4px 16px; }
+.wm-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 16px; }
 .wm-list-btn {
   width: 100%;
   text-align: left;
   padding: 8px 0;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--acikgri);
   border-bottom: 1px solid transparent;
 }

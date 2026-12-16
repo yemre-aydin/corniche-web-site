@@ -3013,17 +3013,28 @@
       if (eyebrowEl) eyebrowEl.textContent = iso === 'tr' ? 'TÜRKİYE · MERKEZ OFİSİMİZ' : data.name.toUpperCase();
       nameEl.textContent = data.name;
       var html = '';
-      if (data.note) { html += '<p class="wm-info-note-text">' + data.note + '</p>'; }
-      if (data.cities && data.cities.length) {
-        html += '<ul class="wm-info-cities">' + data.cities.map(function (c) {
-          return '<li><a href="' + c.href + '">' + c.label + ' →</a></li>';
-        }).join('') + '</ul>';
+      // madde 1 (2026-12-16, 4. tur) — taslak (Harita_Son_Duzen.png) birebir:
+      // Türkiye'de eyebrow zaten "merkez ofisimiz" diyor, ayrı not satırı
+      // tekrar olurdu — sadece Türkiye'de not gizleniyor. 5 şehir düz bilgi
+      // metni (link değil, gerçek linkler Türkiye yakınlaşmasında); tek
+      // projeli ülkelerde (ör. Rusya) iş açıklaması düz metin + ayrı
+      // "Projeyi incele →" linki.
+      if (data.note && iso !== 'tr') { html += '<p class="wm-info-note-text">' + data.note + '</p>'; }
+      if (iso === 'tr') {
+        if (data.cities && data.cities.length) {
+          html += '<ul class="wm-info-cities">' + data.cities.map(function (c) {
+            return '<li>' + c.label + '</li>';
+          }).join('') + '</ul>';
+        }
+        // madde 1 (2026-12-16, 3. tur) — Türkiye seçiliyken panelde ayrıca
+        // doğrudan yakınlaşmayı açan bir buton var (haritada Türkiye'ye
+        // tıklamanın yanında); openTurkeyZoom aşağıda tanımlı ama function
+        // declaration olduğu için hoisting sayesinde burada erişilebilir.
+        html += '<button type="button" class="wm-info-zoom-btn" data-wm-info-zoom-btn>Türkiye\'ye yaklaş +</button>';
+      } else if (data.cities && data.cities.length) {
+        html += '<p class="wm-info-note-text">' + data.cities[0].label + '</p>';
+        html += '<a class="wm-info-project-link" href="' + data.cities[0].href + '">Projeyi incele →</a>';
       }
-      // madde 1 (2026-12-16, 3. tur) — Türkiye seçiliyken panelde ayrıca
-      // doğrudan yakınlaşmayı açan bir buton var (haritada Türkiye'ye
-      // tıklamanın yanında); openTurkeyZoom aşağıda tanımlı ama function
-      // declaration olduğu için hoisting sayesinde burada erişilebilir.
-      if (iso === 'tr') { html += '<button type="button" class="wm-info-zoom-btn" data-wm-info-zoom-btn>Türkiye\'ye yaklaş +</button>'; }
       noteEl.innerHTML = html;
       Object.keys(shapeEls).forEach(function (k) {
         var isSel = k === iso;
