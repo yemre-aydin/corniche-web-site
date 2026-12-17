@@ -77,6 +77,8 @@
       {
         id: 'eastern-accents-seckisi',
         name: 'Eastern Accents Seçkisi',
+        nameEn: 'Eastern Accents Selection',
+        nameDe: 'Auswahl von Eastern Accents',
         gallery: [
           'eastern-01.webp', 'eastern-02.webp', 'eastern-03.webp', 'eastern-04.webp',
           'eastern-05.webp', 'eastern-06.webp', 'eastern-07.webp', 'eastern-08.webp',

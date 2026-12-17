@@ -50,16 +50,16 @@
      main.js'te sabit bir "6" veya "10" değeri yok. */
 (function (global) {
   var RING_CATEGORIES = [
-    { id: 'villa',       tr: 'Villa',             en: 'Villa',             img: 'assets/projeler-web/baku-villa/01-giris.webp',          link: 'projeler/index.html?kategori=villa',  w: 180, h: 120 },
-    { id: 'renovation',  tr: 'Renovasyon',        en: 'Renovation',        img: 'assets/projeler-web/kalender-kasri/02-perde-uygulamasi.webp',     link: 'projeler/index.html?kategori=yenileme', w: 180, h: 120 },
-    { id: 'residential', tr: 'Konut',             en: 'Residential',       img: 'assets/projeler-web/grel-maya-project/01-corniche-salon.webp', link: 'projeler/index.html?kategori=konut',   w: 180, h: 120 },
+    { id: 'villa',       tr: 'Villa',             en: 'Villa',             de: 'Villen',            img: 'assets/projeler-web/baku-villa/01-giris.webp',          link: 'projeler/index.html?kategori=villa',  w: 180, h: 120 },
+    { id: 'renovation',  tr: 'Renovasyon',        en: 'Renovation',        de: 'Sanierung',         img: 'assets/projeler-web/kalender-kasri/02-perde-uygulamasi.webp',     link: 'projeler/index.html?kategori=yenileme', w: 180, h: 120 },
+    { id: 'residential', tr: 'Konut',             en: 'Residential',       de: 'Wohnprojekte',      img: 'assets/projeler-web/grel-maya-project/01-corniche-salon.webp', link: 'projeler/index.html?kategori=konut',   w: 180, h: 120 },
     /* madde 4 (2026-12-11 müşteri revizyonu) — eski görsel
        (kemer-prive/01-merdiven-alti.webp) bir KONUT projesinin merdiven
        fotoğrafıydı, Otel Projeleri ile ilgisi yoktu. Gerçek yeni otel
        fotoğrafları gelene kadar geçici olarak abant-kosk-otel/01-lounge.webp
        kullanılıyor (en azından gerçekten bir otel projesi). Yeni fotoğraflar
        gelince bu satır güncellenecek. */
-    { id: 'hospitality', tr: 'Otel Projeleri',    en: 'Hospitality',       img: 'assets/projeler-web/abant-kosk-otel/01-lounge.webp',    link: 'projeler/index.html?kategori=otel',    w: 180, h: 120 },
+    { id: 'hospitality', tr: 'Otel Projeleri',    en: 'Hospitality',       de: 'Hotelprojekte',     img: 'assets/projeler-web/abant-kosk-otel/01-lounge.webp',    link: 'projeler/index.html?kategori=otel',    w: 180, h: 120 },
     /* Yat & Marin halkaya geri açıldı (Foto Paketi 6, 2026-12-14 müşteri
        talimatı) — eski yenikoy-project/01-banyo.webp (ilgisiz bir banyo
        fotoğrafı) kaldırıldı, yerine yeni projeler/yat-marin.html sayfasının
@@ -68,28 +68,28 @@
        artık projeler/index.html?kategori=yat DEĞİL, doğrudan yeni statik
        sayfaya gidiyor (müşteri talimatı: "Menüdeki ve ana sayfadaki 'Yat &
        Marin' bağlantıları bu sayfaya gitsin"). */
-    { id: 'yacht-marine',tr: 'Yat & Marin',       en: 'Yacht & Marine',    img: 'assets/koleksiyon-web/yat-marin/kapak.webp',            link: 'projeler/yat-marin.html',              w: 180, h: 120 },
-    { id: 'commercial',  tr: 'Ticari Mekânlar',   en: 'Commercial Spaces', img: 'assets/projeler-web/berkozan/02-toplanti-odasi.webp',   link: 'projeler/index.html?kategori=ticari',  w: 180, h: 120 },
-    { id: 'kids-rooms',  tr: 'Çocuk Odaları',     en: "Kids' Rooms",       img: 'assets/cocuk-odalari/maya/01-concept.webp',             link: 'projeler/cocuk-odalari.html',          w: 180, h: 120 },
-    { id: 'bespoke',     tr: 'Özel Mobilya',      en: 'Bespoke Furniture', img: 'assets/koleksiyon-web/mobilya/01.webp',                 link: 'koleksiyon/mobilya.html',              w: 180, h: 120 },
+    { id: 'yacht-marine',tr: 'Yat & Marin',       en: 'Yacht & Marine',    de: 'Yachten & Maritimes', img: 'assets/koleksiyon-web/yat-marin/kapak.webp',            link: 'projeler/yat-marin.html',              w: 180, h: 120 },
+    { id: 'commercial',  tr: 'Ticari Mekânlar',   en: 'Commercial Spaces', de: 'Gewerberäume',      img: 'assets/projeler-web/berkozan/02-toplanti-odasi.webp',   link: 'projeler/index.html?kategori=ticari',  w: 180, h: 120 },
+    { id: 'kids-rooms',  tr: 'Çocuk Odaları',     en: "Kids' Rooms",       de: 'Kinderzimmer',      img: 'assets/cocuk-odalari/maya/01-concept.webp',             link: 'projeler/cocuk-odalari.html',          w: 180, h: 120 },
+    { id: 'bespoke',     tr: 'Özel Mobilya',      en: 'Bespoke Furniture', de: 'Maßgefertigte Möbel', img: 'assets/koleksiyon-web/mobilya/01.webp',                 link: 'koleksiyon/mobilya.html',              w: 180, h: 120 },
     /* Foto Paketi 2 — Aydınlatma (2026-12-12 müşteri talimatı, OKU_BENI.txt):
        halkaya yeni bir Aydınlatma kartı eklendi — kapak görseli 00_KAPAK_
        dosyasının kendisi (bkz. aydinlatma-data.js kapak alanı). Daha önce bu
        kategori hiç halkada yoktu (Tekstil/Sanat gibi fotoğraf gelene kadar
        beklemiyordu, sadece hiç eklenmemişti). */
-    { id: 'lighting',    tr: 'Aydınlatma',        en: 'Lighting',          img: 'assets/koleksiyon-web/aydinlatma/avize-mekanda-065.webp', link: 'koleksiyon/aydinlatma.html',           w: 180, h: 120 },
+    { id: 'lighting',    tr: 'Aydınlatma',        en: 'Lighting',          de: 'Beleuchtung',       img: 'assets/koleksiyon-web/aydinlatma/avize-mekanda-065.webp', link: 'koleksiyon/aydinlatma.html',           w: 180, h: 120 },
     /* Foto Paketi 3 — Aksesuar (2026-12-12 müşteri talimatı, OKU_BENI.txt):
        halkaya yeni bir Aksesuar kartı eklendi — KART görseli (00_KART_
        obje-015, yeşil kristal tepsi), KAPAK DEĞİL (OKU_BENI net: kapak sadece
        geniş sayfa kapağında, kart/halka için küçük çözünürlüklü KART görseli
        kullanılacak — bkz. aksesuar-data.js kart alanı). */
-    { id: 'accessories', tr: 'Aksesuar',          en: 'Accessories',       img: 'assets/koleksiyon-web/aksesuar/obje-015.webp',          link: 'koleksiyon/aksesuar.html',             w: 180, h: 120 },
+    { id: 'accessories', tr: 'Aksesuar',          en: 'Accessories',       de: 'Accessoires',       img: 'assets/koleksiyon-web/aksesuar/obje-015.webp',          link: 'koleksiyon/aksesuar.html',             w: 180, h: 120 },
     /* Foto Paketi 4 — Tekstil (2026-12-12 müşteri talimatı, OKU_BENI.txt):
        Tekstil kartı halkaya GERİ AÇILDI — kapak görseli 00_KAPAK_halo-01
        dosyasının kendisi (bkz. tekstil-data.js kapak alanı), Aydınlatma/
        Aksesuar'ın halkaya eklenme deseniyle aynı. Daha önce img:null olduğu
        için aşağıdaki yorum bloğunda gizliydi (madde 5, 2026-12-11). */
-    { id: 'textiles',    tr: 'Tekstil',           en: 'Textiles',          img: 'assets/koleksiyon-web/tekstil/halo-01.webp',            link: 'koleksiyon/tekstil.html',              w: 180, h: 120 },
+    { id: 'textiles',    tr: 'Tekstil',           en: 'Textiles',          de: 'Textilien',         img: 'assets/koleksiyon-web/tekstil/halo-01.webp',            link: 'koleksiyon/tekstil.html',              w: 180, h: 120 },
     /* Sanat hâlâ geçici olarak halka + ızgara görünümünden kaldırılmış
        durumda (madde 5, 2026-12-11 müşteri revizyonu) — img:null olduğu için
        gri boş kutu görünüyordu (Yat & Marin'in yukarıdaki aynı sebeple

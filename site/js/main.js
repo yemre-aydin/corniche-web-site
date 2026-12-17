@@ -132,34 +132,115 @@
   }
 
   /* ================================================================
-     Faz B — DİL (TR/EN) MEKANİZMASI (2026-12-08 müşteri revizyonu)
-     Eskiden EN butonu sadece alert('hazırlanıyor') gösteriyordu, gerçek bir
-     dil değişimi yoktu. Artık: aynı HTML dosyaları kalıyor (ayrı EN route/
-     sayfa YOK, müşteri talimatı), metni taşıyan her eleman data-tr="..."
-     (+varsa data-en="...") çiftiyle işaretleniyor, JS sayfa içindeki metni
-     anında değiştiriyor. Seçili dil localStorage'da tutuluyor, sayfa
-     yüklendiğinde otomatik uygulanıyor. data-en'i OLMAYAN elemanlar (henüz
-     çevrilmemiş sayfalar/bölümler) EN seçiliyken sessizce TR göstermeye
-     devam ediyor — hata vermiyor, "kırık" görünmüyor (müşteri talimatı). */
+     Faz C — DİL (TR/EN/DE) MEKANİZMASI (2026-12-17 müşteri dil paketi)
+     Faz B'deki TR/EN ikilisi üçe çıkarıldı (Corniche_Dil_Paketi_TR_EN_DE.xlsx,
+     379 satır). Aynı HTML dosyaları kalıyor (ayrı /en/ /de/ route YOK, kural 9
+     — "tek merkezden yönet, sonra ayırmak kolay olsun"), metni taşıyan her
+     eleman data-tr/data-en/data-de üçlüsüyle işaretleniyor.
+     madde 2/3 (2026-12-17) — iki genişletme:
+     1) Metin artık el.textContent ile DEĞİL, sadece elemanın İLK Text node'u
+        güncellenerek basılıyor (setTranslatedText) — böylece "Projeler
+        <span class='toggle-sign'>+</span>" gibi dekoratif alt-eleman içeren
+        linkler de data-tr taşıyabiliyor, '+' ikonu silinmiyor.
+     2) Görünmeyen metinler de kapsama alındı: data-tr-alt (img alt),
+        data-tr-aria (aria-label), data-tr-content (meta content), aynı
+        el.textContent yerine ilgili özniteliği güncelliyor. <title> ve görünür
+        metin elemanları gibi data-tr/data-en/data-de kullanıyor (title'ın
+        "görünür metni" document.title'ın ta kendisi).
+     Proje adları/şehirler/foto etiketleri/ürün adları gibi VERİ dosyalarından
+     (projects-data.js, products-data.js vb.) gelen içerik ise DOM'a bir kere,
+     sayfa yüklenirken basılıyor — bunlar için applyLang() yeniden DOM
+     kurmuyor; onun yerine dil değişince setLang() + SAYFA YENİDEN YÜKLENİYOR
+     (aşağıda initLangSwitch) ki her satır ilk render'da zaten doğru dilde
+     gelsin. Bu, onlarca ayrı render fonksiyonuna "dil değişti" olayı bağlamak
+     yerine (kırılgan, gözden kaçma riski yüksek) tek noktadan garanti veren
+     daha basit/sağlam bir çözüm — maliyeti dil değiştirince kısa bir sayfa
+     yenilemesi (SPA-vari anlık geçiş yerine). */
   var LANG_STORAGE_KEY = 'corniche_lang';
+  var VALID_LANGS = ['tr', 'en', 'de'];
 
   function getLang() {
-    try { return window.localStorage.getItem(LANG_STORAGE_KEY) || 'tr'; } catch (e) { return 'tr'; }
+    try {
+      var v = window.localStorage.getItem(LANG_STORAGE_KEY);
+      return VALID_LANGS.indexOf(v) !== -1 ? v : 'tr';
+    } catch (e) { return 'tr'; }
   }
   function setLang(lang) {
     try { window.localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (e) { /* no-op: gizli mod vb. */ }
   }
 
+  // data-tr'si olan bir elemandan, seçili dile göre doğru metni döndürür.
+  // data-en/data-de yoksa (henüz çevrilmedi) sessizce TR'ye düşer — hata
+  // vermez, "kırık" görünmez (müşteri talimatı, Faz B'den beri değişmedi).
+  function pickLangText(el, lang, prefix) {
+    var trAttr = prefix ? 'data-tr-' + prefix : 'data-tr';
+    var enAttr = prefix ? 'data-en-' + prefix : 'data-en';
+    var deAttr = prefix ? 'data-de-' + prefix : 'data-de';
+    var tr = el.getAttribute(trAttr);
+    if (lang === 'de') return el.getAttribute(deAttr) || el.getAttribute(enAttr) || tr;
+    if (lang === 'en') return el.getAttribute(enAttr) || tr;
+    return tr;
+  }
+
+  // categories-data.js / ring-categories.js / projects-data.js vb. veri
+  // dosyalarındaki { tr, en, de } nesnelerinden seçili dile göre metin
+  // döndürür — pickLangText'in DOM elemanı değil, düz veri nesnesi alan
+  // eşdeğeri. en/de alanı girilmemiş kayıtlarda (henüz çevrilmedi) sessizce
+  // TR'ye düşer.
+  function L(obj, field) {
+    if (!obj) return '';
+    var lang = getLang();
+    var trV = field ? (obj[field + 'Tr'] !== undefined ? obj[field + 'Tr'] : obj[field]) : obj.tr;
+    var enV = field ? obj[field + 'En'] : obj.en;
+    var deV = field ? obj[field + 'De'] : obj.de;
+    if (field === undefined && typeof obj === 'string') return obj;
+    if (lang === 'de') return deV || enV || trV;
+    if (lang === 'en') return enV || trV;
+    return trV;
+  }
+  // Başlık/etiket metinlerinin büyük harfe çevrilmesi gerektiğinde (CSS
+  // yerine JS'te yapılıyor çünkü Türkçe İ/i noktalı/noktasız harf kuralı
+  // 'tr-TR' locale'i şart koşuyor) — sadece TR'de bu locale kullanılır,
+  // EN/DE'de düz toUpperCase (İngilizce/Almanca'da nokta kuralı yok).
+  function upperForLang(text) {
+    return getLang() === 'tr' ? (text || '').toLocaleUpperCase('tr-TR') : (text || '').toUpperCase();
+  }
+
+  // el.textContent = text yerine kullanılıyor: sadece İLK Text node'u
+  // (nodeType 3) değiştirir, yanındaki dekoratif alt-elemanlara (ör. "+"
+  // aç/kapa ikonu, ok işareti) dokunmaz. Elemanın hiç Text node'u yoksa
+  // (boşsa) normal textContent ataması yapılır.
+  function setTranslatedText(el, text) {
+    for (var i = 0; i < el.childNodes.length; i++) {
+      if (el.childNodes[i].nodeType === 3) { el.childNodes[i].nodeValue = text; return; }
+    }
+    el.textContent = text;
+  }
+
   function applyLang(lang) {
-    var isEn = lang === 'en';
-    document.documentElement.setAttribute('lang', isEn ? 'en' : 'tr');
+    document.documentElement.setAttribute('lang', lang);
+
     var nodes = document.querySelectorAll('[data-tr]');
     for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
-      var enText = el.getAttribute('data-en');
-      // data-en yoksa (henüz çevrilmedi) TR'de kal — fallback, sessiz.
-      el.textContent = (isEn && enText) ? enText : el.getAttribute('data-tr');
+      setTranslatedText(nodes[i], pickLangText(nodes[i], lang));
     }
+    var altNodes = document.querySelectorAll('[data-tr-alt]');
+    for (var a = 0; a < altNodes.length; a++) {
+      altNodes[a].setAttribute('alt', pickLangText(altNodes[a], lang, 'alt'));
+    }
+    var ariaNodes = document.querySelectorAll('[data-tr-aria]');
+    for (var r = 0; r < ariaNodes.length; r++) {
+      ariaNodes[r].setAttribute('aria-label', pickLangText(ariaNodes[r], lang, 'aria'));
+    }
+    var contentNodes = document.querySelectorAll('[data-tr-content]');
+    for (var c = 0; c < contentNodes.length; c++) {
+      contentNodes[c].setAttribute('content', pickLangText(contentNodes[c], lang, 'content'));
+    }
+    var titleNodes = document.querySelectorAll('[data-tr-title]');
+    for (var t = 0; t < titleNodes.length; t++) {
+      titleNodes[t].setAttribute('title', pickLangText(titleNodes[t], lang, 'title'));
+    }
+
     var buttons = document.querySelectorAll('[data-lang]');
     for (var j = 0; j < buttons.length; j++) {
       var b = buttons[j];
@@ -174,8 +255,12 @@
       buttons[i].addEventListener('click', function (e) {
         e.preventDefault();
         var lang = this.getAttribute('data-lang');
+        if (lang === getLang()) return;
         setLang(lang);
-        applyLang(lang);
+        // madde Faz C — proje/ürün/galeri verisi (projects-data.js vb.)
+        // sayfa yüklenirken BİR KERE basılıyor, applyLang() onu yeniden
+        // kurmuyor; sayfa yenilenince her şey ilk andan doğru dilde gelir.
+        window.location.reload();
       });
     }
   }
@@ -188,17 +273,19 @@
      ayrı bir <script type="application/ld+json"> olarak <head>'e ekleniyor —
      sayfada görünmez, sadece yapılandırılmış veri. */
   function renderBreadcrumb(mount, crumbs) {
-    // madde 3 (2026-12-14, 2. tur müşteri talimatı) — EN seçiliyse breadcrumb
-    // artık c.tr'de sabit kalmıyor: her crumb data-tr/data-en ile basılıyor,
-    // initLangSwitch() bu fonksiyondan SONRA çalıştığı için (bkz.
-    // DOMContentLoaded sırası) applyLang() [data-tr]'li her elemanı zaten
-    // kapsıyor — ayrıca bir dil-değiştirme kancası eklemeye gerek yok. c.en
-    // verilmemişse (ör. proje adı gibi özel isimler) TR'de kalır.
+    // madde 3 (2026-12-14, 2. tur müşteri talimatı; 2026-12-17 DE eklendi) —
+    // seçili dil TR olmayınca breadcrumb artık c.tr'de sabit kalmıyor; her
+    // crumb data-tr/data-en/data-de ile basılıyor, initLangSwitch() bu
+    // fonksiyondan SONRA çalıştığı için (bkz. DOMContentLoaded sırası)
+    // applyLang() [data-tr]'li her elemanı zaten kapsıyor — ayrıca bir
+    // dil-değiştirme kancası eklemeye gerek yok. c.en/c.de verilmemişse
+    // (ör. proje adı gibi özel isimler) TR'de kalır.
     var html = crumbs.map(function (c, i) {
       var isLast = i === crumbs.length - 1;
       var en = c.en || c.tr;
-      if (c.href && !isLast) return '<a href="' + c.href + '" data-tr="' + c.tr + '" data-en="' + en + '">' + c.tr + '</a>';
-      return '<span class="bc-current" data-tr="' + c.tr + '" data-en="' + en + '">' + c.tr + '</span>';
+      var de = c.de || en;
+      if (c.href && !isLast) return '<a href="' + c.href + '" data-tr="' + c.tr + '" data-en="' + en + '" data-de="' + de + '">' + c.tr + '</a>';
+      return '<span class="bc-current" data-tr="' + c.tr + '" data-en="' + en + '" data-de="' + de + '">' + c.tr + '</span>';
     }).join('<span class="bc-sep">/</span>');
     mount.innerHTML = html;
   }
@@ -229,7 +316,7 @@
   function initBreadcrumb(customCrumbs) {
     var mount = document.querySelector('[data-breadcrumb]');
     if (!mount) return;
-    var crumbs = [{ tr: 'Ana Sayfa', en: 'Home', href: '../index.html' }];
+    var crumbs = [{ tr: 'Ana Sayfa', en: 'Home', de: 'Startseite', href: '../index.html' }];
     if (customCrumbs) {
       crumbs = crumbs.concat(customCrumbs);
       renderBreadcrumb(mount, crumbs.slice(1));
@@ -243,15 +330,16 @@
     var page = document.body.getAttribute('data-page');
     var bcLabel = document.body.getAttribute('data-bc-label');
     var staticMap = {
-      hakkimizda: { tr: 'Hakkımızda', en: 'About Us' },
-      hizmetlerimiz: { tr: 'Hizmetlerimiz', en: 'Services' },
-      showroom: { tr: 'Showroom', en: 'Showroom' },
-      iletisim: { tr: 'İletişim', en: 'Contact' },
-      markalar: { tr: 'Çalıştığımız Markalar', en: 'Our Brands' }
+      hakkimizda: { tr: 'Hakkımızda', en: 'About Us', de: 'Über uns' },
+      hizmetlerimiz: { tr: 'Hizmetlerimiz', en: 'Services', de: 'Leistungen' },
+      showroom: { tr: 'Showroom', en: 'Showroom', de: 'Showroom' },
+      iletisim: { tr: 'İletişim', en: 'Contact', de: 'Kontakt' },
+      markalar: { tr: 'Çalıştığımız Markalar', en: 'Our Brands', de: 'Unsere Marken' }
     };
-    // bcLabel sadece TR geliyor (data-bc-label) — İngilizcesi burada aranıyor.
-    // Site genelinde zaten kurulu EN karşılıklarıyla AYNI (ring-categories.js/
-    // hizmetlerimiz h3), yeni çeviri uydurulmadı.
+    // bcLabel sadece TR geliyor (data-bc-label) — İngilizce/Almanca karşılığı
+    // burada aranıyor. Site genelinde zaten kurulu karşılıklarıyla AYNI
+    // (ring-categories.js/hizmetlerimiz h3, dil paketi No 1-24/266-274),
+    // yeni çeviri uydurulmadı.
     var BC_LABEL_EN = {
       'Aksesuar': 'Accessories',
       'Aydınlatma': 'Lighting',
@@ -261,23 +349,32 @@
       'Çocuk Odaları': "Kids' Rooms",
       'Yat & Marin': 'Yacht & Marine'
     };
+    var BC_LABEL_DE = {
+      'Aksesuar': 'Accessoires',
+      'Aydınlatma': 'Beleuchtung',
+      'Özel Tasarım Mobilya': 'Maßgefertigte Möbel',
+      'Sanat': 'Kunst',
+      'Tekstil': 'Textilien',
+      'Çocuk Odaları': 'Kinderzimmer',
+      'Yat & Marin': 'Yachten & Maritimes'
+    };
 
     if (page === 'koleksiyon') {
-      crumbs.push({ tr: 'Koleksiyon', en: 'Collection', href: '../koleksiyon/index.html' });
-      if (bcLabel) crumbs.push({ tr: bcLabel, en: BC_LABEL_EN[bcLabel] });
+      crumbs.push({ tr: 'Koleksiyon', en: 'Collection', de: 'Kollektion', href: '../koleksiyon/index.html' });
+      if (bcLabel) crumbs.push({ tr: bcLabel, en: BC_LABEL_EN[bcLabel], de: BC_LABEL_DE[bcLabel] });
     } else if (page === 'projeler') {
       if (bcLabel) {
         // ör. Çocuk Odaları — kendi sayfası, Projeler'in altında.
-        crumbs.push({ tr: 'Projeler', en: 'Projects', href: '../projeler/index.html' });
-        crumbs.push({ tr: bcLabel, en: BC_LABEL_EN[bcLabel] });
+        crumbs.push({ tr: 'Projeler', en: 'Projects', de: 'Projekte', href: '../projeler/index.html' });
+        crumbs.push({ tr: bcLabel, en: BC_LABEL_EN[bcLabel], de: BC_LABEL_DE[bcLabel] });
       } else {
         var kat = categoryParam();
         if (kat && kat !== 'tumu') {
           var cat = (window.CORNICHE_CATEGORIES || []).filter(function (c) { return c.id === kat; })[0];
-          crumbs.push({ tr: 'Projeler', en: 'Projects', href: '../projeler/index.html' });
-          if (cat) crumbs.push({ tr: cat.tr, en: cat.en });
+          crumbs.push({ tr: 'Projeler', en: 'Projects', de: 'Projekte', href: '../projeler/index.html' });
+          if (cat) crumbs.push({ tr: cat.tr, en: cat.en, de: cat.de });
         } else {
-          crumbs.push({ tr: 'Projeler', en: 'Projects' });
+          crumbs.push({ tr: 'Projeler', en: 'Projects', de: 'Projekte' });
         }
       }
     } else if (staticMap[page]) {
@@ -567,7 +664,7 @@
 
         var label = document.createElement('span');
         label.className = 'ring-label';
-        label.textContent = (cat.tr || '').toLocaleUpperCase('tr-TR');
+        label.textContent = upperForLang(L(cat));
 
         el.appendChild(cardEl);
         el.appendChild(label);
@@ -636,8 +733,8 @@
 
     function setPreview(card) {
       if (!centerWrap) return;
-      if (previewCat) previewCat.textContent = (card.cat.tr || '').toLocaleUpperCase('tr-TR');
-      if (previewTitle) previewTitle.textContent = card.cat.tr;
+      if (previewCat) previewCat.textContent = upperForLang(L(card.cat));
+      if (previewTitle) previewTitle.textContent = L(card.cat);
       if (previewLink) previewLink.setAttribute('href', card.cat.link || ('projeler/index.html?kategori=' + card.cat.id));
       // item 11: cat.img varsa fotoğraf fade/scale ile beliriyor; yoksa
       // (Sanat/Tekstil, img:null) src hiç atanmıyor — CSS'teki [src]
@@ -953,7 +1050,7 @@
           media.className = 'mr-card-media';
           var img = document.createElement('img');
           img.src = cat.img;
-          img.alt = 'Corniche İstanbul ' + cat.tr;
+          img.alt = 'Corniche İstanbul ' + L(cat);
           img.loading = 'lazy';
           media.appendChild(img);
           a.appendChild(media);
@@ -961,8 +1058,8 @@
           var ph = document.createElement('div');
           ph.className = 'img-ph mr-card-img';
           ph.setAttribute('role', 'img');
-          ph.setAttribute('aria-label', 'Corniche İstanbul ' + cat.tr + ' fotoğrafı (yakında)');
-          ph.innerHTML = '<span>' + cat.tr + '</span>';
+          ph.setAttribute('aria-label', 'Corniche İstanbul ' + L(cat) + ' fotoğrafı (yakında)');
+          ph.innerHTML = '<span>' + L(cat) + '</span>';
           a.appendChild(ph);
         }
 
@@ -1045,12 +1142,16 @@
       return (cat.link || '').indexOf('koleksiyon/') === 0;
     }
 
+    var EYEBROW_PROJELER = { tr: 'Projeler', en: 'Projects', de: 'Projekte' };
+    var EYEBROW_KOLEKSIYON = { tr: 'Koleksiyon', en: 'Collection', de: 'Kollektion' };
+    var CTA_PROJELERI_INCELE = { tr: 'Projeleri incele', en: 'Explore projects', de: 'Projekte ansehen' };
+    var CTA_KOLEKSIYONU_INCELE = { tr: 'Koleksiyonu incele', en: 'Explore the collection', de: 'Kollektion ansehen' };
     function updatePreview(card) {
       var kol = isKoleksiyon(card.cat);
-      if (mrpCat) mrpCat.textContent = kol ? 'KOLEKSİYON' : 'PROJELER';
-      if (mrpTitle) mrpTitle.textContent = card.cat.tr;
+      if (mrpCat) mrpCat.textContent = upperForLang(L(kol ? EYEBROW_KOLEKSIYON : EYEBROW_PROJELER));
+      if (mrpTitle) mrpTitle.textContent = L(card.cat);
       if (mrpView) {
-        mrpView.textContent = (kol ? 'Koleksiyonu incele' : 'Projeleri incele') + ' +';
+        mrpView.textContent = L(kol ? CTA_KOLEKSIYONU_INCELE : CTA_PROJELERI_INCELE) + ' +';
         mrpView.setAttribute('href', card.cat.link || ('projeler/index.html?kategori=' + card.cat.id));
       }
       dotEls.forEach(function (d, i) { d.classList.toggle('is-active', i === card.index); });
@@ -1201,6 +1302,8 @@
      geometrisine (initHeroRingDesktop) HİÇ dokunmadan, ayrı bir <section>'a
      dolduruyor — sadece görünürlük ve buton metni değişiyor. "Tüm Projeler"
      davranışı (gerçek ~20 proje listesi) hâlâ SADECE projeler/index.html'de. */
+  var RING_TOGGLE_IZGARA = { tr: 'Izgara görünümü', en: 'Grid view', de: 'Rasteransicht' };
+  var RING_TOGGLE_HALKA = { tr: 'Halka görünümü', en: 'Ring view', de: 'Ringansicht' };
   function initRingGridToggle() {
     var toggle = document.querySelector('[data-ring-grid-toggle]');
     var gridView = document.querySelector('[data-ring-grid-view]');
@@ -1208,6 +1311,8 @@
     var ring = document.querySelector('.hero-ring');
     var categories = window.CORNICHE_RING_CATEGORIES;
     if (!toggle || !gridView || !gridWrap || !ring || !categories) return;
+
+    toggle.textContent = L(RING_TOGGLE_IZGARA) + ' +';
 
     var built = false;
     function build() {
@@ -1222,19 +1327,19 @@
         if (cat.img) {
           var img = document.createElement('img');
           img.src = cat.img;
-          img.alt = 'Corniche İstanbul, ' + cat.tr;
+          img.alt = 'Corniche İstanbul, ' + L(cat);
           img.loading = 'lazy';
           photo.appendChild(img);
         } else {
           var ph = document.createElement('div');
           ph.className = 'img-ph';
           ph.setAttribute('role', 'img');
-          ph.setAttribute('aria-label', 'Corniche İstanbul ' + cat.tr + ' fotoğrafı (yakında)');
+          ph.setAttribute('aria-label', 'Corniche İstanbul ' + L(cat) + ' fotoğrafı (yakında)');
           photo.appendChild(ph);
         }
         var name = document.createElement('span');
         name.className = 'ring-grid-name';
-        name.textContent = cat.tr;
+        name.textContent = L(cat);
         a.appendChild(photo);
         a.appendChild(name);
         gridWrap.appendChild(a);
@@ -1261,7 +1366,7 @@
         ring.appendChild(toggle);
         ring.style.display = '';
       }
-      toggle.textContent = showingGrid ? 'Halka görünümü +' : 'Izgara görünümü +';
+      toggle.textContent = L(showingGrid ? RING_TOGGLE_HALKA : RING_TOGGLE_IZGARA) + ' +';
     });
   }
 
@@ -1283,9 +1388,9 @@
     var categories = window.CORNICHE_CATEGORIES || [];
 
     function catLabel(id) {
-      if (id === 'tumu') return 'Tüm Projeler';
+      if (id === 'tumu') return L({ tr: 'Tüm Projeler', en: 'All Projects', de: 'Alle Projekte' });
       var c = categories.filter(function (x) { return x.id === id; })[0];
-      return c ? c.tr : id;
+      return c ? L(c) : id;
     }
 
     // PAKET 2 madde 1/2 (2026-12-11) — kategori tanıtım metni + otel referans
@@ -1299,10 +1404,12 @@
         if (c && c.introTr) {
           intro.setAttribute('data-tr', c.introTr);
           intro.setAttribute('data-en', c.introEn || c.introTr);
-          intro.textContent = c.introTr;
+          intro.setAttribute('data-de', c.introDe || c.introEn || c.introTr);
+          intro.textContent = L(c, 'intro');
         } else {
           intro.removeAttribute('data-tr');
           intro.removeAttribute('data-en');
+          intro.removeAttribute('data-de');
           intro.textContent = '';
         }
       }
@@ -1343,7 +1450,7 @@
         photoWrap.className = 'card-photo ratio-4-3';
         var img = document.createElement('img');
         img.src = '../' + p.cover.src;
-        img.alt = 'Corniche İstanbul ' + p.name + ' projesi, ' + p.cover.label;
+        img.alt = 'Corniche İstanbul ' + L(p, 'name') + ' projesi, ' + L(p.cover, 'label');
         img.loading = 'lazy';
         img.width = 800; img.height = 600;
         photoWrap.appendChild(img);
@@ -1353,7 +1460,7 @@
         // görünüyordu. Proje adı (h3) tek etiket olarak kalıyor.
         var h3 = document.createElement('h3');
         h3.className = 'card-title';
-        h3.textContent = p.name;
+        h3.textContent = L(p, 'name');
 
         a.appendChild(photoWrap);
         a.appendChild(h3);
@@ -1400,20 +1507,19 @@
   // projects-data.js'teki TÜM subtitle değerleri bu 4 ifadeden biri (artık
   // Göcek Tekne Projesi de standardize edildi) — kapsanmayan bir ifade
   // çıkarsa EN'de TR metne düşülüyor (aşağıda, sessizce).
-  var SUBTITLE_EN = {
-    'İç Mimari Konsept Proje ve Uygulaması': 'Interior Concept Design and Delivery',
-    'İç Mimari Konsept Proje': 'Concept Design',
-    'Perde Uygulaması': 'Curtain Application',
-    'Renovasyon, İç Mimari Konsept Proje ve Uygulaması': 'Renovation, Interior Concept Design and Delivery',
-    // Foto Paketi 1 (2026-12-11) — Kemer Privé'nin yeni alt satırı.
-    'Sosyal Alanlar: Spa & Gym': 'Social Areas: Spa & Gym'
-  };
+  // 2026-12-17 müşteri dil paketi: subtitle artık projects-data.js'te
+  // kendi subtitleEn/subtitleDe alanlarını taşıyor (bkz. project.subtitleEn/
+  // De), bu yüzden ayrı bir sözlük gerekmiyor — eski SUBTITLE_EN kaldırıldı.
   // Foto Paketi 1 (2026-12-11) — "Tasarım Süreci" bölümündeki alt başlık
-  // gruplarının (projects-data.js designProcess[].group) EN karşılıkları.
-  // Sözlükte olmayan bir grup çıkarsa EN'de TR metne düşülür.
+  // gruplarının (projects-data.js designProcess[].group) EN/DE karşılıkları.
+  // Sözlükte olmayan bir grup çıkarsa TR metne düşülür.
   var DESIGN_GROUP_EN = {
     'Spa Katı': 'Spa Floor',
     'Gym Katı': 'Gym Floor'
+  };
+  var DESIGN_GROUP_DE = {
+    'Spa Katı': 'Wellnessbereich',
+    'Gym Katı': 'Fitnessbereich'
   };
   function qParam(name) {
     var m = new RegExp('[?&]' + name + '=([^&]+)').exec(window.location.search);
@@ -1428,7 +1534,7 @@
     var project = projects.filter(function (p) { return p.id === id; })[0] || projects[0];
     if (!project) return;
 
-    document.title = 'Corniche İstanbul — ' + project.name;
+    document.title = 'Corniche İstanbul — ' + L(project, 'name');
 
     // Başlık bandı — madde 4 (2026-12-10, 2. tur) itibariyle SADECE 3 satır:
     // kategori+şehir tek satırda (.detail-meta, " · " ile ayrılmış) / proje
@@ -1445,20 +1551,22 @@
     var categories = window.CORNICHE_CATEGORIES || [];
     var catObj = categories.filter(function (c) { return c.id === project.category; })[0];
 
-    if (catLabelEl) catLabelEl.textContent = catObj ? catObj.tr.toLocaleUpperCase('tr-TR') : '[Kategori]';
-    if (titleEl) titleEl.textContent = project.name;
+    if (catLabelEl) catLabelEl.textContent = catObj ? upperForLang(L(catObj)) : '[Kategori]';
+    if (titleEl) titleEl.textContent = L(project, 'name');
     if (subtitleEl) {
       var subTr = project.subtitle || '';
       if (subTr) {
         subtitleEl.setAttribute('data-tr', subTr);
-        subtitleEl.setAttribute('data-en', SUBTITLE_EN[subTr] || subTr);
+        subtitleEl.setAttribute('data-en', project.subtitleEn || subTr);
+        subtitleEl.setAttribute('data-de', project.subtitleDe || project.subtitleEn || subTr);
       } else {
         subtitleEl.removeAttribute('data-tr');
         subtitleEl.removeAttribute('data-en');
+        subtitleEl.removeAttribute('data-de');
       }
-      subtitleEl.textContent = subTr;
+      subtitleEl.textContent = L(project, 'subtitle');
     }
-    if (cityEl) cityEl.textContent = project.city || '';
+    if (cityEl) cityEl.textContent = L(project, 'city') || '';
 
     // madde 8 (2026-12-08) — "Konsept Proje" etiketi, alt satır (subtitle)
     // ile aynı blokta, bandın en altında (appendChild ile .detail-info'nun
@@ -1467,7 +1575,10 @@
     if (detailInfo && project.isConcept && !detailInfo.querySelector('.concept-tag')) {
       var detailConcept = document.createElement('span');
       detailConcept.className = 'concept-tag';
-      detailConcept.textContent = 'Konsept Proje';
+      detailConcept.setAttribute('data-tr', 'Konsept Proje');
+      detailConcept.setAttribute('data-en', 'Concept Design');
+      detailConcept.setAttribute('data-de', 'Konzeptentwurf');
+      detailConcept.textContent = L({ tr: 'Konsept Proje', en: 'Concept Design', de: 'Konzeptentwurf' });
       detailInfo.appendChild(detailConcept);
     }
 
@@ -1483,33 +1594,36 @@
     // uydurulmuyor/hardcode edilmiyor.
     var backLink = document.querySelector('.detail-back');
     if (backLink) {
-      var backTr, backEn;
+      var backTr, backEn, backDe;
       if (catObj) {
         backTr = '← ' + catObj.tr;
         backEn = '← ' + (catObj.en || catObj.tr);
+        backDe = '← ' + (catObj.de || catObj.en || catObj.tr);
         backLink.setAttribute('href', 'index.html?kategori=' + catObj.id);
       } else {
         backTr = '← Tüm projeler';
         backEn = '← All Projects';
+        backDe = '← Alle Projekte';
         backLink.setAttribute('href', 'index.html');
       }
       backLink.setAttribute('data-tr', backTr);
       backLink.setAttribute('data-en', backEn);
+      backLink.setAttribute('data-de', backDe);
       backLink.textContent = backTr;
     }
 
     // madde 11 — breadcrumb: Ana Sayfa / Projeler / <Kategori> / <Proje adı>.
     initBreadcrumb([
-      { tr: 'Projeler', en: 'Projects', href: '../projeler/index.html' },
-      catObj ? { tr: catObj.tr, en: catObj.en, href: '../projeler/index.html?kategori=' + catObj.id } : null,
-      { tr: project.name }
+      { tr: 'Projeler', en: 'Projects', de: 'Projekte', href: '../projeler/index.html' },
+      catObj ? { tr: catObj.tr, en: catObj.en, de: catObj.de, href: '../projeler/index.html?kategori=' + catObj.id } : null,
+      { tr: project.name, en: project.nameEn, de: project.nameDe }
     ].filter(Boolean));
 
     if (heroEl) {
       // item 7: inline width/height/object-fit:cover kaldırıldı — artık
       // CSS'teki .detail-hero/.detail-hero img kuralları (max 1100px/70vh,
       // object-fit:contain) kırpmasız boyutlandırmayı yönetiyor.
-      heroEl.innerHTML = '<img src="../' + project.cover.src + '" alt="Corniche İstanbul ' + project.name + ' projesi, ' + project.cover.label + '" loading="eager" fetchpriority="high">';
+      heroEl.innerHTML = '<img src="../' + project.cover.src + '" alt="Corniche İstanbul ' + L(project, 'name') + ' projesi, ' + L(project.cover, 'label') + '" loading="eager" fetchpriority="high">';
 
       // madde 10 ek düzeltme (2026-12-08, ikinci tur denetim) — sabit 70vh
       // tek başına yetmiyor: başlık bandı (kategori/ad/alt satır/şehir/
@@ -1590,7 +1704,7 @@
       wrap.className = 'gallery-photo';
       var img = document.createElement('img');
       img.src = '../' + g.src;
-      img.alt = 'Corniche İstanbul ' + project.name + ' projesi' + (g.label ? ', ' + g.label : '');
+      img.alt = 'Corniche İstanbul ' + L(project, 'name') + ' projesi' + (g.label ? ', ' + L(g, 'label') : '');
       img.loading = eager ? 'eager' : 'lazy';
       img.decoding = 'async';
       img.setAttribute('data-lightbox-idx', lightboxImgs.length - 1);
@@ -1630,7 +1744,8 @@
               h3.className = 'design-group-title';
               h3.setAttribute('data-tr', grp);
               h3.setAttribute('data-en', DESIGN_GROUP_EN[grp] || grp);
-              h3.textContent = grp;
+              h3.setAttribute('data-de', DESIGN_GROUP_DE[grp] || DESIGN_GROUP_EN[grp] || grp);
+              h3.textContent = L({ tr: grp, en: DESIGN_GROUP_EN[grp], de: DESIGN_GROUP_DE[grp] });
               designWrap.appendChild(h3);
             }
             currentGrid = document.createElement('div');
@@ -1674,10 +1789,10 @@
           // 2026-12-10 4. tur: object-fit:cover, bkz. style.css), inline
           // style bunu ezerdi.
           card.innerHTML = '<a href="proje-detay.html?id=' + p.id + '">' +
-            '<div class="card-photo ratio-4-3"><img src="../' + p.cover.src + '" alt="Corniche İstanbul ' + p.name + ' projesi" loading="lazy"></div>' +
-            '<span class="small-label">' + (catObj ? catObj.tr : '[Kategori]') + '</span>' +
-            '<h3 class="card-title">' + p.name + '</h3>' +
-            (p.isConcept ? '<span class="concept-tag">Konsept Proje</span>' : '') + '</a>';
+            '<div class="card-photo ratio-4-3"><img src="../' + p.cover.src + '" alt="Corniche İstanbul ' + L(p, 'name') + ' projesi" loading="lazy"></div>' +
+            '<span class="small-label">' + (catObj ? L(catObj) : '[Kategori]') + '</span>' +
+            '<h3 class="card-title">' + L(p, 'name') + '</h3>' +
+            (p.isConcept ? '<span class="concept-tag">' + L({ tr: 'Konsept Proje', en: 'Concept Design', de: 'Konzeptentwurf' }) + '</span>' : '') + '</a>';
           relatedWrap.appendChild(card);
         });
       }
@@ -1790,7 +1905,7 @@
       inner.className = 'product-photo-inner';
       var img = document.createElement('img');
       img.src = '../' + p.src;
-      img.alt = 'Corniche İstanbul Koleksiyon, ' + cat.tr + ' ürünü';
+      img.alt = 'Corniche İstanbul Koleksiyon, ' + L(cat) + ' ürünü';
       img.loading = 'lazy';
       inner.appendChild(img);
       photo.appendChild(inner);
@@ -1806,7 +1921,7 @@
       var cardImg = wrap.querySelector('[data-cover="' + cat.id + '"]');
       if (!cardImg) return;
       if (cat.hasPhotos && cat.products.length) {
-        cardImg.innerHTML = '<img src="../' + cat.products[0].src + '" alt="Corniche İstanbul Koleksiyon, ' + cat.tr + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;">';
+        cardImg.innerHTML = '<img src="../' + cat.products[0].src + '" alt="Corniche İstanbul Koleksiyon, ' + L(cat) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;">';
       }
     });
   }
@@ -1832,7 +1947,7 @@
     // Üst kapak (OKU_BENI madde 1) — "00_KAPAK_" dosyası, sahte veri değil.
     var heroEl = document.querySelector('[data-aydinlatma-hero]');
     if (heroEl && data.kapak) {
-      heroEl.innerHTML = '<img src="../' + data.kapak.src + '" alt="' + data.kapak.turTr + ' Aydınlatma – Corniche İstanbul" loading="eager" fetchpriority="high">';
+      heroEl.innerHTML = '<img src="../' + data.kapak.src + '" alt="' + L(data.kapak, 'tur') + ' ' + L({ tr: "Aydınlatma", en: "Lighting", de: "Beleuchtung" }) + ' – Corniche İstanbul" loading="eager" fetchpriority="high">';
     } else if (heroEl) {
       heroEl.style.display = 'none';
     }
@@ -1894,7 +2009,7 @@
       img.src = '../' + card.item.src;
       // madde 6 (OKU_BENI) — görsel altına yazı yok, alt metin tek format:
       // "[Tür] Aydınlatma – Corniche İstanbul", ürün/mekânda ayrımı yapılmıyor.
-      img.alt = card.item.turTr + ' Aydınlatma – Corniche İstanbul';
+      img.alt = L(card.item, 'tur') + ' ' + L({ tr: 'Aydınlatma', en: 'Lighting', de: 'Beleuchtung' }) + ' – Corniche İstanbul';
       img.loading = 'lazy';
       img.setAttribute('data-lightbox-idx', globalIdx);
       if (isUrun) {
@@ -2016,7 +2131,7 @@
     // Üst kapak (OKU_BENI KAPAK maddesi) — "00_KAPAK_" dosyası, sahte veri değil.
     var heroEl = document.querySelector('[data-aksesuar-hero]');
     if (heroEl && data.kapak) {
-      heroEl.innerHTML = '<img src="../' + data.kapak.src + '" alt="' + data.kapak.grupTr + ' – Corniche İstanbul" loading="eager" fetchpriority="high">';
+      heroEl.innerHTML = '<img src="../' + data.kapak.src + '" alt="' + L(data.kapak, 'grup') + ' – Corniche İstanbul" loading="eager" fetchpriority="high">';
     } else if (heroEl) {
       heroEl.style.display = 'none';
     }
@@ -2084,7 +2199,7 @@
       img.src = '../' + card.item.src;
       // OKU_BENI madde 5 — görsel altına yazı yok, alt metin tek format:
       // "[Grup] – Corniche İstanbul".
-      img.alt = card.item.grupTr + ' – Corniche İstanbul';
+      img.alt = L(card.item, 'grup') + ' – Corniche İstanbul';
       img.loading = 'lazy';
       img.setAttribute('data-lightbox-idx', globalIdx);
       if (isUrun) {
@@ -2106,7 +2221,7 @@
       el.className = 'aksesuar-showroom-card';
       var img = document.createElement('img');
       img.src = '../' + item.src;
-      img.alt = item.grupTr + ' – Corniche İstanbul';
+      img.alt = L(item, 'grup') + ' – Corniche İstanbul';
       img.loading = 'lazy';
       img.setAttribute('data-lightbox-idx', globalIdx);
       el.appendChild(img);
@@ -2271,39 +2386,43 @@
     var SECTION_ORDER = ['yat-ic-mekani', 'nevresim-havlu', 'sofra', 'aksesuar'];
     var SECTION_META = {
       'nevresim-havlu': {
-        tr: 'Nevresim & Havlu', en: 'Bed & Bath',
+        tr: 'Nevresim & Havlu', en: 'Bed & Bath', de: 'Bett & Bad',
         textTr: "Laverno'nun zincir nakışından Bari'nin ince çizgilerine, her koleksiyon denizin sakin zarafetini kabine taşıyor. Nevresim takımları çift kişilik ve king size, havlu setleri mini, yüz, vücut ve paspas olarak hazırlanıyor. Güverte için plaj havlusu ve peştemal de koleksiyonda.",
-        textEn: "From Laverno's chain embroidery to Bari's fine lines, each collection brings the calm elegance of the sea into the cabin. Bed linen sets come in double and king size; towel sets include mini, face, bath and bath mat. Beach towels and peshtemals complete the collection for the deck."
+        textEn: "From Laverno's chain embroidery to Bari's fine lines, each collection brings the calm elegance of the sea into the cabin. Bed linen sets come in double and king size; towel sets include mini, face, bath and bath mat. Beach towels and peshtemals complete the collection for the deck.",
+        textDe: 'Von der Kettenstickerei der Linie Laverno bis zu den feinen Streifen von Bari bringt jede Kollektion die ruhige Eleganz des Meeres in die Kabine. Bettwäsche gibt es in Doppelbett- und Kingsize-Größe, Handtuchsets als Gäste-, Hand- und Duschtuch sowie Badvorleger. Strand- und Hamamtücher für das Deck ergänzen die Kollektion.'
       },
       'sofra': {
-        tr: 'Sofra', en: 'Table',
+        tr: 'Sofra', en: 'Table', de: 'Tisch',
         textTr: 'Denizde kurulan sofra, karada kurulandan daha özenli olmayı hak eder. Zincir nakışlı masa örtüsü takımlarımız ve mercandan deniz kabuğuna uzanan motifleriyle Amerikan servislerimiz, her öğünü bir davete dönüştürüyor.',
-        textEn: 'A table set at sea deserves even more care than one on land. Our chain-embroidered table linen sets and placemats with motifs from coral to seashells turn every meal into an occasion.'
+        textEn: 'A table set at sea deserves even more care than one on land. Our chain-embroidered table linen sets and placemats with motifs from coral to seashells turn every meal into an occasion.',
+        textDe: 'Ein Tisch auf See verdient noch mehr Sorgfalt als einer an Land. Unsere Tischwäsche mit Kettenstickerei und unsere Platzsets mit Motiven von Korallen bis Muscheln machen jede Mahlzeit zu einem besonderen Anlass.'
       },
       'aksesuar': {
-        tr: 'Aksesuar', en: 'Accessories',
+        tr: 'Aksesuar', en: 'Accessories', de: 'Accessoires',
         textTr: 'Tepsilerden termoslara, buz kovalarından mumlara kadar her parça hem şık hem kullanışlı. Deri dokulu yüzeyler ve metal detaylar teknenin karakterine eşlik ederken, deniz motifli kırlentler güverteye renk katıyor.',
-        textEn: 'From trays and thermoses to ice buckets and candles, every piece is both refined and practical. Leather-textured surfaces and metal details suit the character of the yacht, while sea-inspired cushions bring colour to the deck.'
+        textEn: 'From trays and thermoses to ice buckets and candles, every piece is both refined and practical. Leather-textured surfaces and metal details suit the character of the yacht, while sea-inspired cushions bring colour to the deck.',
+        textDe: 'Von Tabletts und Isolierkannen bis zu Eiskübeln und Kerzen ist jedes Stück elegant und praktisch zugleich. Oberflächen in Lederoptik und Metalldetails passen zum Charakter der Yacht, während Kissen mit maritimen Motiven Farbe an Deck bringen.'
       },
       'yat-ic-mekani': {
-        tr: 'Duvar Kağıdı, Perde, Halı ve Mobilya', en: 'Wallpaper, Curtains, Rugs and Furniture',
+        tr: 'Duvar Kağıdı, Perde, Halı ve Mobilya', en: 'Wallpaper, Curtains, Rugs and Furniture', de: 'Tapeten, Vorhänge, Teppiche und Möbel',
         textTr: "Bir teknenin iç mekânı, evdeki kadar konforlu ama denizin koşullarına uygun olmalı. Duvar kağıdından perdeye, halıdan mobilyaya kadar yatınızın iç mekânını bütüncül bir tasarımla ele alıyoruz.",
-        textEn: "A yacht's interior should be as comfortable as a home, yet suited to life at sea. From wallpaper and curtains to rugs and furniture, we approach your yacht's interior as one complete design."
+        textEn: "A yacht's interior should be as comfortable as a home, yet suited to life at sea. From wallpaper and curtains to rugs and furniture, we approach your yacht's interior as one complete design.",
+        textDe: 'Das Interieur einer Yacht sollte so komfortabel sein wie ein Zuhause und zugleich den Bedingungen auf See standhalten. Von Tapeten und Vorhängen bis zu Teppichen und Möbeln gestalten wir das Interieur Ihrer Yacht als stimmiges Ganzes.'
       }
     };
     // Ara başlık ÇOĞUL eşlemesi (müşteri talimatı) — anahtar etiketTr (tekil).
     // Burada olmayan etiketler (Nevresim & Havlu'nun hepsi) kendi etiketTr/
     // etiketEn'i aynen ara başlık olarak kullanır.
     var SUBGROUP_LABEL_OVERRIDE = {
-      'Masa Örtüsü Takımı': { tr: 'Masa Örtüsü Takımları', en: 'Table Linen Sets' },
-      'Amerikan Servis': { tr: 'Amerikan Servisler', en: 'Placemat Sets' },
-      'Tepsi': { tr: 'Tepsiler', en: 'Trays' },
-      'Set': { tr: 'Setler', en: 'Sets' },
-      'Termos': { tr: 'Termoslar', en: 'Thermoses' },
-      'Buz Kovası': { tr: 'Buz Kovaları', en: 'Ice Buckets' },
-      'Mum': { tr: 'Mumlar', en: 'Candles' },
-      'Dekoratif Aksesuar': { tr: 'Dekoratif Aksesuarlar', en: 'Decorative Accessories' },
-      'Kırlent': { tr: 'Kırlentler', en: 'Cushions' }
+      'Masa Örtüsü Takımı': { tr: 'Masa Örtüsü Takımları', en: 'Table Linen Sets', de: 'Tischwäsche-Sets' },
+      'Amerikan Servis': { tr: 'Amerikan Servisler', en: 'Placemat Sets', de: 'Platzsets' },
+      'Tepsi': { tr: 'Tepsiler', en: 'Trays', de: 'Tabletts' },
+      'Set': { tr: 'Setler', en: 'Sets', de: 'Sets' },
+      'Termos': { tr: 'Termoslar', en: 'Thermoses', de: 'Isolierkannen' },
+      'Buz Kovası': { tr: 'Buz Kovaları', en: 'Ice Buckets', de: 'Eiskübel' },
+      'Mum': { tr: 'Mumlar', en: 'Candles', de: 'Kerzen' },
+      'Dekoratif Aksesuar': { tr: 'Dekoratif Aksesuarlar', en: 'Decorative Accessories', de: 'Dekorative Accessoires' },
+      'Kırlent': { tr: 'Kırlentler', en: 'Cushions', de: 'Kissen' }
     };
 
     var activeFilter = 'tumu';
@@ -2319,7 +2438,7 @@
       inner.className = 'product-photo-inner';
       var img = document.createElement('img');
       img.src = '../' + item.src;
-      img.alt = item.etiketTr + ' – Corniche Mare – Corniche İstanbul';
+      img.alt = (item.etiketEn && getLang() !== 'tr' ? item.etiketEn : item.etiketTr) + ' – Corniche Mare – Corniche İstanbul';
       img.loading = 'lazy';
       img.setAttribute('data-lightbox-idx', globalIdx);
       inner.appendChild(img);
@@ -2332,11 +2451,13 @@
       var override = SUBGROUP_LABEL_OVERRIDE[item.etiketTr];
       var tr = override ? override.tr : item.etiketTr;
       var en = override ? override.en : (item.etiketEn || item.etiketTr);
+      var de = override ? override.de : (item.etiketDe || en);
       var el = document.createElement('div');
       el.className = 'yat-marin-subheading';
       el.setAttribute('data-tr', tr);
       el.setAttribute('data-en', en);
-      el.textContent = tr;
+      el.setAttribute('data-de', de);
+      el.textContent = L({ tr: tr, en: en, de: de });
       return el;
     }
 
@@ -2347,11 +2468,13 @@
       var h2 = document.createElement('h2');
       h2.setAttribute('data-tr', meta.tr);
       h2.setAttribute('data-en', meta.en);
-      h2.textContent = meta.tr;
+      h2.setAttribute('data-de', meta.de);
+      h2.textContent = L(meta);
       var p = document.createElement('p');
       p.setAttribute('data-tr', meta.textTr);
       p.setAttribute('data-en', meta.textEn);
-      p.textContent = meta.textTr;
+      p.setAttribute('data-de', meta.textDe);
+      p.textContent = L(meta, 'text');
       section.appendChild(h2);
       section.appendChild(p);
 
@@ -2485,7 +2608,8 @@
           p.className = 'brand-card-line';
           p.setAttribute('data-tr', item.satirTr);
           p.setAttribute('data-en', item.satirEn || item.satirTr);
-          p.textContent = item.satirTr;
+          p.setAttribute('data-de', item.satirDe || item.satirEn || item.satirTr);
+          p.textContent = L(item, 'satir');
           el.appendChild(p);
         }
       } else {
@@ -2574,7 +2698,7 @@
       photo.className = 'tekstil-card-photo';
       var img = document.createElement('img');
       img.src = '../assets/koleksiyon-web/tekstil/' + col.gallery[0];
-      img.alt = col.name + ' – Corniche İstanbul';
+      img.alt = L(col, 'name') + ' – Corniche İstanbul';
       img.loading = 'lazy';
       img.setAttribute('data-lightbox-idx', collectionStart[idx]);
       photo.appendChild(img);
@@ -2583,7 +2707,7 @@
       // "görsel altına yazı yok" kuralının BİLİNÇLİ istisnası.
       var name = document.createElement('p');
       name.className = 'tekstil-card-name';
-      name.textContent = col.name;
+      name.textContent = L(col, 'name');
       el.appendChild(name);
       return el;
     }
@@ -2606,11 +2730,13 @@
           if (flatIsKumas[curIdx]) {
             lbCaption.setAttribute('data-tr', 'Kumaş detayları');
             lbCaption.setAttribute('data-en', 'Fabric details');
-            lbCaption.textContent = getLang() === 'en' ? 'Fabric details' : 'Kumaş detayları';
+            lbCaption.setAttribute('data-de', 'Stoffdetails');
+            lbCaption.textContent = L({ tr: 'Kumaş detayları', en: 'Fabric details', de: 'Stoffdetails' });
             lbCaption.style.display = '';
           } else {
             lbCaption.setAttribute('data-tr', '');
             lbCaption.setAttribute('data-en', '');
+            lbCaption.setAttribute('data-de', '');
             lbCaption.textContent = '';
             lbCaption.style.display = 'none';
           }
@@ -2861,28 +2987,35 @@
      gösteriliyor. */
   var WORLD_MAP_DATA = {
     tr: {
-      name: 'Türkiye', note: 'Merkez ofisimiz — İstanbul',
+      name: 'Türkiye', nameEn: 'Türkiye', nameDe: 'Türkei',
+      note: 'Merkez ofisimiz — İstanbul', noteEn: 'Our head office — Istanbul', noteDe: 'Unser Hauptsitz — Istanbul',
       cities: [
-        { key: 'istanbul', label: 'İstanbul (14 proje)', href: '../projeler/index.html' },
-        { key: 'bursa', label: 'Bursa — Bademli Projesi', href: '../projeler/proje-detay.html?id=bursa-bademli' },
-        { key: 'corlu', label: 'Tekirdağ — Çorlu Evi', href: '../projeler/proje-detay.html?id=tekirdag-corlu-evi' },
-        { key: 'gocek', label: 'Fethiye — Göcek Tekne Projesi', href: '../projeler/proje-detay.html?id=fethiye-gocek-tekne' },
-        { key: 'abant', label: 'Bolu — Abant Köşk Otel', href: '../projeler/proje-detay.html?id=abant-kosk-otel' }
+        { key: 'istanbul', label: 'İstanbul (14 proje)', labelEn: 'Istanbul (14 projects)', labelDe: 'Istanbul (14 Projekte)', href: '../projeler/index.html' },
+        { key: 'bursa', label: 'Bursa — Bademli Projesi', labelEn: 'Bursa — Bademli Project', labelDe: 'Bursa — Projekt Bademli', href: '../projeler/proje-detay.html?id=bursa-bademli' },
+        { key: 'corlu', label: 'Tekirdağ — Çorlu Evi', labelEn: 'Tekirdağ — Çorlu House', labelDe: 'Tekirdağ — Haus in Çorlu', href: '../projeler/proje-detay.html?id=tekirdag-corlu-evi' },
+        { key: 'gocek', label: 'Fethiye — Göcek Tekne Projesi', labelEn: 'Fethiye — Göcek Yacht Project', labelDe: 'Fethiye — Yachtprojekt Göcek', href: '../projeler/proje-detay.html?id=fethiye-gocek-tekne' },
+        { key: 'abant', label: 'Bolu — Abant Köşk Otel', labelEn: 'Bolu — Abant Köşk Hotel', labelDe: 'Bolu — Abant Köşk Hotel', href: '../projeler/proje-detay.html?id=abant-kosk-otel' }
       ]
     },
-    us: { name: 'ABD', note: null },
-    gb: { name: 'Birleşik Krallık', note: null },
-    ae: { name: 'Birleşik Arap Emirlikleri', note: null },
-    qa: { name: 'Katar', note: 'Doha — Khalid Fakhroo Residence (referans)' },
-    es: { name: 'İspanya', note: null },
-    tz: { name: 'Tanzanya', note: null },
-    ru: {
-      name: 'Rusya', note: null,
-      cities: [{ label: 'Moskova — Malikâne Projesi', href: '../projeler/proje-detay.html?id=moskova-malikanesi' }]
+    us: { name: 'ABD', nameEn: 'USA', nameDe: 'USA', note: null },
+    gb: { name: 'Birleşik Krallık', nameEn: 'United Kingdom', nameDe: 'Vereinigtes Königreich', note: null },
+    ae: { name: 'Birleşik Arap Emirlikleri', nameEn: 'United Arab Emirates', nameDe: 'Vereinigte Arabische Emirate', note: null },
+    qa: {
+      name: 'Katar', nameEn: 'Qatar', nameDe: 'Katar',
+      note: 'Doha — Khalid Fakhroo Residence (referans)', noteEn: 'Doha — Khalid Fakhroo Residence (reference)', noteDe: 'Doha — Residenz Khalid Fakhroo (Referenz)'
     },
-    dz: { name: 'Cezayir', note: null },
-    iq: { name: 'Irak', note: null },
-    rs: { name: 'Sırbistan', note: 'Hotel Vranje (referans)' },
+    es: { name: 'İspanya', nameEn: 'Spain', nameDe: 'Spanien', note: null },
+    tz: { name: 'Tanzanya', nameEn: 'Tanzania', nameDe: 'Tansania', note: null },
+    ru: {
+      name: 'Rusya', nameEn: 'Russia', nameDe: 'Russland', note: null,
+      cities: [{ label: 'Moskova — Malikâne Projesi', labelEn: 'Moscow — Mansion Project', labelDe: 'Moskau — Anwesen', href: '../projeler/proje-detay.html?id=moskova-malikanesi' }]
+    },
+    dz: { name: 'Cezayir', nameEn: 'Algeria', nameDe: 'Algerien', note: null },
+    iq: { name: 'Irak', nameEn: 'Iraq', nameDe: 'Irak', note: null },
+    rs: {
+      name: 'Sırbistan', nameEn: 'Serbia', nameDe: 'Serbien',
+      note: 'Hotel Vranje (referans)', noteEn: 'Hotel Vranje (reference)', noteDe: 'Hotel Vranje (Referenz)'
+    },
     /* madde (Faz B, 2026-12-08) — müşteri "Azerbaycan için teyit bekliyorum,
        şimdilik listeden/haritadan çıkar" dedi. Veri SİLİNMEDİ (gerçek Bakü
        villa proje linki dahil), sadece aşağıdaki initWorldMap() haritanın
@@ -2892,8 +3025,8 @@
        haritada tıklanamaz oluyor. Onay gelince TEK satır (active:false ->
        active:true, aşağıdaki initWorldMap filtre satırı) ile geri açılır. */
     az: {
-      name: 'Azerbaycan', note: null, active: false,
-      cities: [{ label: 'Bakü — Villa Projesi', href: '../projeler/proje-detay.html?id=baku-villa' }]
+      name: 'Azerbaycan', nameEn: 'Azerbaijan', nameDe: 'Aserbaidschan', note: null, active: false,
+      cities: [{ label: 'Bakü — Villa Projesi', labelEn: 'Baku — Villa Project', labelDe: 'Baku — Villa', href: '../projeler/proje-detay.html?id=baku-villa' }]
     }
   };
 
@@ -2980,7 +3113,7 @@
       var y = Math.max(vb.y + 14, bbox.y - 6);
       hoverLabel.setAttribute('x', x);
       hoverLabel.setAttribute('y', y);
-      hoverLabel.textContent = WORLD_MAP_DATA[iso].name;
+      hoverLabel.textContent = L(WORLD_MAP_DATA[iso], 'name');
       hoverLabel.classList.add('is-visible');
       // madde 1 (2026-12-16, 3. tur) — koyu rozet arka planı, metnin kendi
       // getBBox()'ına göre (x/y/textContent ayarlandıktan SONRA) ölçülüyor.
@@ -3035,8 +3168,12 @@
       // açıkken listeden/haritadan başka bir ülke seçilince yakınlaşma
       // kendiliğinden kapanıp dünya haritasına dönülsün.
       if (iso !== 'tr' && turkeyZoom && turkeyZoom.classList.contains('is-open')) closeTurkeyZoom();
-      if (eyebrowEl) eyebrowEl.textContent = iso === 'tr' ? 'TÜRKİYE · MERKEZ OFİSİMİZ' : data.name.toUpperCase();
-      nameEl.textContent = data.name;
+      if (eyebrowEl) {
+        eyebrowEl.textContent = iso === 'tr'
+          ? upperForLang(L(data, 'name')) + ' · ' + upperForLang(L({ tr: 'Merkez Ofisimiz', en: 'Our Head Office', de: 'Unser Hauptsitz' }))
+          : upperForLang(L(data, 'name'));
+      }
+      nameEl.textContent = L(data, 'name');
       var html = '';
       // madde 1 (2026-12-16, 4. tur) — taslak (Harita_Son_Duzen.png) birebir:
       // Türkiye'de eyebrow zaten "merkez ofisimiz" diyor, ayrı not satırı
@@ -3044,21 +3181,21 @@
       // metni (link değil, gerçek linkler Türkiye yakınlaşmasında); tek
       // projeli ülkelerde (ör. Rusya) iş açıklaması düz metin + ayrı
       // "Projeyi incele →" linki.
-      if (data.note && iso !== 'tr') { html += '<p class="wm-info-note-text">' + data.note + '</p>'; }
+      if (data.note && iso !== 'tr') { html += '<p class="wm-info-note-text">' + L(data, 'note') + '</p>'; }
       if (iso === 'tr') {
         if (data.cities && data.cities.length) {
           html += '<ul class="wm-info-cities">' + data.cities.map(function (c) {
-            return '<li data-wm-tr-city="' + c.key + '">' + c.label + '</li>';
+            return '<li data-wm-tr-city="' + c.key + '">' + L(c, 'label') + '</li>';
           }).join('') + '</ul>';
         }
         // madde 1 (2026-12-16, 3. tur) — Türkiye seçiliyken panelde ayrıca
         // doğrudan yakınlaşmayı açan bir buton var (haritada Türkiye'ye
         // tıklamanın yanında); openTurkeyZoom aşağıda tanımlı ama function
         // declaration olduğu için hoisting sayesinde burada erişilebilir.
-        html += '<button type="button" class="wm-info-zoom-btn" data-wm-info-zoom-btn>Türkiye\'ye yaklaş +</button>';
+        html += '<button type="button" class="wm-info-zoom-btn" data-wm-info-zoom-btn>' + L({ tr: 'Türkiye\'ye yaklaş', en: 'Zoom in on Türkiye', de: 'Türkei heranzoomen' }) + ' +</button>';
       } else if (data.cities && data.cities.length) {
-        html += '<p class="wm-info-note-text">' + data.cities[0].label + '</p>';
-        html += '<a class="wm-info-project-link" href="' + data.cities[0].href + '">Projeyi incele →</a>';
+        html += '<p class="wm-info-note-text">' + L(data.cities[0], 'label') + '</p>';
+        html += '<a class="wm-info-project-link" href="' + data.cities[0].href + '">' + L({ tr: 'Projeyi incele', en: 'View project', de: 'Projekt ansehen' }) + ' →</a>';
       }
       noteEl.innerHTML = html;
       // madde 2c (2026-12-16, masaüstü revizyonu) — buton yeniden oluşturulduğu
@@ -3086,7 +3223,9 @@
       var btn = infoBox.querySelector('[data-wm-info-zoom-btn]');
       if (!btn) return;
       var open = turkeyZoom && turkeyZoom.classList.contains('is-open');
-      btn.textContent = open ? '← Dünya haritası' : 'Türkiye\'ye yaklaş +';
+      btn.textContent = open
+        ? L({ tr: '← Dünya haritası', en: '← World map', de: '← Weltkarte' })
+        : L({ tr: 'Türkiye\'ye yaklaş', en: 'Zoom in on Türkiye', de: 'Türkei heranzoomen' }) + ' +';
     }
     function openTurkeyZoom() { if (turkeyZoom) turkeyZoom.classList.add('is-open'); syncZoomBtnLabel(); }
     function closeTurkeyZoom() { if (turkeyZoom) turkeyZoom.classList.remove('is-open'); hideTrPopup(); syncZoomBtnLabel(); }
@@ -3119,7 +3258,7 @@
       var dotG = anchorEl.querySelector('.wm-dot');
       var m = dotG && dotG.transform.baseVal.consolidate() ? dotG.transform.baseVal.consolidate().matrix : null;
       var x = m ? m.e : 0, y = m ? m.f : 0;
-      trPopupName.textContent = city.label;
+      trPopupName.textContent = L(city, 'label');
       trPopupName.setAttribute('x', x + 16);
       trPopupName.setAttribute('y', y - 18);
       trPopupLink.setAttribute('x', x + 16);

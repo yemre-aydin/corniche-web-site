@@ -9,6 +9,8 @@
   {
     "id": "mobilya",
     "tr": "Özel Tasarım Mobilya",
+    "en": "Bespoke Furniture",
+    "de": "Maßgefertigte Möbel",
     "slug": "mobilya",
     /* Foto Paketi 5 — Mobilya (2026-12-13): gerçek kapak fotoğrafı geldi
        (2_Koleksiyondan/00_KAPAK_mobilya-takimi-01.jpg). hasPhotos:true +
@@ -31,6 +33,8 @@
   {
     "id": "aydinlatma",
     "tr": "Aydınlatma",
+    "en": "Lighting",
+    "de": "Beleuchtung",
     "slug": "aydinlatma",
     /* Foto Paketi 2 — Aydınlatma (2026-12-12): gerçek kapak fotoğrafı geldi
        (00_KAPAK_avize-mekanda-065.jpg). hasPhotos:true + TEK kayıt — bu SADECE
@@ -51,6 +55,8 @@
   {
     "id": "tekstil",
     "tr": "Tekstil",
+    "en": "Textiles",
+    "de": "Textilien",
     "slug": "tekstil",
     /* Foto Paketi 4 — Tekstil (2026-12-12): gerçek kapak fotoğrafı geldi
        (2_Halo/00_KAPAK_halo-01.jpg). hasPhotos:true + TEK kayıt — Aydınlatma/
@@ -72,6 +78,8 @@
   {
     "id": "aksesuar",
     "tr": "Aksesuar",
+    "en": "Accessories",
+    "de": "Accessoires",
     "slug": "aksesuar",
     /* Foto Paketi 3 — Aksesuar (2026-12-12): eski 18 ürünlük dizi, bu paketin
        GELMESİYLE YERİNİ aldığı için tamamen kaldırıldı (OKU_BENI talimatı —
@@ -97,6 +105,8 @@
   {
     "id": "sanat",
     "tr": "Sanat",
+    "en": "Art",
+    "de": "Kunst",
     "slug": "sanat",
     "hasPhotos": false,
     "products": []
