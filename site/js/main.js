@@ -494,6 +494,18 @@
 
   var RING_DEG = Math.PI / 180;
 
+  // Halka kartı proje mi koleksiyon mu? link'e göre (koleksiyon/ önekiyle
+  // başlıyorsa koleksiyon) — masaüstü ve mobil önizleme metni ikisi de bunu
+  // kullanıyor (müşteri geri bildirimi, 2026-12-18: "Projeleri incele +"
+  // koleksiyon kartlarında da sabit kalıyordu).
+  function isRingKoleksiyon(cat) {
+    return (cat.link || '').indexOf('koleksiyon/') === 0;
+  }
+  var RING_EYEBROW_PROJELER = { tr: 'Projeler', en: 'Projects', de: 'Projekte' };
+  var RING_EYEBROW_KOLEKSIYON = { tr: 'Koleksiyon', en: 'Collection', de: 'Kollektion' };
+  var RING_CTA_PROJELERI_INCELE = { tr: 'Projeleri incele', en: 'Explore projects', de: 'Projekte ansehen' };
+  var RING_CTA_KOLEKSIYONU_INCELE = { tr: 'Koleksiyonu incele', en: 'Explore the collection', de: 'Kollektion ansehen' };
+
   /* ---- masaüstü / tablet: kavisli, dilimli halka (dönüş artık fare tekerleğiyle) ---- */
   function initHeroRingDesktop(ring, categories) {
     if (!window.gsap) return;
@@ -752,7 +764,11 @@
       if (!centerWrap) return;
       if (previewCat) previewCat.textContent = upperForLang(L(card.cat));
       if (previewTitle) previewTitle.textContent = L(card.cat);
-      if (previewLink) previewLink.setAttribute('href', card.cat.link || ('projeler/index.html?kategori=' + card.cat.id));
+      if (previewLink) {
+        var ringKol = isRingKoleksiyon(card.cat);
+        previewLink.textContent = L(ringKol ? RING_CTA_KOLEKSIYONU_INCELE : RING_CTA_PROJELERI_INCELE) + ' +';
+        previewLink.setAttribute('href', card.cat.link || ('projeler/index.html?kategori=' + card.cat.id));
+      }
       // item 11: cat.img varsa fotoğraf fade/scale ile beliriyor; yoksa
       // (Sanat/Tekstil, img:null) src hiç atanmıyor — CSS'teki [src]
       // seçicisi sayesinde img hiç görünmüyor, sadece metin kalıyor.
@@ -780,10 +796,11 @@
       hovered = card;
       if (hovered) hovered.el.classList.add('is-active');
       place(true);
-      if (card) setPreview(card); else clearPreview();
+      if (card) { setPreview(card); pauseAutoRotate(); } else { clearPreview(); scheduleAutoRotateResume(); }
     });
     scene.addEventListener('pointerleave', function () {
       if (!hovered) return;
+      scheduleAutoRotateResume();
       hovered.el.classList.remove('is-active');
       hovered = null;
       place(true);
@@ -908,9 +925,13 @@
       }
     }
 
-    /* ---- kendiliğinden dönüş (madde 2b) ----
-       Fare halkanın üstüne gelince (ring pointerenter) durur, çıkınca
-       (pointerleave) 3 saniye sonra devam eder. Tekerlekle döndürme zaten
+    /* ---- kendiliğinden dönüş (madde 2b, 2026-12-18 düzeltmesi) ----
+       Fare bir KARTIN üstüne gelince durur, karttan çıkınca 3 saniye sonra
+       devam eder (pauseAutoRotate/scheduleAutoRotateResume artık scene'in
+       pointermove/pointerleave'inde hovered kart değişimine bağlı — eskiden
+       tüm .hero-ring section'ına (neredeyse tüm ekran) bağlıydı, bu yüzden
+       fare karttan kenara çekilince pointerleave hiç tetiklenmiyor, dönüş
+       sayfa yenilenene kadar kalıcı duruyordu). Tekerlekle döndürme zaten
        sadece fare ringin üstündeyken tetiklendiği için bu durumda da
        otomatik olarak duraklamış oluyor — iki mekanizma çakışmıyor. Sekme
        arka plandayken (document.hidden) ve prefers-reduced-motion'da hiç
@@ -927,8 +948,6 @@
       }, AUTO_ROTATE_RESUME_DELAY);
     }
     function initAutoRotate() {
-      ring.addEventListener('pointerenter', pauseAutoRotate);
-      ring.addEventListener('pointerleave', scheduleAutoRotateResume);
       var lastTs = null;
       requestAnimationFrame(function tick(ts) {
         if (lastTs == null) lastTs = ts;
@@ -1021,10 +1040,14 @@
     // ileri (goToItem, sürükleme bırakınca kullanılanın AYNISI) — mevcut
     // yumuşak lerp (tick() içindeki currentRotation += ... * 0.18) zaten
     // hedefe güzelce kayıp orada TAM olarak dinleniyor (sonraki adıma kadar).
-    // Toplam tur süresi eskisiyle aynı (~90sn) kalsın diye DWELL_MS kategori
-    // sayısına bölünerek hesaplanıyor. Dokununca durur, bırakınca 3 saniye
-    // sonra devam eder (değişmedi).
-    var AUTO_ROTATE_TOTAL_SEC = 90;
+    // Kart başına bekleme sabit (DWELL_MS) — eskiden toplam tur süresi
+    // (~90sn) kategori sayısına bölünerek hesaplanıyordu, 12 kartla bu
+    // 7,5sn/kart ediyordu ve gerçek telefonda "dönmüyormuş gibi" hissettirdi
+    // (müşteri geri bildirimi, 2026-12-18). Artık sabit ~3,5sn/kart — kart
+    // sayısı değişse de bekleme aynı kalır, toplam tur süresi değişir.
+    // Dokununca durur, bırakınca VEYA sayfa kaydırılınca 3 saniye sonra
+    // devam eder, kalıcı durmaz.
+    var AUTO_ROTATE_DWELL_MS = 3500;
     var AUTO_ROTATE_RESUME_DELAY = 3000;
     var autoRotatePaused = false;
     var autoRotateResumeTimer = null;
@@ -1155,20 +1178,12 @@
       return items[idx];
     }
 
-    function isKoleksiyon(cat) {
-      return (cat.link || '').indexOf('koleksiyon/') === 0;
-    }
-
-    var EYEBROW_PROJELER = { tr: 'Projeler', en: 'Projects', de: 'Projekte' };
-    var EYEBROW_KOLEKSIYON = { tr: 'Koleksiyon', en: 'Collection', de: 'Kollektion' };
-    var CTA_PROJELERI_INCELE = { tr: 'Projeleri incele', en: 'Explore projects', de: 'Projekte ansehen' };
-    var CTA_KOLEKSIYONU_INCELE = { tr: 'Koleksiyonu incele', en: 'Explore the collection', de: 'Kollektion ansehen' };
     function updatePreview(card) {
-      var kol = isKoleksiyon(card.cat);
-      if (mrpCat) mrpCat.textContent = upperForLang(L(kol ? EYEBROW_KOLEKSIYON : EYEBROW_PROJELER));
+      var kol = isRingKoleksiyon(card.cat);
+      if (mrpCat) mrpCat.textContent = upperForLang(L(kol ? RING_EYEBROW_KOLEKSIYON : RING_EYEBROW_PROJELER));
       if (mrpTitle) mrpTitle.textContent = L(card.cat);
       if (mrpView) {
-        mrpView.textContent = L(kol ? CTA_KOLEKSIYONU_INCELE : CTA_PROJELERI_INCELE) + ' +';
+        mrpView.textContent = L(kol ? RING_CTA_KOLEKSIYONU_INCELE : RING_CTA_PROJELERI_INCELE) + ' +';
         mrpView.setAttribute('href', card.cat.link || ('projeler/index.html?kategori=' + card.cat.id));
       }
       dotEls.forEach(function (d, i) { d.classList.toggle('is-active', i === card.index); });
@@ -1275,8 +1290,12 @@
     place();
     initDrag();
     updateSelection();
-    autoRotateInterval = setInterval(stepAutoRotate, (AUTO_ROTATE_TOTAL_SEC * 1000) / (categories.length || 1));
+    autoRotateInterval = setInterval(stepAutoRotate, AUTO_ROTATE_DWELL_MS);
     requestAnimationFrame(tick);
+    window.addEventListener('scroll', function () {
+      pauseAutoRotate();
+      scheduleAutoRotateResume();
+    }, { passive: true });
 
     var rt;
     window.addEventListener('resize', function () {
