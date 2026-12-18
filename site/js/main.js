@@ -206,6 +206,23 @@
     return getLang() === 'tr' ? (text || '').toLocaleUpperCase('tr-TR') : (text || '').toUpperCase();
   }
 
+  // Proje fotoğrafı alt metni kalıbı — TR'de "Corniche İstanbul X projesi, Y",
+  // EN/DE'de "Corniche Istanbul, X, Y" (müşteri geri bildirimi, 2026-12-17).
+  // label opsiyonel.
+  function projectPhotoAlt(name, label) {
+    var lang = getLang();
+    if (lang === 'tr') return 'Corniche İstanbul ' + name + ' projesi' + (label ? ', ' + label : '');
+    return 'Corniche Istanbul, ' + name + (label ? ', ' + label : '');
+  }
+
+  // Kategori görseli henüz gelmemişse gösterilen yer tutucunun aria-label'ı.
+  function photoSoonAria(name) {
+    var lang = getLang();
+    if (lang === 'de') return 'Corniche Istanbul, Foto ' + name + ' (demnächst)';
+    if (lang === 'en') return 'Corniche Istanbul, ' + name + ' photo (coming soon)';
+    return 'Corniche İstanbul ' + name + ' fotoğrafı (yakında)';
+  }
+
   // el.textContent = text yerine kullanılıyor: sadece İLK Text node'u
   // (nodeType 3) değiştirir, yanındaki dekoratif alt-elemanlara (ör. "+"
   // aç/kapa ikonu, ok işareti) dokunmaz. Elemanın hiç Text node'u yoksa
@@ -406,10 +423,10 @@
     var lightbox = document.createElement('div');
     lightbox.className = 'lightbox';
     lightbox.setAttribute('aria-hidden', 'true');
-    lightbox.innerHTML = '<button class="lightbox-close" aria-label="Kapat">×</button>' +
-      '<button class="lightbox-nav lightbox-prev" aria-label="Önceki">‹</button>' +
+    lightbox.innerHTML = '<button class="lightbox-close" aria-label="' + L({ tr: 'Kapat', en: 'Close', de: 'Schließen' }) + '">×</button>' +
+      '<button class="lightbox-nav lightbox-prev" aria-label="' + L({ tr: 'Önceki', en: 'Previous', de: 'Zurück' }) + '">‹</button>' +
       '<img src="" alt="">' +
-      '<button class="lightbox-nav lightbox-next" aria-label="Sonraki">›</button>';
+      '<button class="lightbox-nav lightbox-next" aria-label="' + L({ tr: 'Sonraki', en: 'Next', de: 'Weiter' }) + '">›</button>';
     document.body.appendChild(lightbox);
 
     var lbImg = lightbox.querySelector('img');
@@ -1058,7 +1075,7 @@
           var ph = document.createElement('div');
           ph.className = 'img-ph mr-card-img';
           ph.setAttribute('role', 'img');
-          ph.setAttribute('aria-label', 'Corniche İstanbul ' + L(cat) + ' fotoğrafı (yakında)');
+          ph.setAttribute('aria-label', photoSoonAria(L(cat)));
           ph.innerHTML = '<span>' + L(cat) + '</span>';
           a.appendChild(ph);
         }
@@ -1334,7 +1351,7 @@
           var ph = document.createElement('div');
           ph.className = 'img-ph';
           ph.setAttribute('role', 'img');
-          ph.setAttribute('aria-label', 'Corniche İstanbul ' + L(cat) + ' fotoğrafı (yakında)');
+          ph.setAttribute('aria-label', photoSoonAria(L(cat)));
           photo.appendChild(ph);
         }
         var name = document.createElement('span');
@@ -1450,7 +1467,7 @@
         photoWrap.className = 'card-photo ratio-4-3';
         var img = document.createElement('img');
         img.src = '../' + p.cover.src;
-        img.alt = 'Corniche İstanbul ' + L(p, 'name') + ' projesi, ' + L(p.cover, 'label');
+        img.alt = projectPhotoAlt(L(p, 'name'), L(p.cover, 'label'));
         img.loading = 'lazy';
         img.width = 800; img.height = 600;
         photoWrap.appendChild(img);
@@ -1469,7 +1486,7 @@
         if (p.isConcept) {
           var concept = document.createElement('span');
           concept.className = 'concept-tag';
-          concept.textContent = 'Konsept Proje';
+          concept.textContent = L({ tr: 'Konsept Proje', en: 'Concept Design', de: 'Konzeptentwurf' });
           a.appendChild(concept);
         }
         card.appendChild(a);
@@ -1623,7 +1640,7 @@
       // item 7: inline width/height/object-fit:cover kaldırıldı — artık
       // CSS'teki .detail-hero/.detail-hero img kuralları (max 1100px/70vh,
       // object-fit:contain) kırpmasız boyutlandırmayı yönetiyor.
-      heroEl.innerHTML = '<img src="../' + project.cover.src + '" alt="Corniche İstanbul ' + L(project, 'name') + ' projesi, ' + L(project.cover, 'label') + '" loading="eager" fetchpriority="high">';
+      heroEl.innerHTML = '<img src="../' + project.cover.src + '" alt="' + projectPhotoAlt(L(project, 'name'), L(project.cover, 'label')) + '" loading="eager" fetchpriority="high">';
 
       // madde 10 ek düzeltme (2026-12-08, ikinci tur denetim) — sabit 70vh
       // tek başına yetmiyor: başlık bandı (kategori/ad/alt satır/şehir/
@@ -1704,7 +1721,7 @@
       wrap.className = 'gallery-photo';
       var img = document.createElement('img');
       img.src = '../' + g.src;
-      img.alt = 'Corniche İstanbul ' + L(project, 'name') + ' projesi' + (g.label ? ', ' + L(g, 'label') : '');
+      img.alt = projectPhotoAlt(L(project, 'name'), g.label ? L(g, 'label') : '');
       img.loading = eager ? 'eager' : 'lazy';
       img.decoding = 'async';
       img.setAttribute('data-lightbox-idx', lightboxImgs.length - 1);
@@ -1789,7 +1806,7 @@
           // 2026-12-10 4. tur: object-fit:cover, bkz. style.css), inline
           // style bunu ezerdi.
           card.innerHTML = '<a href="proje-detay.html?id=' + p.id + '">' +
-            '<div class="card-photo ratio-4-3"><img src="../' + p.cover.src + '" alt="Corniche İstanbul ' + L(p, 'name') + ' projesi" loading="lazy"></div>' +
+            '<div class="card-photo ratio-4-3"><img src="../' + p.cover.src + '" alt="' + projectPhotoAlt(L(p, 'name')) + '" loading="lazy"></div>' +
             '<span class="small-label">' + (catObj ? L(catObj) : '[Kategori]') + '</span>' +
             '<h3 class="card-title">' + L(p, 'name') + '</h3>' +
             (p.isConcept ? '<span class="concept-tag">' + L({ tr: 'Konsept Proje', en: 'Concept Design', de: 'Konzeptentwurf' }) + '</span>' : '') + '</a>';
@@ -1905,7 +1922,12 @@
       inner.className = 'product-photo-inner';
       var img = document.createElement('img');
       img.src = '../' + p.src;
-      img.alt = 'Corniche İstanbul Koleksiyon, ' + L(cat) + ' ürünü';
+      img.alt = (function () {
+        var catName = L(cat), lang = getLang();
+        if (lang === 'de') return 'Corniche Istanbul Kollektion, ' + catName + '-Produkt';
+        if (lang === 'en') return 'Corniche Istanbul Collection, ' + catName + ' product';
+        return 'Corniche İstanbul Koleksiyon, ' + catName + ' ürünü';
+      })();
       img.loading = 'lazy';
       inner.appendChild(img);
       photo.appendChild(inner);
@@ -1921,7 +1943,11 @@
       var cardImg = wrap.querySelector('[data-cover="' + cat.id + '"]');
       if (!cardImg) return;
       if (cat.hasPhotos && cat.products.length) {
-        cardImg.innerHTML = '<img src="../' + cat.products[0].src + '" alt="Corniche İstanbul Koleksiyon, ' + L(cat) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;">';
+        var collHomeLang = getLang();
+        var collHomeAlt = collHomeLang === 'de' ? ('Corniche Istanbul Kollektion, ' + L(cat))
+          : collHomeLang === 'en' ? ('Corniche Istanbul Collection, ' + L(cat))
+          : ('Corniche İstanbul Koleksiyon, ' + L(cat));
+        cardImg.innerHTML = '<img src="../' + cat.products[0].src + '" alt="' + collHomeAlt + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;">';
       }
     });
   }
@@ -2657,7 +2683,7 @@
     // değil. Aydınlatma/Aksesuar'daki AYNI veri-güdümlü desen.
     var heroEl = document.querySelector('[data-tekstil-hero]');
     if (heroEl && data.kapak) {
-      heroEl.innerHTML = '<img src="../' + data.kapak.src + '" alt="Tekstil – Corniche İstanbul" loading="eager" fetchpriority="high">';
+      heroEl.innerHTML = '<img src="../' + data.kapak.src + '" alt="' + L({ tr: 'Tekstil – Corniche İstanbul', en: 'Textiles – Corniche Istanbul', de: 'Textilien – Corniche Istanbul' }) + '" loading="eager" fetchpriority="high">';
     } else if (heroEl) {
       heroEl.style.display = 'none';
     }
@@ -2817,7 +2843,7 @@
     if (!data) return;
 
     if (heroEl && data.kapak) {
-      heroEl.innerHTML = '<img src="../' + data.kapak.src + '" alt="Özel Tasarım Mobilya – Corniche İstanbul" loading="eager" fetchpriority="high">';
+      heroEl.innerHTML = '<img src="../' + data.kapak.src + '" alt="' + L({ tr: 'Özel Tasarım Mobilya – Corniche İstanbul', en: 'Bespoke Furniture – Corniche Istanbul', de: 'Maßgefertigte Möbel – Corniche Istanbul' }) + '" loading="eager" fetchpriority="high">';
     } else if (heroEl) {
       heroEl.style.display = 'none';
     }
@@ -2832,7 +2858,7 @@
       photo.className = 'gallery-photo';
       var img = document.createElement('img');
       img.src = '../assets/koleksiyon-web/mobilya/' + fname;
-      img.alt = 'Mobilya takımı – Corniche İstanbul';
+      img.alt = L({ tr: 'Mobilya takımı – Corniche İstanbul', en: 'Furniture set – Corniche Istanbul', de: 'Möbelset – Corniche Istanbul' });
       img.loading = 'lazy';
       img.setAttribute('data-lightbox-idx', idx);
       photo.appendChild(img);
